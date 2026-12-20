@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="app_name">CampusFind</string>
+
+    <!-- Application introduction -->
+    <string name="app_tagline">Find what matters on campus.</string>
+
+    <!-- Authentication -->
+    <string name="login_title">Welcome Back</string>
+    <string name="login_subtitle">Sign in to your CampusFind account</string>
+    <string name="register_title">Create Account</string>
+    <string name="forgot_password">Forgot Password?</string>
+    <string name="sign_in">Sign In</string>
+    <string name="create_account">Create Account</string>
+    <string name="logout">Log Out</string>
+
+    <!-- Main navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_browse">Browse</string>
+    <string name="nav_report">Report</string>
+    <string name="nav_my_reports">My Reports</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Report types -->
+    <string name="lost_item">Lost Item</string>
+    <string name="found_item">Found Item</string>
+
+</resources>

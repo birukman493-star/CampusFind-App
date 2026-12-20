@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FFFFFF">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="I Found This Item"
+            android:textColor="#1B2E16"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:id="@+id/tv_found_item_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Item name"
+            android:textColor="#5C5C5C"
+            android:textSize="16sp"
+            android:layout_marginBottom="24dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Where did you find it?"
+            android:textColor="#1B2E16"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/et_found_location"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Enter the location"
+            android:inputType="textCapSentences"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="When did you find it?"
+            android:textColor="#1B2E16"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/et_found_date"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Enter the date"
+            android:inputType="date"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Additional details"
+            android:textColor="#1B2E16"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/et_found_description"
+            android:layout_width="match_parent"
+            android:layout_height="120dp"
+            android:gravity="top"
+            android:hint="Describe the item or where it is being kept"
+            android:inputType="textMultiLine"
+            android:padding="12dp"
+            android:layout_marginBottom="24dp" />
+
+        <Button
+            android:id="@+id/btn_submit_found_response"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Submit Found Response"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#345A2D" />
+
+    </LinearLayout>
+</ScrollView>

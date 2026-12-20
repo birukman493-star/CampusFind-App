@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Base.Theme.CampusFind"
+        parent="Theme.Material3.Dark.NoActionBar">
+
+        <item name="colorPrimary">#8DB8E5</item>
+        <item name="colorOnPrimary">#102A46</item>
+        <item name="colorSecondary">#A9C8E8</item>
+
+        <item name="colorSurface">#1D2735</item>
+        <item name="colorOnSurface">#F1F5F9</item>
+
+        <item name="android:colorBackground">#111827</item>
+        <item name="android:windowBackground">#111827</item>
+
+        <item name="android:statusBarColor">#111827</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">#111827</item>
+
+    </style>
+
+</resources>
