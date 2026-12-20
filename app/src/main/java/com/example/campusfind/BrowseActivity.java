@@ -3,18 +3,21 @@ package com.example.campusfind;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.view.View;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
-
+import android.view.Gravity;
+import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.textfield.TextInputEditText;
@@ -34,8 +37,17 @@ public class BrowseActivity extends AppCompatActivity {
     private ChipGroup chipGroupCategories;
     private LinearLayout llBrowseItems;
     private TextView tvBrowseEmpty;
+    private BottomNavigationView bottomNavigation;
 
     private final List<Item> allItems = new ArrayList<>();
+
+    private final int navy = 0xFF173B63;
+    private final int lightBlue = 0xFFEAF1F8;
+    private final int surface = 0xFFF7F9FC;
+    private final int textPrimary = 0xFF172B4D;
+    private final int textSecondary = 0xFF5A6A80;
+    private final int borderColor = 0xFFE2E8F0;
+    private final int successGreen = 0xFF1B6B48;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +57,7 @@ public class BrowseActivity extends AppCompatActivity {
         initializeViews();
         setupSearch();
         setupFilters();
+        setupBottomNavigation();
         refreshItems();
     }
 
@@ -54,26 +67,23 @@ public class BrowseActivity extends AppCompatActivity {
         refreshItems();
     }
 
-    // LOAD ONLY REAL SAVED REPORTS
-    private void refreshItems() {
-
-        allItems.clear();
-
-        loadSavedReports();
-
-        filterItems();
-    }
-
     private void initializeViews() {
-
         etBrowseSearch = findViewById(R.id.et_browse_search);
         chipGroupStatus = findViewById(R.id.chip_group_status);
         chipGroupCategories = findViewById(R.id.chip_group_categories);
         llBrowseItems = findViewById(R.id.ll_browse_items);
         tvBrowseEmpty = findViewById(R.id.tv_browse_empty);
+        bottomNavigation = findViewById(R.id.bottom_navigation);
     }
 
-    // LOAD REPORTS FROM REPORT STORAGE
+    // LOAD SAVED REPORTS
+
+    private void refreshItems() {
+        allItems.clear();
+        loadSavedReports();
+        filterItems();
+    }
+
     private void loadSavedReports() {
 
         JSONArray reports = ReportStorage.getReports(this);
@@ -81,14 +91,22 @@ public class BrowseActivity extends AppCompatActivity {
         for (int i = 0; i < reports.length(); i++) {
 
             try {
-
                 JSONObject report = reports.getJSONObject(i);
 
-                String name = report.optString("itemName");
-                String category = report.optString("itemCategory");
-                String type = report.optString("reportType");
-                String location = report.optString("itemLocation");
-                String date = report.optString("itemDate");
+                String name = report.optString("itemName", "");
+                String category = report.optString("itemCategory", "");
+                String type = report.optString("reportType", "");
+                String location = report.optString("itemLocation", "");
+                String date = report.optString("itemDate", "");
+
+                // Read saved item description
+                String description = report.optString(
+                        "itemDescription",
+                        report.optString(
+                                "description",
+                                report.optString("item_description", "")
+                        )
+                );
 
                 String reportStatus =
                         report.optString("reportStatus", "").trim();
@@ -107,7 +125,6 @@ public class BrowseActivity extends AppCompatActivity {
                         type.equalsIgnoreCase("Found")
                                 && reportStatus.equalsIgnoreCase("APPROVED");
 
-                // Do not display reports without an ID.
                 if (reportId.isEmpty()) {
                     continue;
                 }
@@ -120,6 +137,7 @@ public class BrowseActivity extends AppCompatActivity {
                             type,
                             location,
                             date,
+                            description,
                             reportId,
                             photoPath
                     ));
@@ -132,6 +150,7 @@ public class BrowseActivity extends AppCompatActivity {
     }
 
     // SEARCH
+
     private void setupSearch() {
 
         etBrowseSearch.addTextChangedListener(new TextWatcher() {
@@ -144,7 +163,6 @@ public class BrowseActivity extends AppCompatActivity {
             @Override
             public void onTextChanged(
                     CharSequence s, int start, int before, int count) {
-
                 filterItems();
             }
 
@@ -155,6 +173,7 @@ public class BrowseActivity extends AppCompatActivity {
     }
 
     // FILTERS
+
     private void setupFilters() {
 
         chipGroupStatus.setOnCheckedStateChangeListener(
@@ -201,7 +220,11 @@ public class BrowseActivity extends AppCompatActivity {
         for (Item item : allItems) {
 
             boolean matchesSearch =
-                    item.name.toLowerCase(Locale.ROOT).contains(searchText);
+                    item.name.toLowerCase(Locale.ROOT).contains(searchText)
+                            || item.location.toLowerCase(Locale.ROOT)
+                            .contains(searchText)
+                            || item.category.toLowerCase(Locale.ROOT)
+                            .contains(searchText);
 
             boolean matchesStatus =
                     statusFilter.isEmpty()
@@ -220,17 +243,15 @@ public class BrowseActivity extends AppCompatActivity {
     }
 
     // DISPLAY ITEMS
+
     private void displayItems(List<Item> items) {
 
         llBrowseItems.removeAllViews();
 
         if (items.isEmpty()) {
-
             tvBrowseEmpty.setVisibility(View.VISIBLE);
             tvBrowseEmpty.setText("No matching items found.");
-
             llBrowseItems.addView(tvBrowseEmpty);
-
             return;
         }
 
@@ -241,7 +262,8 @@ public class BrowseActivity extends AppCompatActivity {
         }
     }
 
-    // CREATE ITEM CARD
+    // HORIZONTAL ITEM CARD
+
     private MaterialCardView createItemCard(Item item) {
 
         MaterialCardView card = new MaterialCardView(this);
@@ -255,141 +277,141 @@ public class BrowseActivity extends AppCompatActivity {
         cardParams.bottomMargin = dp(14);
 
         card.setLayoutParams(cardParams);
-        card.setRadius(dp(14));
-        card.setCardElevation(dp(2));
-        card.setCardBackgroundColor(getColor(R.color.white));
+        card.setRadius(dp(18));
+        card.setCardElevation(0);
+        card.setCardBackgroundColor(surface);
         card.setStrokeWidth(dp(1));
-        card.setStrokeColor(getColor(R.color.primary_light));
+        card.setStrokeColor(borderColor);
+        card.setClickable(true);
+        card.setFocusable(true);
 
-        LinearLayout content = new LinearLayout(this);
+        // Horizontal card content
 
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(16), dp(16), dp(16), dp(16));
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(16), dp(16), dp(16), dp(16));
 
-        // ITEM PHOTO
-        if (item.photoPath != null && !item.photoPath.trim().isEmpty()) {
+        // Item image
 
-            File photoFile = new File(item.photoPath);
+        ImageView photo = new ImageView(this);
 
-            if (photoFile.exists() && photoFile.isFile()) {
+        LinearLayout.LayoutParams photoParams =
+                new LinearLayout.LayoutParams(dp(76), dp(76));
 
-                Bitmap bitmap = decodeItemPhoto(item.photoPath);
+        photoParams.rightMargin = dp(16);
 
-                if (bitmap != null) {
+        photo.setLayoutParams(photoParams);
+        photo.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        photo.setBackground(createRoundedBackground(lightBlue, 14));
 
-                    ImageView photo = new ImageView(this);
+        Bitmap bitmap = decodeItemPhoto(item.photoPath);
 
-                    LinearLayout.LayoutParams photoParams =
-                            new LinearLayout.LayoutParams(
-                                    LinearLayout.LayoutParams.MATCH_PARENT,
-                                    dp(160)
-                            );
-
-                    photoParams.bottomMargin = dp(12);
-
-                    photo.setLayoutParams(photoParams);
-                    photo.setScaleType(ImageView.ScaleType.CENTER_CROP);
-                    photo.setImageBitmap(bitmap);
-                    photo.setContentDescription(item.name + " photo");
-
-                    content.addView(photo);
-                }
-            }
+        if (bitmap != null) {
+            photo.setImageBitmap(bitmap);
+        } else {
+            photo.setImageResource(R.drawable.ic_item_placeholder);
+            photo.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            photo.setPadding(dp(18), dp(18), dp(18), dp(18));
         }
 
-        // ITEM NAME
-        content.addView(createText(
+        photo.setContentDescription(item.name + " photo");
+        row.addView(photo);
+
+        // Item information
+
+        LinearLayout details = new LinearLayout(this);
+        details.setOrientation(LinearLayout.VERTICAL);
+
+        LinearLayout.LayoutParams detailsParams =
+                new LinearLayout.LayoutParams(
+                        0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        1
+                );
+
+        details.setLayoutParams(detailsParams);
+
+        // Item name and status
+
+        LinearLayout titleRow = new LinearLayout(this);
+        titleRow.setOrientation(LinearLayout.HORIZONTAL);
+        titleRow.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView name = createText(
                 item.name,
-                18,
-                R.color.text_primary,
+                16,
+                textPrimary,
                 true
-        ));
-
-        // CATEGORY
-        TextView category = createText(
-                item.category,
-                13,
-                R.color.text_secondary,
-                false
         );
 
-        LinearLayout.LayoutParams categoryParams =
+        name.setSingleLine(true);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+
+        LinearLayout.LayoutParams nameParams =
                 new LinearLayout.LayoutParams(
+                        0,
                         LinearLayout.LayoutParams.WRAP_CONTENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
+                        1
                 );
 
-        categoryParams.topMargin = dp(6);
+        nameParams.rightMargin = dp(8);
+        name.setLayoutParams(nameParams);
 
-        category.setLayoutParams(categoryParams);
+        titleRow.addView(name);
 
-        content.addView(category);
+        // Status badge
 
-        // STATUS
+        boolean lost = item.status.equalsIgnoreCase("Lost");
+
         TextView status = createText(
-                item.status.equalsIgnoreCase("Lost")
-                        ? "LOST ITEM" : "FOUND ITEM",
+                lost ? "Lost" : "Found",
                 12,
-                R.color.primary,
+                lost ? navy : successGreen,
                 true
         );
 
-        LinearLayout.LayoutParams statusParams =
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.WRAP_CONTENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
+        status.setPadding(dp(10), dp(6), dp(10), dp(6));
 
-        statusParams.topMargin = dp(12);
+        status.setBackground(
+                createRoundedBackground(
+                        lost ? lightBlue : 0xFFE3F3EB,
+                        20
+                )
+        );
 
-        status.setLayoutParams(statusParams);
+        titleRow.addView(status);
+        details.addView(titleRow);
 
-        content.addView(status);
+        // Location and date
 
-        // LOCATION
-        TextView location = createText(
-                "Location: " + item.location,
-                13,
-                R.color.text_secondary,
+        String locationDate = item.location + " · " + item.date;
+
+        TextView metadata = createText(
+                locationDate,
+                14,
+                textSecondary,
                 false
         );
 
-        LinearLayout.LayoutParams locationParams =
+        metadata.setSingleLine(true);
+        metadata.setEllipsize(android.text.TextUtils.TruncateAt.END);
+
+        LinearLayout.LayoutParams metadataParams =
                 new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.MATCH_PARENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT
                 );
 
-        locationParams.topMargin = dp(10);
+        metadataParams.topMargin = dp(8);
+        metadata.setLayoutParams(metadataParams);
 
-        location.setLayoutParams(locationParams);
+        details.addView(metadata);
 
-        content.addView(location);
-
-        // DATE
-        TextView date = createText(
-                "Date: " + item.date,
-                12,
-                R.color.text_secondary,
-                false
-        );
-
-        LinearLayout.LayoutParams dateParams =
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.WRAP_CONTENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
-
-        dateParams.topMargin = dp(5);
-
-        date.setLayoutParams(dateParams);
-
-        content.addView(date);
-
-        card.addView(content);
+        row.addView(details);
+        card.addView(row);
 
         // OPEN ITEM DETAILS
-        card.setClickable(true);
 
         card.setOnClickListener(v -> {
 
@@ -414,6 +436,10 @@ public class BrowseActivity extends AppCompatActivity {
             intent.putExtra("item_status", item.status);
             intent.putExtra("item_location", item.location);
             intent.putExtra("item_date", item.date);
+
+            // Pass description to ItemDetailsActivity
+            intent.putExtra("item_description", item.description);
+
             intent.putExtra("report_id", item.reportId);
             intent.putExtra("photo_path", item.photoPath);
 
@@ -423,10 +449,35 @@ public class BrowseActivity extends AppCompatActivity {
         return card;
     }
 
-    // DECODE ITEM PHOTO
+    // ROUNDED BACKGROUND
+
+    private GradientDrawable createRoundedBackground(
+            int color,
+            int radius
+    ) {
+
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(color);
+        background.setCornerRadius(dp(radius));
+
+        return background;
+    }
+
+    // DECODE SAVED ITEM PHOTO
+
     private Bitmap decodeItemPhoto(String photoPath) {
 
+        if (photoPath == null || photoPath.trim().isEmpty()) {
+            return null;
+        }
+
         try {
+
+            File photoFile = new File(photoPath);
+
+            if (!photoFile.exists() || !photoFile.isFile()) {
+                return null;
+            }
 
             BitmapFactory.Options options =
                     new BitmapFactory.Options();
@@ -454,36 +505,92 @@ public class BrowseActivity extends AppCompatActivity {
         } catch (Exception e) {
 
             e.printStackTrace();
-
             return null;
         }
     }
 
     // CREATE TEXT VIEW
+
     private TextView createText(
             String value,
             int size,
             int color,
-            boolean bold) {
+            boolean bold
+    ) {
 
         TextView textView = new TextView(this);
 
         textView.setText(value);
         textView.setTextSize(size);
-        textView.setTextColor(getColor(color));
+        textView.setTextColor(color);
 
         if (bold) {
-
-            textView.setTypeface(
-                    null,
-                    android.graphics.Typeface.BOLD
-            );
+            textView.setTypeface(null, Typeface.BOLD);
         }
 
         return textView;
     }
 
+    // BOTTOM NAVIGATION
+
+    private void setupBottomNavigation() {
+
+        bottomNavigation.setOnItemSelectedListener(item -> {
+
+            int itemId = item.getItemId();
+
+            if (itemId == R.id.nav_home) {
+
+                startActivity(new Intent(
+                        BrowseActivity.this,
+                        HomeActivity.class
+                ));
+
+                finish();
+                return true;
+
+            } else if (itemId == R.id.nav_browse) {
+
+                return true;
+
+            } else if (itemId == R.id.nav_report) {
+
+                startActivity(new Intent(
+                        BrowseActivity.this,
+                        ReportItemActivity.class
+                ));
+
+                return true;
+
+            } else if (itemId == R.id.nav_my_reports) {
+
+                startActivity(new Intent(
+                        BrowseActivity.this,
+                        MyReportsActivity.class
+                ));
+
+                finish();
+                return true;
+
+            } else if (itemId == R.id.nav_profile) {
+
+                startActivity(new Intent(
+                        BrowseActivity.this,
+                        ProfileActivity.class
+                ));
+
+                finish();
+                return true;
+            }
+
+            return false;
+        });
+
+        bottomNavigation.setSelectedItemId(R.id.nav_browse);
+    }
+
     // DP CONVERSION
+
     private int dp(int value) {
 
         return (int) (value * getResources()
@@ -491,6 +598,7 @@ public class BrowseActivity extends AppCompatActivity {
     }
 
     // ITEM MODEL
+
     private static class Item {
 
         String name;
@@ -498,6 +606,7 @@ public class BrowseActivity extends AppCompatActivity {
         String status;
         String location;
         String date;
+        String description;
         String reportId;
         String photoPath;
 
@@ -507,14 +616,17 @@ public class BrowseActivity extends AppCompatActivity {
                 String status,
                 String location,
                 String date,
+                String description,
                 String reportId,
-                String photoPath) {
+                String photoPath
+        ) {
 
             this.name = name;
             this.category = category;
             this.status = status;
             this.location = location;
             this.date = date;
+            this.description = description;
             this.reportId = reportId;
             this.photoPath = photoPath;
         }
