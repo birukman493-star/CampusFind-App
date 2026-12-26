@@ -52,6 +52,7 @@ public class ReportItemActivity extends AppCompatActivity {
         initializeViews();
         setupCategories();
         setupPhotoPicker();
+        setupInitialReportType();
         setupReportTypeListener();
         setupSubmitButton();
 
@@ -71,14 +72,10 @@ public class ReportItemActivity extends AppCompatActivity {
         btnSubmitReport = findViewById(R.id.btn_submit_report);
         btnUploadPhoto = findViewById(R.id.btn_upload_item_photo);
 
-        tvReportInstruction =
-                findViewById(R.id.tv_report_instruction);
+        tvReportInstruction = findViewById(R.id.tv_report_instruction);
+        tvPhotoStatus = findViewById(R.id.tv_item_photo_status);
 
-        tvPhotoStatus =
-                findViewById(R.id.tv_item_photo_status);
-
-        ivPhotoPreview =
-                findViewById(R.id.iv_item_photo_preview);
+        ivPhotoPreview = findViewById(R.id.iv_item_photo_preview);
     }
 
     private void setupCategories() {
@@ -106,13 +103,22 @@ public class ReportItemActivity extends AppCompatActivity {
         spCategory.setAdapter(adapter);
     }
 
-    // Gallery photo picker
+    private void setupInitialReportType() {
+
+        String reportType = getIntent().getStringExtra("report_type");
+
+        if ("Found".equalsIgnoreCase(reportType)) {
+            rgReportType.check(R.id.rb_found);
+        } else {
+            rgReportType.check(R.id.rb_lost);
+        }
+    }
+
     private void setupPhotoPicker() {
 
         photoPicker = registerForActivityResult(
                 new ActivityResultContracts.GetContent(),
                 uri -> {
-
                     if (uri != null) {
                         saveSelectedPhoto(uri);
                     }
@@ -124,7 +130,6 @@ public class ReportItemActivity extends AppCompatActivity {
         );
     }
 
-    // Copy selected photo into app internal storage
     private void saveSelectedPhoto(Uri uri) {
 
         File photoFile = null;
@@ -136,8 +141,7 @@ public class ReportItemActivity extends AppCompatActivity {
                     "item_photos"
             );
 
-            if (!photoDirectory.exists()
-                    && !photoDirectory.mkdirs()) {
+            if (!photoDirectory.exists() && !photoDirectory.mkdirs()) {
                 throw new Exception("Could not create photo folder");
             }
 
@@ -174,9 +178,7 @@ public class ReportItemActivity extends AppCompatActivity {
 
             ivPhotoPreview.setVisibility(View.VISIBLE);
 
-            tvPhotoStatus.setText(
-                    "Photo selected successfully"
-            );
+            tvPhotoStatus.setText("Photo selected successfully");
 
         } catch (Exception e) {
 
@@ -258,27 +260,31 @@ public class ReportItemActivity extends AppCompatActivity {
 
         btnSubmitReport.setOnClickListener(v -> {
 
-            String name =
-                    etItemName.getText().toString().trim();
+            String name = etItemName.getText().toString().trim();
 
             String description =
                     etDescription.getText().toString().trim();
 
-            String location =
-                    etLocation.getText().toString().trim();
+            String location = etLocation.getText().toString().trim();
 
-            String date =
-                    etDate.getText().toString().trim();
+            String date = etDate.getText().toString().trim();
 
-            String category =
-                    spCategory.getSelectedItem().toString();
+            String category = spCategory.getSelectedItem().toString();
 
-            int selectedType =
-                    rgReportType.getCheckedRadioButtonId();
+            int selectedType = rgReportType.getCheckedRadioButtonId();
 
             if (name.isEmpty()) {
                 etItemName.setError("Enter item name");
                 etItemName.requestFocus();
+                return;
+            }
+
+            if (spCategory.getSelectedItemPosition() == 0) {
+                Toast.makeText(
+                        this,
+                        "Please select a category",
+                        Toast.LENGTH_SHORT
+                ).show();
                 return;
             }
 
@@ -300,25 +306,12 @@ public class ReportItemActivity extends AppCompatActivity {
                 return;
             }
 
-            if (spCategory.getSelectedItemPosition() == 0) {
-
-                Toast.makeText(
-                        this,
-                        "Please select a category",
-                        Toast.LENGTH_SHORT
-                ).show();
-
-                return;
-            }
-
             if (selectedType == -1) {
-
                 Toast.makeText(
                         this,
                         "Please select Lost or Found",
                         Toast.LENGTH_SHORT
                 ).show();
-
                 return;
             }
 

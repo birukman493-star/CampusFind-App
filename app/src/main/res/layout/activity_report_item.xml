@@ -3,129 +3,202 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
-    android:fillViewport="true">
+    android:background="#F5F8FE"
+    android:fillViewport="true"
+    android:clipToPadding="false">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="20dp"
+        android:paddingBottom="32dp">
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Report an Item"
-            android:textColor="@color/text_primary"
-            android:textSize="26sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="8dp" />
+            android:text="Create Report"
+            android:textColor="#123F7A"
+            android:textSize="28sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tv_report_instruction"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="22dp"
             android:text="Provide details about the item you lost."
-            android:textColor="@color/text_secondary"
-            android:textSize="14sp"
-            android:layout_marginBottom="20dp" />
+            android:textColor="#66758A"
+            android:textSize="14sp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Report Type"
-            android:textColor="@color/text_primary"
+            android:textColor="#172B4D"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <RadioGroup
             android:id="@+id/rg_report_type"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/bg_report_input"
             android:orientation="horizontal"
-            android:layout_marginBottom="16dp">
+            android:padding="12dp">
 
             <RadioButton
                 android:id="@+id/rb_lost"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="Lost"
-                android:checked="true" />
+                android:layout_weight="1"
+                android:buttonTint="#123F7A"
+                android:checked="true"
+                android:text="Lost Item"
+                android:textColor="#123F7A"
+                android:textSize="15sp"
+                android:textStyle="bold" />
 
             <RadioButton
                 android:id="@+id/rb_found"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="Found" />
+                android:layout_weight="1"
+                android:buttonTint="#123F7A"
+                android:text="Found Item"
+                android:textColor="#123F7A"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
         </RadioGroup>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Item Information"
+            android:textColor="#123F7A"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="12dp" />
 
         <EditText
             android:id="@+id/et_item_name"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="54dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_report_input"
             android:hint="Item name"
             android:inputType="textCapWords"
-            android:layout_marginBottom="12dp" />
+            android:paddingHorizontal="16dp"
+            android:textColor="#172B4D"
+            android:textColorHint="#8290A2"
+            android:textSize="15sp" />
 
         <Spinner
             android:id="@+id/sp_category"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp" />
+            android:layout_height="54dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_report_input"
+            android:paddingHorizontal="12dp" />
 
         <EditText
             android:id="@+id/et_item_description"
             android:layout_width="match_parent"
             android:layout_height="120dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_report_input"
             android:gravity="top"
-            android:hint="Describe the lost item and its unique features"
+            android:hint="Describe the item and its unique features"
             android:inputType="textMultiLine|textCapSentences"
-            android:layout_marginBottom="12dp" />
+            android:padding="16dp"
+            android:textColor="#172B4D"
+            android:textColorHint="#8290A2"
+            android:textSize="15sp" />
 
         <EditText
             android:id="@+id/et_item_location"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="54dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_report_input"
             android:hint="Where did you lose the item?"
             android:inputType="textCapSentences"
-            android:layout_marginBottom="12dp" />
+            android:paddingHorizontal="16dp"
+            android:textColor="#172B4D"
+            android:textColorHint="#8290A2"
+            android:textSize="15sp" />
 
         <EditText
             android:id="@+id/et_report_date"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="54dp"
+            android:layout_marginBottom="22dp"
+            android:background="@drawable/bg_report_input"
             android:hint="When did you lose it?"
             android:inputType="text"
-            android:layout_marginBottom="20dp" />
+            android:paddingHorizontal="16dp"
+            android:textColor="#172B4D"
+            android:textColorHint="#8290A2"
+            android:textSize="15sp" />
 
-        <Button
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:text="Item Photo"
+            android:textColor="#123F7A"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_upload_item_photo"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Upload Item Photo" />
+            android:layout_height="52dp"
+            android:text="Upload Item Photo"
+            android:textAllCaps="false"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            app:backgroundTint="#EAF1F8"
+            app:cornerRadius="12dp"
+            android:textColor="#123F7A"
+            app:strokeColor="#D5E1EF"
+            app:strokeWidth="1dp" />
 
         <TextView
             android:id="@+id/tv_item_photo_status"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="12dp"
             android:text="No photo selected"
-            android:textColor="@color/text_secondary"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="12dp" />
+            android:textColor="#66758A"
+            android:textSize="13sp" />
 
         <ImageView
             android:id="@+id/iv_item_photo_preview"
             android:layout_width="match_parent"
-            android:layout_height="180dp"
-            android:layout_marginBottom="16dp"
+            android:layout_height="190dp"
+            android:layout_marginBottom="20dp"
+            android:contentDescription="Selected item photo"
             android:scaleType="centerCrop"
-            android:visibility="gone"
-            android:contentDescription="Selected item photo" />
+            android:visibility="gone" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_submit_report"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Submit Lost Item" />
+            android:layout_height="54dp"
+            android:text="Submit Lost Item"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            app:backgroundTint="#123F7A"
+            app:cornerRadius="14dp" />
 
     </LinearLayout>
+
 </ScrollView>

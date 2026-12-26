@@ -2,10 +2,13 @@ package com.example.campusfind;
 
 import android.content.Intent;
 import android.os.Bundle;
-
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AlertDialog;
+import android.app.Dialog;
+
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -36,7 +39,7 @@ public class HomeActivity extends AppCompatActivity {
         setupReportButton();
     }
 
-    // Initialize all Home screen views
+    // Initialize Home screen views
     private void initializeViews() {
 
         etHomeSearch = findViewById(R.id.et_home_search);
@@ -53,13 +56,10 @@ public class HomeActivity extends AppCompatActivity {
     // Home screen click listeners
     private void setupClickListeners() {
 
-        // Report a lost item
         btnReportLost.setOnClickListener(v -> openReport("Lost"));
 
-        // Report a found item
         btnReportFound.setOnClickListener(v -> openReport("Found"));
 
-        // Open Browse screen
         tvViewAll.setOnClickListener(v -> {
             startActivity(new Intent(
                     HomeActivity.this,
@@ -75,17 +75,14 @@ public class HomeActivity extends AppCompatActivity {
 
             int itemId = item.getItemId();
 
-            // Ignore the empty center navigation slot
             if (itemId == R.id.nav_placeholder) {
                 return false;
             }
 
-            // Home
             if (itemId == R.id.nav_home) {
                 return true;
             }
 
-            // Browse
             else if (itemId == R.id.nav_browse) {
 
                 startActivity(new Intent(
@@ -96,7 +93,6 @@ public class HomeActivity extends AppCompatActivity {
                 return true;
             }
 
-            // My Reports
             else if (itemId == R.id.nav_my_reports) {
 
                 startActivity(new Intent(
@@ -107,7 +103,6 @@ public class HomeActivity extends AppCompatActivity {
                 return true;
             }
 
-            // Profile
             else if (itemId == R.id.nav_profile) {
 
                 startActivity(new Intent(
@@ -121,7 +116,6 @@ public class HomeActivity extends AppCompatActivity {
             return false;
         });
 
-        // Select Home by default
         bottomNavigation.setSelectedItemId(R.id.nav_home);
     }
 
@@ -131,27 +125,56 @@ public class HomeActivity extends AppCompatActivity {
         btnNavReport.setOnClickListener(v -> showReportOptions());
     }
 
-    // Display Lost / Found options
+    // Custom Create a Report popup
     private void showReportOptions() {
 
-        String[] options = {
-                "I Lost an Item",
-                "I Found an Item"
-        };
+        Dialog dialog = new Dialog(this);
 
-        new AlertDialog.Builder(this)
-                .setTitle("Create a Report")
-                .setItems(options, (dialog, which) -> {
+        dialog.setContentView(R.layout.dialog_create_report);
+        dialog.setCancelable(true);
 
-                    if (which == 0) {
-                        openReport("Lost");
-                    } else if (which == 1) {
-                        openReport("Found");
-                    }
+        LinearLayout btnLost = dialog.findViewById(R.id.option_lost);
+        LinearLayout btnFound = dialog.findViewById(R.id.option_found);
 
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
+        TextView btnCancel = dialog.findViewById(R.id.btn_cancel_report);
+
+        btnLost.setOnClickListener(v -> {
+            dialog.dismiss();
+            openReport("Lost");
+        });
+
+        btnFound.setOnClickListener(v -> {
+            dialog.dismiss();
+            openReport("Found");
+        });
+
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+
+        if (dialog.getWindow() != null) {
+
+            dialog.getWindow().setBackgroundDrawableResource(
+                    android.R.color.transparent
+            );
+
+            dialog.getWindow().setLayout(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+        }
+
+        dialog.show();
+
+        if (dialog.getWindow() != null) {
+
+            int width = (int) (
+                    getResources().getDisplayMetrics().widthPixels * 0.90
+            );
+
+            dialog.getWindow().setLayout(
+                    width,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+        }
     }
 
     // Open Report Item screen
