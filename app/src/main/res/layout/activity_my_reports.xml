@@ -5,14 +5,15 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F5F8FE">
+    android:background="#F1F5FF">
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:fillViewport="true"
-        android:clipToPadding="false">
+        android:clipToPadding="false"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -20,93 +21,293 @@
             android:orientation="vertical"
             android:paddingStart="20dp"
             android:paddingEnd="20dp"
-            android:paddingTop="24dp"
-            android:paddingBottom="24dp">
+            android:paddingTop="20dp"
+            android:paddingBottom="25dp">
 
-            <!-- Screen Header -->
+            <!-- HEADER -->
 
-            <TextView
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="My Reports"
-                android:textSize="28sp"
-                android:textStyle="bold"
-                android:textColor="#123F7A" />
+                android:layout_height="205dp">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Manage your lost and found reports"
-                android:textSize="14sp"
-                android:textColor="#66758A"
-                android:layout_marginTop="6dp"
-                android:layout_marginBottom="22dp" />
+                <androidx.cardview.widget.CardView
+                    android:layout_width="138dp"
+                    android:layout_height="172dp"
+                    android:layout_gravity="end|top"
+                    app:cardCornerRadius="23dp"
+                    app:cardElevation="3dp"
+                    app:cardBackgroundColor="#FFFFFF">
 
-            <!-- Report Summary -->
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:src="@drawable/img"
+                        android:scaleType="centerCrop"
+                        android:contentDescription="CampusFind illustration" />
+
+                </androidx.cardview.widget.CardView>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:gravity="top"
+                    android:paddingTop="5dp"
+                    android:paddingEnd="145dp">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:gravity="center"
+                            android:text="CF"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            android:textColor="#FFFFFF"
+                            android:background="@drawable/bg_campusfind_logo" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="9dp"
+                            android:text="CampusFind"
+                            android:textSize="19sp"
+                            android:textStyle="bold"
+                            android:textColor="#123F7A" />
+
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="27dp"
+                        android:text="My Reports"
+                        android:textSize="30sp"
+                        android:textStyle="bold"
+                        android:textColor="#123F7A"
+                        android:fontFamily="sans"
+                        android:maxLines="1"
+                        android:includeFontPadding="false" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="9dp"
+                        android:text="Manage your lost and found reports."
+                        android:textSize="14sp"
+                        android:textColor="#66758A"
+                        android:lineSpacingExtra="3dp" />
+
+                    <View
+                        android:layout_width="35dp"
+                        android:layout_height="4dp"
+                        android:layout_marginTop="13dp"
+                        android:background="@drawable/bg_header_accent" />
+
+                </LinearLayout>
+
+            </FrameLayout>
+
+            <!-- SUMMARY CARDS -->
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:weightSum="2">
+                android:weightSum="2"
+                android:layout_marginTop="4dp">
 
-                <TextView
-                    android:id="@+id/tv_total_reports"
+                <androidx.cardview.widget.CardView
                     android:layout_width="0dp"
-                    android:layout_height="96dp"
+                    android:layout_height="130dp"
                     android:layout_weight="1"
-                    android:gravity="center"
-                    android:text="Total Reports&#10;0"
-                    android:textSize="17sp"
-                    android:textStyle="bold"
-                    android:textColor="#123F7A"
-                    android:background="@android:color/white"
                     android:layout_marginEnd="7dp"
-                    android:padding="10dp" />
+                    app:cardCornerRadius="19dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="#FFFFFF">
 
-                <TextView
-                    android:id="@+id/tv_active_reports"
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:padding="10dp">
+
+                        <TextView
+                            android:layout_width="39dp"
+                            android:layout_height="34dp"
+                            android:gravity="center"
+                            android:text="▤"
+                            android:textSize="22sp"
+                            android:textStyle="bold"
+                            android:textColor="#1557B8"
+                            android:background="@drawable/bg_summary_blue_icon" />
+
+                        <TextView
+                            android:id="@+id/tv_total_reports"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="0"
+                            android:textSize="31sp"
+                            android:textStyle="bold"
+                            android:textColor="#123F7A"
+                            android:layout_marginTop="5dp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Total Reports"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            android:textColor="#718096" />
+
+                    </LinearLayout>
+
+                </androidx.cardview.widget.CardView>
+
+                <androidx.cardview.widget.CardView
                     android:layout_width="0dp"
-                    android:layout_height="96dp"
+                    android:layout_height="130dp"
                     android:layout_weight="1"
-                    android:gravity="center"
-                    android:text="Active Reports&#10;0"
-                    android:textSize="17sp"
-                    android:textStyle="bold"
-                    android:textColor="#123F7A"
-                    android:background="@android:color/white"
                     android:layout_marginStart="7dp"
-                    android:padding="10dp" />
+                    app:cardCornerRadius="19dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="#FFFFFF">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:padding="10dp">
+
+                        <TextView
+                            android:layout_width="39dp"
+                            android:layout_height="34dp"
+                            android:gravity="center"
+                            android:text="✓"
+                            android:textSize="22sp"
+                            android:textStyle="bold"
+                            android:textColor="#23865B"
+                            android:background="@drawable/bg_summary_green_icon" />
+
+                        <TextView
+                            android:id="@+id/tv_active_reports"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="0"
+                            android:textSize="31sp"
+                            android:textStyle="bold"
+                            android:textColor="#23865B"
+                            android:layout_marginTop="5dp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Active Items"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            android:textColor="#718096" />
+
+                    </LinearLayout>
+
+                </androidx.cardview.widget.CardView>
 
             </LinearLayout>
 
-            <!-- Reports Heading -->
+            <!-- REPORTS SECTION -->
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Your Reports"
-                android:textSize="20sp"
+                android:textSize="23sp"
                 android:textStyle="bold"
                 android:textColor="#123F7A"
-                android:layout_marginTop="26dp"
-                android:layout_marginBottom="4dp" />
+                android:layout_marginTop="28dp"
+                android:includeFontPadding="false" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Track your reports, responses and claims."
-                android:textSize="13sp"
-                android:textColor="#66758A"
-                android:layout_marginBottom="12dp" />
+                android:text="Track your reports, responses and ownership claims."
+                android:textSize="14sp"
+                android:textColor="#718096"
+                android:layout_marginTop="7dp"
+                android:layout_marginBottom="17dp" />
 
-            <!-- Dynamic Reports List -->
+            <!-- FILTER CHIPS -->
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chip_group_report_filter"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:singleSelection="true"
+                app:selectionRequired="true"
+                app:chipSpacingHorizontal="9dp"
+                app:chipSpacingVertical="4dp">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_filter_all"
+                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:text="All Reports"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/report_filter_text"
+                    android:checked="true"
+                    app:chipBackgroundColor="@color/report_filter_background"
+                    app:chipStrokeColor="@color/report_filter_stroke"
+                    app:chipStrokeWidth="1dp"
+                    app:checkedIconVisible="false"
+                    app:rippleColor="#DCE8FA" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_filter_lost"
+                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:text="Lost"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/report_filter_text"
+                    app:chipBackgroundColor="@color/report_filter_background"
+                    app:chipStrokeColor="@color/report_filter_stroke"
+                    app:chipStrokeWidth="1dp"
+                    app:checkedIconVisible="false"
+                    app:rippleColor="#DCE8FA" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_filter_found"
+                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:text="Found"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/report_filter_text"
+                    app:chipBackgroundColor="@color/report_filter_background"
+                    app:chipStrokeColor="@color/report_filter_stroke"
+                    app:chipStrokeWidth="1dp"
+                    app:checkedIconVisible="false"
+                    app:rippleColor="#DCE8FA" />
+
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- DYNAMIC REPORTS -->
 
             <LinearLayout
                 android:id="@+id/ll_my_reports"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:layout_marginTop="17dp">
 
                 <TextView
                     android:id="@+id/tv_no_reports"
@@ -114,10 +315,10 @@
                     android:layout_height="wrap_content"
                     android:text="You haven't submitted any reports yet."
                     android:textSize="15sp"
-                    android:textColor="#66758A"
+                    android:textColor="#718096"
                     android:gravity="center"
-                    android:padding="28dp"
-                    android:background="@android:color/white" />
+                    android:padding="30dp"
+                    android:background="@drawable/bg_empty_reports" />
 
             </LinearLayout>
 
@@ -125,7 +326,7 @@
 
     </ScrollView>
 
-    <!-- SAME BOTTOM NAVIGATION AS HOME AND BROWSE -->
+    <!-- BOTTOM NAVIGATION -->
 
     <FrameLayout
         android:layout_width="match_parent"
