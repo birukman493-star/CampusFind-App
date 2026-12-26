@@ -1,11 +1,18 @@
 package com.example.campusfind;
 
+import android.app.Dialog;
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -14,6 +21,9 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
+
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -31,22 +41,37 @@ public class MyReportsActivity extends AppCompatActivity {
 
     private LinearLayout llMyReports;
 
+    private BottomNavigationView bottomNavigation;
+    private FloatingActionButton btnNavReport;
+
+    private static final int NAVY = Color.rgb(18, 63, 122);
+    private static final int TEXT_PRIMARY = Color.rgb(23, 43, 77);
+    private static final int TEXT_SECONDARY = Color.rgb(102, 117, 138);
+    private static final int LIGHT_BACKGROUND = Color.rgb(245, 248, 254);
+    private static final int BORDER = Color.rgb(226, 232, 240);
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_my_reports);
 
         initializeViews();
+        setupBottomNavigation();
+        setupReportButton();
         loadMyReports();
     }
 
     private void initializeViews() {
-
         tvTotalReports = findViewById(R.id.tv_total_reports);
         tvActiveReports = findViewById(R.id.tv_active_reports);
         tvNoReports = findViewById(R.id.tv_no_reports);
-
         llMyReports = findViewById(R.id.ll_my_reports);
+
+        bottomNavigation = findViewById(R.id.bottom_navigation);
+        btnNavReport = findViewById(R.id.btn_nav_report);
+
+        styleSummaryCard(tvTotalReports);
+        styleSummaryCard(tvActiveReports);
     }
 
     @Override
@@ -58,13 +83,123 @@ public class MyReportsActivity extends AppCompatActivity {
         }
     }
 
+    private void setupBottomNavigation() {
+
+        bottomNavigation.setOnItemSelectedListener(item -> {
+
+            int itemId = item.getItemId();
+
+            if (itemId == R.id.nav_placeholder) {
+                return false;
+            }
+
+            if (itemId == R.id.nav_home) {
+
+                startActivity(new Intent(
+                        MyReportsActivity.this,
+                        HomeActivity.class
+                ));
+
+                finish();
+                return true;
+
+            } else if (itemId == R.id.nav_browse) {
+
+                startActivity(new Intent(
+                        MyReportsActivity.this,
+                        BrowseActivity.class
+                ));
+
+                finish();
+                return true;
+
+            } else if (itemId == R.id.nav_my_reports) {
+                return true;
+
+            } else if (itemId == R.id.nav_profile) {
+
+                startActivity(new Intent(
+                        MyReportsActivity.this,
+                        ProfileActivity.class
+                ));
+
+                finish();
+                return true;
+            }
+
+            return false;
+        });
+
+        bottomNavigation.setSelectedItemId(R.id.nav_my_reports);
+    }
+
+    private void setupReportButton() {
+        btnNavReport.setOnClickListener(v -> showReportOptions());
+    }
+
+    private void showReportOptions() {
+
+        Dialog dialog = new Dialog(this);
+
+        dialog.setContentView(R.layout.dialog_create_report);
+        dialog.setCancelable(true);
+
+        LinearLayout btnLost = dialog.findViewById(R.id.option_lost);
+        LinearLayout btnFound = dialog.findViewById(R.id.option_found);
+        TextView btnCancel = dialog.findViewById(R.id.btn_cancel_report);
+
+        btnLost.setOnClickListener(v -> {
+            dialog.dismiss();
+            openReport("Lost");
+        });
+
+        btnFound.setOnClickListener(v -> {
+            dialog.dismiss();
+            openReport("Found");
+        });
+
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+
+        dialog.show();
+
+        if (dialog.getWindow() != null) {
+
+            dialog.getWindow().setBackgroundDrawableResource(
+                    android.R.color.transparent
+            );
+
+            int width = (int) (
+                    getResources().getDisplayMetrics().widthPixels * 0.90
+            );
+
+            dialog.getWindow().setLayout(
+                    width,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+        }
+    }
+
+    private void openReport(String reportType) {
+
+        Intent intent = new Intent(
+                MyReportsActivity.this,
+                ReportItemActivity.class
+        );
+
+        intent.putExtra("report_type", reportType);
+        startActivity(intent);
+    }
+
     private void loadMyReports() {
 
         JSONArray reports = ReportStorage.getReports(this);
         JSONArray claims = ClaimStorage.getClaims(this);
 
         android.content.SharedPreferences preferences =
-                getSharedPreferences("CampusFindResponses", MODE_PRIVATE);
+                getSharedPreferences(
+                        "CampusFindResponses",
+                        MODE_PRIVATE
+                );
 
         String savedResponses =
                 preferences.getString("responses", "[]");
@@ -81,7 +216,12 @@ public class MyReportsActivity extends AppCompatActivity {
         int totalReports = reports.length() + claims.length();
         int activeReports = 0;
 
+        /*
+         * Keep the empty-state TextView attached.
+         * removeAllViews() would otherwise remove it permanently.
+         */
         llMyReports.removeAllViews();
+        llMyReports.addView(tvNoReports);
 
         // SECTION 1: MY LOST AND FOUND REPORTS
 
@@ -187,7 +327,6 @@ public class MyReportsActivity extends AppCompatActivity {
                 }
 
                 // SECTION 3: INCOMING OWNERSHIP CLAIMS
-                // Only claims belonging to this user's Found report.
 
                 if ("Found".equalsIgnoreCase(type)) {
 
@@ -307,10 +446,24 @@ public class MyReportsActivity extends AppCompatActivity {
         );
 
         tvNoReports.setVisibility(
-                totalReports == 0
-                        ? View.VISIBLE
-                        : View.GONE
+                totalReports == 0 ? View.VISIBLE : View.GONE
         );
+    }
+
+    // SUMMARY CARD STYLE
+
+    private void styleSummaryCard(TextView textView) {
+
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(Color.WHITE);
+        background.setCornerRadius(dp(16));
+        background.setStroke(dp(1), BORDER);
+
+        textView.setBackground(background);
+        textView.setTextColor(NAVY);
+        textView.setTextSize(17);
+        textView.setTypeface(null, Typeface.BOLD);
+        textView.setElevation(dp(2));
     }
 
     // SECTION HEADING
@@ -321,15 +474,8 @@ public class MyReportsActivity extends AppCompatActivity {
 
         heading.setText(title);
         heading.setTextSize(17);
-
-        heading.setTextColor(
-                getResources().getColor(R.color.primary)
-        );
-
-        heading.setTypeface(
-                null,
-                android.graphics.Typeface.BOLD
-        );
+        heading.setTextColor(NAVY);
+        heading.setTypeface(null, Typeface.BOLD);
 
         LinearLayout.LayoutParams params =
                 new LinearLayout.LayoutParams(
@@ -337,7 +483,7 @@ public class MyReportsActivity extends AppCompatActivity {
                         LinearLayout.LayoutParams.WRAP_CONTENT
                 );
 
-        params.setMargins(0, dp(12), 0, dp(12));
+        params.setMargins(0, dp(18), 0, dp(10));
 
         heading.setLayoutParams(params);
 
@@ -353,6 +499,17 @@ public class MyReportsActivity extends AppCompatActivity {
                 13,
                 false
         );
+
+        textView.setTextColor(TEXT_SECONDARY);
+
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                );
+
+        params.setMargins(0, 0, 0, dp(12));
+        textView.setLayoutParams(params);
 
         llMyReports.addView(textView);
     }
@@ -410,7 +567,7 @@ public class MyReportsActivity extends AppCompatActivity {
         content.addView(createText("Category: " + category, 14, false));
         content.addView(createText("Location: " + location, 14, false));
         content.addView(createText("Date: " + date, 13, false));
-        content.addView(createText("Status: " + status, 14, true));
+        content.addView(createStatusText("Status: " + status, status));
 
         card.addView(content);
         llMyReports.addView(card);
@@ -442,8 +599,8 @@ public class MyReportsActivity extends AppCompatActivity {
         content.addView(createText(
                 "Additional details: " + description, 14, false));
 
-        content.addView(createText(
-                "Response status: " + status, 14, true));
+        content.addView(createStatusText(
+                "Response status: " + status, status));
 
         content.addView(createText(
                 "Submitted: " + formatDate(submittedAt), 12, false));
@@ -522,8 +679,7 @@ public class MyReportsActivity extends AppCompatActivity {
             }
         }
 
-        content.addView(createText(
-                "Claim status: " + status, 14, true));
+        content.addView(createStatusText("Claim status: " + status, status));
 
         content.addView(createText(
                 "Submitted: " + formatDate(submittedAt), 12, false));
@@ -532,38 +688,18 @@ public class MyReportsActivity extends AppCompatActivity {
 
         if ("Pending".equalsIgnoreCase(status)) {
 
-            Button btnAccept = new Button(this);
-            btnAccept.setText("Accept Claim");
-
-            Button btnReject = new Button(this);
-            btnReject.setText("Reject Claim");
-
-            LinearLayout.LayoutParams buttonParams =
-                    new LinearLayout.LayoutParams(
-                            LinearLayout.LayoutParams.MATCH_PARENT,
-                            LinearLayout.LayoutParams.WRAP_CONTENT
-                    );
-
-            buttonParams.setMargins(0, dp(6), 0, dp(6));
-
-            btnAccept.setLayoutParams(buttonParams);
-            btnReject.setLayoutParams(buttonParams);
+            Button btnAccept = createActionButton("Accept Claim", true);
+            Button btnReject = createActionButton("Reject Claim", false);
 
             content.addView(btnAccept);
             content.addView(btnReject);
 
             btnAccept.setOnClickListener(v ->
-                    confirmClaimDecision(
-                            claimId,
-                            "Accepted"
-                    )
+                    confirmClaimDecision(claimId, "Accepted")
             );
 
             btnReject.setOnClickListener(v ->
-                    confirmClaimDecision(
-                            claimId,
-                            "Rejected"
-                    )
+                    confirmClaimDecision(claimId, "Rejected")
             );
         }
 
@@ -644,8 +780,7 @@ public class MyReportsActivity extends AppCompatActivity {
         content.addView(createText(
                 "Your evidence: " + description, 14, false));
 
-        content.addView(createText(
-                "Claim status: " + status, 14, true));
+        content.addView(createStatusText("Claim status: " + status, status));
 
         content.addView(createText(
                 "Submitted: " + formatDate(submittedAt), 12, false));
@@ -666,15 +801,13 @@ public class MyReportsActivity extends AppCompatActivity {
                         LinearLayout.LayoutParams.WRAP_CONTENT
                 );
 
-        cardParams.setMargins(0, 0, 0, dp(16));
+        cardParams.setMargins(0, 0, 0, dp(14));
 
         card.setLayoutParams(cardParams);
-        card.setRadius(dp(12));
-        card.setCardElevation(dp(3));
-
-        card.setCardBackgroundColor(
-                getResources().getColor(R.color.white)
-        );
+        card.setRadius(dp(16));
+        card.setCardElevation(dp(2));
+        card.setCardBackgroundColor(Color.WHITE);
+        card.setUseCompatPadding(false);
 
         return card;
     }
@@ -691,7 +824,7 @@ public class MyReportsActivity extends AppCompatActivity {
                 dp(16),
                 dp(16),
                 dp(16),
-                dp(16)
+                dp(12)
         );
 
         return content;
@@ -709,21 +842,80 @@ public class MyReportsActivity extends AppCompatActivity {
 
         textView.setText(value);
         textView.setTextSize(size);
-
-        textView.setTextColor(
-                getResources().getColor(R.color.text_primary)
-        );
+        textView.setTextColor(TEXT_PRIMARY);
 
         if (bold) {
-            textView.setTypeface(
-                    null,
-                    android.graphics.Typeface.BOLD
-            );
+            textView.setTypeface(null, Typeface.BOLD);
         }
 
         textView.setPadding(0, 0, 0, dp(8));
 
         return textView;
+    }
+
+    // STATUS TEXT
+
+    private TextView createStatusText(String value, String status) {
+
+        TextView textView = createText(value, 14, true);
+
+        if ("ACTIVE".equalsIgnoreCase(status)
+                || "Accepted".equalsIgnoreCase(status)
+                || "Approved".equalsIgnoreCase(status)) {
+
+            textView.setTextColor(Color.rgb(35, 134, 91));
+
+        } else if ("Rejected".equalsIgnoreCase(status)) {
+
+            textView.setTextColor(Color.rgb(214, 69, 69));
+
+        } else {
+
+            textView.setTextColor(Color.rgb(217, 149, 37));
+        }
+
+        return textView;
+    }
+
+    // ACTION BUTTON
+
+    private Button createActionButton(String title, boolean primary) {
+
+        Button button = new Button(this);
+
+        button.setText(title);
+        button.setTextSize(13);
+        button.setAllCaps(false);
+        button.setTypeface(null, Typeface.BOLD);
+
+        button.setTextColor(
+                primary ? Color.WHITE : NAVY
+        );
+
+        GradientDrawable background = new GradientDrawable();
+
+        background.setCornerRadius(dp(12));
+
+        if (primary) {
+            background.setColor(NAVY);
+        } else {
+            background.setColor(Color.WHITE);
+            background.setStroke(dp(1), NAVY);
+        }
+
+        button.setBackground(background);
+
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        dp(48)
+                );
+
+        params.setMargins(0, dp(6), 0, dp(4));
+
+        button.setLayoutParams(params);
+
+        return button;
     }
 
     // FORMAT TIMESTAMP

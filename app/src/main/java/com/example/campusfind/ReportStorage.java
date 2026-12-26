@@ -53,14 +53,10 @@ public class ReportStorage {
                             Context.MODE_PRIVATE
                     );
 
-            String savedReports =
-                    preferences.getString(REPORTS_KEY, "[]");
-
-            JSONArray reports = new JSONArray(savedReports);
+            JSONArray reports = getReports(context);
 
             JSONObject report = new JSONObject();
 
-            // Generate a unique report ID
             String reportId = UUID.randomUUID().toString();
 
             report.put("reportId", reportId);
@@ -70,14 +66,10 @@ public class ReportStorage {
             report.put("itemLocation", itemLocation);
             report.put("itemDate", itemDate);
             report.put("description", description);
-
-            report.put(
-                    "photoPath",
-                    photoPath == null ? "" : photoPath
-            );
+            report.put("photoPath", photoPath == null ? "" : photoPath);
 
             String status =
-                    reportType.equalsIgnoreCase("Found")
+                    "Found".equalsIgnoreCase(reportType)
                             ? "PENDING"
                             : "ACTIVE";
 
@@ -109,13 +101,24 @@ public class ReportStorage {
             String savedReports =
                     preferences.getString(REPORTS_KEY, "[]");
 
-            JSONArray reports = new JSONArray(savedReports);
+            JSONArray reports;
+
+            try {
+                reports = new JSONArray(savedReports);
+            } catch (Exception e) {
+                e.printStackTrace();
+                return new JSONArray();
+            }
 
             boolean changed = false;
 
             for (int i = 0; i < reports.length(); i++) {
 
-                JSONObject report = reports.getJSONObject(i);
+                JSONObject report = reports.optJSONObject(i);
+
+                if (report == null) {
+                    continue;
+                }
 
                 String reportId =
                         report.optString("reportId", "").trim();
@@ -177,7 +180,8 @@ public class ReportStorage {
             String newStatus) {
 
         try {
-            if (reportId == null || reportId.trim().isEmpty()) {
+            if (reportId == null || reportId.trim().isEmpty()
+                    || newStatus == null || newStatus.trim().isEmpty()) {
                 return false;
             }
 
@@ -185,9 +189,10 @@ public class ReportStorage {
 
             for (int i = 0; i < reports.length(); i++) {
 
-                JSONObject report = reports.getJSONObject(i);
+                JSONObject report = reports.optJSONObject(i);
 
-                if (reportId.equals(report.optString("reportId"))) {
+                if (report != null &&
+                        reportId.equals(report.optString("reportId"))) {
 
                     report.put("reportStatus", newStatus);
 

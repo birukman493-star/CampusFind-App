@@ -1,5 +1,6 @@
 package com.example.campusfind;
 
+import android.app.Dialog;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -10,12 +11,12 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -93,11 +94,9 @@ public class BrowseActivity extends AppCompatActivity {
     }
 
     private void loadSavedReports() {
-
         JSONArray reports = ReportStorage.getReports(this);
 
         for (int i = 0; i < reports.length(); i++) {
-
             try {
                 JSONObject report = reports.getJSONObject(i);
 
@@ -158,7 +157,6 @@ public class BrowseActivity extends AppCompatActivity {
     // SEARCH
 
     private void setupSearch() {
-
         etBrowseSearch.addTextChangedListener(new TextWatcher() {
 
             @Override
@@ -181,7 +179,6 @@ public class BrowseActivity extends AppCompatActivity {
     // FILTERS
 
     private void setupFilters() {
-
         chipGroupStatus.setOnCheckedStateChangeListener(
                 (group, checkedIds) -> filterItems()
         );
@@ -192,7 +189,6 @@ public class BrowseActivity extends AppCompatActivity {
     }
 
     private void filterItems() {
-
         List<Item> filteredItems = new ArrayList<>();
 
         String searchText = etBrowseSearch.getText() == null
@@ -251,11 +247,9 @@ public class BrowseActivity extends AppCompatActivity {
     // DISPLAY ITEMS
 
     private void displayItems(List<Item> items) {
-
         llBrowseItems.removeAllViews();
 
         if (items.isEmpty()) {
-
             tvBrowseEmpty.setVisibility(View.VISIBLE);
             tvBrowseEmpty.setText("No matching items found.");
             tvBrowseEmpty.setTextSize(15);
@@ -285,7 +279,6 @@ public class BrowseActivity extends AppCompatActivity {
     // ITEM CARD DESIGN
 
     private MaterialCardView createItemCard(Item item) {
-
         MaterialCardView card = new MaterialCardView(this);
 
         LinearLayout.LayoutParams cardParams =
@@ -532,7 +525,6 @@ public class BrowseActivity extends AppCompatActivity {
             int color,
             int radius
     ) {
-
         GradientDrawable background = new GradientDrawable();
         background.setColor(color);
         background.setCornerRadius(dp(radius));
@@ -549,7 +541,6 @@ public class BrowseActivity extends AppCompatActivity {
         }
 
         try {
-
             File photoFile = new File(photoPath);
 
             if (!photoFile.exists() || !photoFile.isFile()) {
@@ -580,7 +571,6 @@ public class BrowseActivity extends AppCompatActivity {
             return BitmapFactory.decodeFile(photoPath, options);
 
         } catch (Exception e) {
-
             e.printStackTrace();
             return null;
         }
@@ -594,7 +584,6 @@ public class BrowseActivity extends AppCompatActivity {
             int color,
             boolean bold
     ) {
-
         TextView textView = new TextView(this);
 
         textView.setText(value);
@@ -667,35 +656,59 @@ public class BrowseActivity extends AppCompatActivity {
         bottomNavigation.setSelectedItemId(R.id.nav_browse);
     }
 
-    // PLUS BUTTON
+    // PLUS BUTTON — SAME CUSTOM DIALOG AS HOME
 
     private void setupReportButton() {
         btnNavReport.setOnClickListener(v -> showReportOptions());
     }
 
     private void showReportOptions() {
+        Dialog dialog = new Dialog(this);
+        dialog.setContentView(R.layout.dialog_create_report);
+        dialog.setCancelable(true);
 
-        String[] options = {
-                "I Lost an Item",
-                "I Found an Item"
-        };
+        LinearLayout btnLost = dialog.findViewById(R.id.option_lost);
+        LinearLayout btnFound = dialog.findViewById(R.id.option_found);
+        TextView btnCancel = dialog.findViewById(R.id.btn_cancel_report);
 
-        new AlertDialog.Builder(this)
-                .setTitle("Create a Report")
-                .setItems(options, (dialog, which) -> {
+        btnLost.setOnClickListener(v -> {
+            dialog.dismiss();
+            openReport("Lost");
+        });
 
-                    if (which == 0) {
-                        openReport("Lost");
-                    } else if (which == 1) {
-                        openReport("Found");
-                    }
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
+        btnFound.setOnClickListener(v -> {
+            dialog.dismiss();
+            openReport("Found");
+        });
+
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(
+                    android.R.color.transparent
+            );
+
+            dialog.getWindow().setLayout(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+        }
+
+        dialog.show();
+
+        if (dialog.getWindow() != null) {
+            int width = (int) (
+                    getResources().getDisplayMetrics().widthPixels * 0.90
+            );
+
+            dialog.getWindow().setLayout(
+                    width,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+        }
     }
 
     private void openReport(String reportType) {
-
         Intent intent = new Intent(
                 BrowseActivity.this,
                 ReportItemActivity.class
@@ -735,7 +748,6 @@ public class BrowseActivity extends AppCompatActivity {
                 String reportId,
                 String photoPath
         ) {
-
             this.name = name == null ? "" : name;
             this.category = category == null ? "" : category;
             this.status = status == null ? "" : status;

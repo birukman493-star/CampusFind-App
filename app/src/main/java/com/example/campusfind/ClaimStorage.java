@@ -26,6 +26,7 @@ public class ClaimStorage {
             String uniqueDetails,
             String imageUri
     ) {
+
         return saveClaim(
                 context,
                 itemName,
@@ -62,18 +63,14 @@ public class ClaimStorage {
                             Context.MODE_PRIVATE
                     );
 
-            String savedClaims =
-                    preferences.getString(CLAIMS_KEY, "[]");
-
-            JSONArray claims = new JSONArray(savedClaims);
+            JSONArray claims = getClaims(context);
 
             JSONObject claim = new JSONObject();
 
-            // Unique claim identifier
             claim.put("claimId", UUID.randomUUID().toString());
 
             // Original Found report identifier
-            claim.put("reportId", reportId);
+            claim.put("reportId", reportId == null ? "" : reportId);
 
             // Item information
             claim.put("itemName", itemName);
@@ -105,7 +102,7 @@ public class ClaimStorage {
         }
     }
 
-    // Retrieve all saved claims.
+    // Retrieve all saved claims and repair missing IDs.
     public static JSONArray getClaims(Context context) {
 
         try {
@@ -119,7 +116,47 @@ public class ClaimStorage {
             String savedClaims =
                     preferences.getString(CLAIMS_KEY, "[]");
 
-            return new JSONArray(savedClaims);
+            JSONArray claims;
+
+            try {
+                claims = new JSONArray(savedClaims);
+            } catch (Exception e) {
+                e.printStackTrace();
+                return new JSONArray();
+            }
+
+            boolean changed = false;
+
+            for (int i = 0; i < claims.length(); i++) {
+
+                JSONObject claim = claims.optJSONObject(i);
+
+                if (claim == null) {
+                    continue;
+                }
+
+                String claimId =
+                        claim.optString("claimId", "").trim();
+
+                if (claimId.isEmpty()) {
+
+                    claim.put(
+                            "claimId",
+                            UUID.randomUUID().toString()
+                    );
+
+                    changed = true;
+                }
+            }
+
+            if (changed) {
+
+                preferences.edit()
+                        .putString(CLAIMS_KEY, claims.toString())
+                        .commit();
+            }
+
+            return claims;
 
         } catch (Exception e) {
 
@@ -137,6 +174,10 @@ public class ClaimStorage {
         JSONArray allClaims = getClaims(context);
         JSONArray matchingClaims = new JSONArray();
 
+        if (reportId == null || reportId.trim().isEmpty()) {
+            return matchingClaims;
+        }
+
         for (int i = 0; i < allClaims.length(); i++) {
 
             try {
@@ -146,10 +187,7 @@ public class ClaimStorage {
                 String savedReportId =
                         claim.optString("reportId", "");
 
-                if (reportId != null
-                        && !reportId.isEmpty()
-                        && reportId.equals(savedReportId)) {
-
+                if (reportId.equals(savedReportId)) {
                     matchingClaims.put(claim);
                 }
 
@@ -169,7 +207,7 @@ public class ClaimStorage {
             String newStatus
     ) {
 
-        if (claimId == null || claimId.isEmpty()
+        if (claimId == null || claimId.trim().isEmpty()
                 || newStatus == null
                 || (!newStatus.equalsIgnoreCase("Accepted")
                 && !newStatus.equalsIgnoreCase("Rejected"))) {
@@ -191,9 +229,10 @@ public class ClaimStorage {
 
             for (int i = 0; i < claims.length(); i++) {
 
-                JSONObject claim = claims.getJSONObject(i);
+                JSONObject claim = claims.optJSONObject(i);
 
-                if (claimId.equals(claim.optString("claimId", ""))) {
+                if (claim != null &&
+                        claimId.equals(claim.optString("claimId", ""))) {
 
                     claim.put(
                             "claimStatus",

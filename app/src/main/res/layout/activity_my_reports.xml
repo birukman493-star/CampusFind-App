@@ -1,99 +1,172 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/background"
-    android:padding="20dp">
+    android:background="#F5F8FE">
 
-    <!-- Screen Header -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="My Reports"
-        android:textSize="28sp"
-        android:textStyle="bold"
-        android:textColor="@color/text_primary" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Manage your lost and found reports"
-        android:textSize="14sp"
-        android:textColor="@color/text_secondary"
-        android:layout_marginTop="6dp"
-        android:layout_marginBottom="20dp" />
-
-    <!-- Report Summary -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:weightSum="2">
-
-        <TextView
-            android:id="@+id/tv_total_reports"
-            android:layout_width="0dp"
-            android:layout_height="90dp"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:text="Total Reports\n0"
-            android:textSize="17sp"
-            android:textStyle="bold"
-            android:textColor="@color/text_primary"
-            android:background="@color/white"
-            android:layout_marginEnd="8dp" />
-
-        <TextView
-            android:id="@+id/tv_active_reports"
-            android:layout_width="0dp"
-            android:layout_height="90dp"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:text="Active Reports\n0"
-            android:textSize="17sp"
-            android:textStyle="bold"
-            android:textColor="@color/text_primary"
-            android:background="@color/white"
-            android:layout_marginStart="8dp" />
-
-    </LinearLayout>
-
-    <!-- Reports Heading -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Your Reports"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:textColor="@color/text_primary"
-        android:layout_marginTop="24dp"
-        android:layout_marginBottom="12dp" />
-
-    <!-- Reports List -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:clipToPadding="false">
 
         <LinearLayout
-            android:id="@+id/ll_my_reports"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="24dp"
+            android:paddingBottom="24dp">
+
+            <!-- Screen Header -->
 
             <TextView
-                android:id="@+id/tv_no_reports"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="You haven't submitted any reports yet."
-                android:textSize="15sp"
-                android:textColor="@color/text_secondary"
-                android:gravity="center"
-                android:padding="24dp" />
+                android:text="My Reports"
+                android:textSize="28sp"
+                android:textStyle="bold"
+                android:textColor="#123F7A" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Manage your lost and found reports"
+                android:textSize="14sp"
+                android:textColor="#66758A"
+                android:layout_marginTop="6dp"
+                android:layout_marginBottom="22dp" />
+
+            <!-- Report Summary -->
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:weightSum="2">
+
+                <TextView
+                    android:id="@+id/tv_total_reports"
+                    android:layout_width="0dp"
+                    android:layout_height="96dp"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:text="Total Reports&#10;0"
+                    android:textSize="17sp"
+                    android:textStyle="bold"
+                    android:textColor="#123F7A"
+                    android:background="@android:color/white"
+                    android:layout_marginEnd="7dp"
+                    android:padding="10dp" />
+
+                <TextView
+                    android:id="@+id/tv_active_reports"
+                    android:layout_width="0dp"
+                    android:layout_height="96dp"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:text="Active Reports&#10;0"
+                    android:textSize="17sp"
+                    android:textStyle="bold"
+                    android:textColor="#123F7A"
+                    android:background="@android:color/white"
+                    android:layout_marginStart="7dp"
+                    android:padding="10dp" />
+
+            </LinearLayout>
+
+            <!-- Reports Heading -->
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Your Reports"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="#123F7A"
+                android:layout_marginTop="26dp"
+                android:layout_marginBottom="4dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Track your reports, responses and claims."
+                android:textSize="13sp"
+                android:textColor="#66758A"
+                android:layout_marginBottom="12dp" />
+
+            <!-- Dynamic Reports List -->
+
+            <LinearLayout
+                android:id="@+id/ll_my_reports"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_no_reports"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="You haven't submitted any reports yet."
+                    android:textSize="15sp"
+                    android:textColor="#66758A"
+                    android:gravity="center"
+                    android:padding="28dp"
+                    android:background="@android:color/white" />
+
+            </LinearLayout>
 
         </LinearLayout>
 
     </ScrollView>
+
+    <!-- SAME BOTTOM NAVIGATION AS HOME AND BROWSE -->
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="84dp"
+        android:background="@drawable/bg_bottom_nav"
+        android:elevation="10dp"
+        android:clipChildren="true"
+        android:clipToPadding="true">
+
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/bottom_navigation"
+            android:layout_width="match_parent"
+            android:layout_height="78dp"
+            android:layout_gravity="bottom"
+            android:background="@android:color/transparent"
+            app:menu="@menu/menu"
+            app:itemIconTint="@color/nav_item_tint"
+            app:itemTextColor="@color/nav_item_tint"
+            app:itemIconSize="23dp"
+            app:labelVisibilityMode="labeled"
+            app:itemHorizontalTranslationEnabled="false"
+            app:itemRippleColor="#EAF1F8"
+            app:itemPaddingTop="5dp"
+            app:itemPaddingBottom="5dp"
+            app:elevation="0dp" />
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/btn_nav_report"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="5dp"
+            android:contentDescription="Create a report"
+            app:fabSize="normal"
+            app:srcCompat="@drawable/ic_add"
+            app:backgroundTint="#123F7A"
+            app:tint="#FFFFFF"
+            app:elevation="7dp"
+            app:borderWidth="0dp"
+            app:useCompatPadding="false" />
+
+    </FrameLayout>
 
 </LinearLayout>
