@@ -1,27 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="primary">#1557B8</color>
+    <color name="primary_dark">#0B3F91</color>
+    <color name="primary_light">#E4F0FF</color>
 
-    <!-- Primary brand colors -->
-    <color name="primary">#173B63</color>
-    <color name="primary_dark">#102A46</color>
-    <color name="primary_light">#EAF1F8</color>
+    <color name="background">#F4F9FC</color>
+    <color name="surface">#FFFFFF</color>
 
-    <!-- Background colors -->
-    <color name="background">#FFFFFF</color>
-    <color name="surface">#F7F9FC</color>
+    <color name="text_primary">#102D50</color>
+    <color name="text_secondary">#526579</color>
 
-    <!-- Text colors -->
-    <color name="text_primary">#172B4D</color>
-    <color name="text_secondary">#66758A</color>
+    <color name="success">#168653</color>
+    <color name="warning">#E69A35</color>
+    <color name="destructive">#D93645</color>
 
-    <!-- Status colors -->
-    <color name="success">#23865B</color>
-    <color name="warning">#D99525</color>
-    <color name="destructive">#D64545</color>
-
-    <!-- Other colors -->
-    <color name="border">#E2E8F0</color>
+    <color name="border">#DCE8F5</color>
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
-
 </resources>
