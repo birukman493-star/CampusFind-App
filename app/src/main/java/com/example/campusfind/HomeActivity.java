@@ -1,13 +1,11 @@
 package com.example.campusfind;
 
+import android.app.Dialog;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-
-import android.app.Dialog;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -81,9 +79,7 @@ public class HomeActivity extends AppCompatActivity {
 
             if (itemId == R.id.nav_home) {
                 return true;
-            }
-
-            else if (itemId == R.id.nav_browse) {
+            } else if (itemId == R.id.nav_browse) {
 
                 startActivity(new Intent(
                         HomeActivity.this,
@@ -91,9 +87,8 @@ public class HomeActivity extends AppCompatActivity {
                 ));
 
                 return true;
-            }
 
-            else if (itemId == R.id.nav_my_reports) {
+            } else if (itemId == R.id.nav_my_reports) {
 
                 startActivity(new Intent(
                         HomeActivity.this,
@@ -101,9 +96,8 @@ public class HomeActivity extends AppCompatActivity {
                 ));
 
                 return true;
-            }
 
-            else if (itemId == R.id.nav_profile) {
+            } else if (itemId == R.id.nav_profile) {
 
                 startActivity(new Intent(
                         HomeActivity.this,
@@ -150,21 +144,13 @@ public class HomeActivity extends AppCompatActivity {
 
         btnCancel.setOnClickListener(v -> dialog.dismiss());
 
+        dialog.show();
+
         if (dialog.getWindow() != null) {
 
             dialog.getWindow().setBackgroundDrawableResource(
                     android.R.color.transparent
             );
-
-            dialog.getWindow().setLayout(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-            );
-        }
-
-        dialog.show();
-
-        if (dialog.getWindow() != null) {
 
             int width = (int) (
                     getResources().getDisplayMetrics().widthPixels * 0.90

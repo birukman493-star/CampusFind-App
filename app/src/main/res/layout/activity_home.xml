@@ -5,287 +5,453 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F5F8FE">
+    android:background="#F1F5FF">
 
-    <!-- SCROLLABLE HOME CONTENT -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:fillViewport="false"
         android:clipToPadding="false"
-        android:scrollbars="vertical">
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:paddingTop="12dp"
-            android:paddingBottom="14dp">
+            android:paddingBottom="20dp">
 
-            <!-- HEADER -->
-            <LinearLayout
+            <!-- TOP HERO -->
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:layout_height="300dp"
+                android:background="#F1F5FF">
 
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                <ImageView
+                    android:layout_width="245dp"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="end"
+                    android:src="@drawable/img"
+                    android:scaleType="centerCrop"
+                    android:contentDescription="Campus building"/>
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="CampusFind"
-                        android:textColor="#123F7A"
-                        android:textSize="25sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="FIND • REPORT • REUNITE"
-                        android:textColor="#66758A"
-                        android:textSize="10sp"
-                        android:letterSpacing="0.08" />
-                </LinearLayout>
-
-                <TextView
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:gravity="center"
-                    android:text="S"
-                    android:textColor="@color/white"
-                    android:textSize="19sp"
-                    android:textStyle="bold"
-                    android:background="@drawable/logo_background" />
-            </LinearLayout>
-
-            <!-- WELCOME -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:layout_marginTop="18dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Welcome back,"
-                    android:textColor="#66758A"
-                    android:textSize="14sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="Student 👋"
-                    android:textColor="#123F7A"
-                    android:textSize="27sp"
-                    android:textStyle="bold" />
-
-                <TextView
+                <View
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
-                    android:text="Let's help reunite lost items with their owners."
-                    android:textColor="#526579"
-                    android:textSize="13sp" />
-            </LinearLayout>
-
-            <!-- SEARCH BAR -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="16dp"
-                app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="2dp"
-                app:strokeColor="#E2EAF5"
-                app:strokeWidth="1dp">
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_home_hero_fade"/>
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingStart="14dp"
-                    android:paddingEnd="14dp">
+                    android:orientation="vertical"
+                    android:paddingStart="22dp"
+                    android:paddingEnd="22dp"
+                    android:paddingTop="18dp"
+                    android:paddingBottom="12dp">
 
-                    <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:src="@android:drawable/ic_menu_search"
-                        android:tint="#123F7A"
-                        android:contentDescription="Search icon" />
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/et_home_search"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:background="@null"
-                        android:hint="Search lost and found items..."
-                        android:textColor="#172B4D"
-                        android:textColorHint="#9AA6B5"
-                        android:textSize="14sp"
-                        android:singleLine="true"
-                        android:paddingStart="12dp"
-                        android:paddingEnd="4dp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- QUICK ACTIONS -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="22dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <View
-                    android:layout_width="4dp"
-                    android:layout_height="23dp"
-                    android:background="@drawable/logo_background" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="9dp"
-                    android:text="Quick Actions"
-                    android:textColor="#123F7A"
-                    android:textSize="19sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tv_view_all"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="View All  →"
-                    android:textColor="#1557B8"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:padding="5dp" />
-            </LinearLayout>
-
-            <!-- LOST AND FOUND CARDS -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="horizontal"
-                android:weightSum="2">
-
-                <!-- LOST CARD -->
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="0dp"
-                    android:layout_height="160dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="6dp"
-                    app:cardBackgroundColor="#123F7A"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="3dp">
-
+                    <!-- BRAND HEADER -->
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:gravity="center"
-                        android:orientation="vertical"
-                        android:padding="10dp">
-
-                        <ImageView
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:src="@drawable/ic_lost_item"
-                            android:contentDescription="Lost item" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btn_report_lost"
-                            android:layout_width="match_parent"
-                            android:layout_height="46dp"
-                            android:layout_marginTop="9dp"
-                            android:text="I Lost an Item"
-                            android:textAllCaps="false"
-                            android:textColor="#123F7A"
-                            android:textSize="13sp"
-                            android:textStyle="bold"
-                            android:backgroundTint="#FFFFFF"
-                            app:cornerRadius="13dp" />
+                        android:layout_height="55dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
                         <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:text="Report missing item"
-                            android:textColor="#DCEBFF"
-                            android:textSize="11sp" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="@drawable/logo_background"
+                            android:gravity="center"
+                            android:text="S"
+                            android:textColor="#FFFFFF"
+                            android:textSize="25sp"
+                            android:textStyle="bold"/>
 
-                <!-- FOUND CARD -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="10dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="CampusFind"
+                                android:textColor="#103879"
+                                android:textSize="23sp"
+                                android:textStyle="bold"/>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="FIND  •  REPORT  •  REUNITE"
+                                android:textColor="#173D78"
+                                android:textSize="10sp"
+                                android:textStyle="bold"
+                                android:letterSpacing="0.04"/>
+
+                        </LinearLayout>
+
+                        <!-- NOTIFICATIONS -->
+                        <FrameLayout
+                            android:layout_width="46dp"
+                            android:layout_height="46dp">
+
+                            <ImageView
+                                android:layout_width="42dp"
+                                android:layout_height="42dp"
+                                android:layout_gravity="center"
+                                android:src="@android:drawable/ic_lock_idle_alarm"
+                                android:tint="#123F7A"
+                                android:contentDescription="Notifications"/>
+
+                            <TextView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:layout_gravity="top|end"
+                                android:background="@drawable/logo_background"
+                                android:gravity="center"
+                                android:text="2"
+                                android:textColor="#FFFFFF"
+                                android:textSize="10sp"
+                                android:textStyle="bold"/>
+
+                        </FrameLayout>
+
+                    </LinearLayout>
+
+                    <!-- WELCOME TEXT -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:paddingEnd="100dp"
+                        android:gravity="center_vertical"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Welcome Back!"
+                            android:textColor="#103879"
+                            android:textSize="31sp"
+                            android:textStyle="bold"/>
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="7dp"
+                            android:text="Find what matters. Reunite what's lost."
+                            android:textColor="#173D78"
+                            android:textSize="15sp"/>
+
+                    </LinearLayout>
+
+                    <!-- SEARCH BAR -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="match_parent"
+                        android:layout_height="62dp"
+                        app:cardBackgroundColor="#FFFFFF"
+                        app:cardCornerRadius="32dp"
+                        app:cardElevation="5dp"
+                        app:strokeWidth="0dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingStart="19dp"
+                            android:paddingEnd="17dp">
+
+                            <ImageView
+                                android:layout_width="27dp"
+                                android:layout_height="27dp"
+                                android:src="@android:drawable/ic_menu_search"
+                                android:tint="#10418C"
+                                android:contentDescription="Search"/>
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/et_home_search"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="1"
+                                android:background="@null"
+                                android:hint="Search for lost or found items..."
+                                android:textColor="#172B4D"
+                                android:textColorHint="#7C8AA5"
+                                android:textSize="14sp"
+                                android:singleLine="true"
+                                android:paddingStart="12dp"
+                                android:paddingEnd="5dp"/>
+
+                            <ImageView
+                                android:layout_width="25dp"
+                                android:layout_height="25dp"
+                                android:src="@android:drawable/ic_menu_manage"
+                                android:tint="#10418C"
+                                android:contentDescription="Search filters"/>
+
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                </LinearLayout>
+            </FrameLayout>
+
+            <!-- ================================= -->
+            <!-- REPORT LOST / REPORT FOUND        -->
+            <!-- ================================= -->
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:layout_marginTop="18dp"
+                android:weightSum="2">
+
+                <!-- REPORT LOST CARD -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="0dp"
-                    android:layout_height="160dp"
+                    android:layout_height="165dp"
                     android:layout_weight="1"
-                    android:layout_marginStart="6dp"
-                    app:cardBackgroundColor="#FFFFFF"
+                    android:layout_marginEnd="7dp"
+                    app:cardBackgroundColor="#E1EDFF"
                     app:cardCornerRadius="20dp"
-                    app:cardElevation="2dp"
-                    app:strokeColor="#DCE5F0"
+                    app:cardElevation="3dp"
+                    app:strokeColor="#B9D5FA"
                     app:strokeWidth="1dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:gravity="center"
                         android:orientation="vertical"
-                        android:padding="10dp">
+                        android:padding="12dp"
+                        android:gravity="center_vertical">
 
-                        <ImageView
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:src="@drawable/ic_found_item"
-                            android:contentDescription="Found item" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btn_report_found"
+                        <!-- LOST ICON AND TEXT -->
+                        <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="46dp"
-                            android:layout_marginTop="9dp"
-                            android:text="I Found an Item"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+
+                            <FrameLayout
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:background="@drawable/logo_background"
+                                android:padding="7dp">
+
+                                <ImageView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:src="@drawable/ic_lost_item"
+                                    android:scaleType="fitCenter"
+                                    android:contentDescription="Lost item"/>
+
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginStart="9dp"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="Report Lost"
+                                    android:textColor="#103879"
+                                    android:textSize="14sp"
+                                    android:textStyle="bold"
+                                    android:maxLines="1"
+                                    android:gravity="start"/>
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="4dp"
+                                    android:text="Find your missing item"
+                                    android:textColor="#173D78"
+                                    android:textSize="10sp"
+                                    android:maxLines="2"
+                                    android:gravity="start"/>
+
+                            </LinearLayout>
+
+                        </LinearLayout>
+
+                        <!-- LOST BUTTON -->
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_report_lost"
+                            android:layout_width="match_parent"
+                            android:layout_height="42dp"
+                            android:layout_marginTop="12dp"
+                            android:text="Report Lost"
                             android:textAllCaps="false"
                             android:textColor="#FFFFFF"
                             android:textSize="13sp"
                             android:textStyle="bold"
-                            android:backgroundTint="#123F7A"
-                            app:cornerRadius="13dp" />
+                            android:backgroundTint="#1557B8"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            app:cornerRadius="12dp"
+                            app:icon="@drawable/ic_arrow_right"
+                            app:iconTint="#FFFFFF"
+                            app:iconGravity="textEnd"
+                            app:iconSize="17dp"/>
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:text="Help return an item"
-                            android:textColor="#66758A"
-                            android:textSize="11sp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
+
+                <!-- REPORT FOUND CARD -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="0dp"
+                    android:layout_height="165dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="7dp"
+                    app:cardBackgroundColor="#E1F8EF"
+                    app:cardCornerRadius="20dp"
+                    app:cardElevation="3dp"
+                    app:strokeColor="#B5E8D3"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical"
+                        android:padding="12dp"
+                        android:gravity="center_vertical">
+
+                        <!-- FOUND ICON AND TEXT -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+
+                            <FrameLayout
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:background="@drawable/logo_background"
+                                android:padding="7dp">
+
+                                <ImageView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:src="@drawable/ic_found_item"
+                                    android:scaleType="fitCenter"
+                                    android:contentDescription="Found item"/>
+
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginStart="9dp"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="Report Found"
+                                    android:textColor="#075D48"
+                                    android:textSize="14sp"
+                                    android:textStyle="bold"
+                                    android:maxLines="1"
+                                    android:gravity="start"/>
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="4dp"
+                                    android:text="Help reunite an item"
+                                    android:textColor="#176B55"
+                                    android:textSize="10sp"
+                                    android:maxLines="2"
+                                    android:gravity="start"/>
+
+                            </LinearLayout>
+
+                        </LinearLayout>
+
+                        <!-- FOUND BUTTON -->
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_report_found"
+                            android:layout_width="match_parent"
+                            android:layout_height="42dp"
+                            android:layout_marginTop="12dp"
+                            android:text="Report Found"
+                            android:textAllCaps="false"
+                            android:textColor="#FFFFFF"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            android:backgroundTint="#15966E"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            app:cornerRadius="12dp"
+                            app:icon="@drawable/ic_arrow_right"
+                            app:iconTint="#FFFFFF"
+                            app:iconGravity="textEnd"
+                            app:iconSize="17dp"/>
+
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
             </LinearLayout>
 
-            <!-- STATISTICS -->
+            <!-- RECENTLY REPORTED HEADER -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="23dp"
+                android:paddingEnd="23dp"
+                android:layout_marginTop="24dp">
+
+                <ImageView
+                    android:layout_width="27dp"
+                    android:layout_height="27dp"
+                    android:src="@drawable/ic_attention"
+                    android:contentDescription="Recently reported"/>
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="10dp"
+                    android:text="Recently Reported"
+                    android:textColor="#103879"
+                    android:textSize="19sp"
+                    android:textStyle="bold"/>
+
+                <TextView
+                    android:id="@+id/tv_view_all"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="View All  ❯"
+                    android:textColor="#103F91"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:padding="6dp"/>
+
+            </LinearLayout>
+
+            <!-- RECENT ITEMS EMPTY STATE -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
-                android:layout_height="100dp"
-                android:layout_marginTop="18dp"
+                android:layout_height="105dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:layout_marginTop="10dp"
                 app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="18dp"
-                app:cardElevation="2dp"
-                app:strokeColor="#E2EAF5"
+                app:cardCornerRadius="21dp"
+                app:cardElevation="3dp"
+                app:strokeColor="#E3EAF6"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -293,9 +459,48 @@
                     android:layout_height="match_parent"
                     android:gravity="center"
                     android:orientation="horizontal"
-                    android:weightSum="4">
+                    android:padding="15dp">
 
-                    <!-- LOST -->
+                    <ImageView
+                        android:layout_width="43dp"
+                        android:layout_height="43dp"
+                        android:src="@drawable/ic_empty_box"
+                        android:contentDescription="No recent reports"/>
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="13dp"
+                        android:text="Recently reported items will appear here."
+                        android:textColor="#718096"
+                        android:textSize="13sp"/>
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- STATISTICS -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="105dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:layout_marginTop="18dp"
+                app:cardBackgroundColor="#FFFFFF"
+                app:cardCornerRadius="22dp"
+                app:cardElevation="3dp"
+                app:strokeColor="#E3EAF6"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:padding="8dp"
+                    android:weightSum="3">
+
+                    <!-- TOTAL REPORTS -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -303,107 +508,69 @@
                         android:gravity="center"
                         android:orientation="vertical">
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="▣"
-                            android:textColor="#1557B8"
-                            android:textSize="22sp"
-                            android:textStyle="bold" />
+                        <ImageView
+                            android:layout_width="34dp"
+                            android:layout_height="34dp"
+                            android:src="@drawable/ic_reports"
+                            android:contentDescription="Total reports"/>
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="24"
-                            android:textColor="#123F7A"
-                            android:textSize="18sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Lost Items"
-                            android:textColor="#66758A"
-                            android:textSize="10sp" />
-                    </LinearLayout>
-
-                    <View
-                        android:layout_width="1dp"
-                        android:layout_height="55dp"
-                        android:background="#DCE5F0" />
-
-                    <!-- FOUND -->
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="center"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="◆"
-                            android:textColor="#1557B8"
-                            android:textSize="22sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="32"
-                            android:textColor="#123F7A"
-                            android:textSize="18sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Found Items"
-                            android:textColor="#66758A"
-                            android:textSize="10sp" />
-                    </LinearLayout>
-
-                    <View
-                        android:layout_width="1dp"
-                        android:layout_height="55dp"
-                        android:background="#DCE5F0" />
-
-                    <!-- REPORTS -->
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="center"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="✓"
-                            android:textColor="#23865B"
+                            android:textColor="#103879"
                             android:textSize="22sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"/>
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="56"
-                            android:textColor="#123F7A"
-                            android:textSize="18sp"
-                            android:textStyle="bold" />
+                            android:text="Total Reports"
+                            android:textColor="#526582"
+                            android:textSize="10sp"/>
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Reports"
-                            android:textColor="#66758A"
-                            android:textSize="10sp" />
                     </LinearLayout>
 
                     <View
                         android:layout_width="1dp"
-                        android:layout_height="55dp"
-                        android:background="#DCE5F0" />
+                        android:layout_height="65dp"
+                        android:background="#DCE5F2"/>
+
+                    <!-- ACTIVE REPORTS -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <ImageView
+                            android:layout_width="34dp"
+                            android:layout_height="34dp"
+                            android:src="@drawable/ic_found_item"
+                            android:contentDescription="Active reports"/>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="8"
+                            android:textColor="#103879"
+                            android:textSize="22sp"
+                            android:textStyle="bold"/>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Active Reports"
+                            android:textColor="#526582"
+                            android:textSize="10sp"/>
+
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="65dp"
+                        android:background="#DCE5F2"/>
 
                     <!-- COMMUNITY -->
                     <LinearLayout
@@ -413,188 +580,113 @@
                         android:gravity="center"
                         android:orientation="vertical">
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="♧"
-                            android:textColor="#1557B8"
-                            android:textSize="22sp" />
+                        <ImageView
+                            android:layout_width="34dp"
+                            android:layout_height="34dp"
+                            android:src="@drawable/ic_community"
+                            android:contentDescription="Community help"/>
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="1.2K+"
-                            android:textColor="#123F7A"
-                            android:textSize="18sp"
-                            android:textStyle="bold" />
+                            android:textColor="#103879"
+                            android:textSize="22sp"
+                            android:textStyle="bold"/>
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Community"
-                            android:textColor="#66758A"
-                            android:textSize="10sp" />
+                            android:text="Community Help"
+                            android:textColor="#526582"
+                            android:textSize="10sp"/>
+
                     </LinearLayout>
+
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- ATTENTION SECTION -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="22dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <View
-                    android:layout_width="4dp"
-                    android:layout_height="23dp"
-                    android:background="@drawable/logo_background" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="9dp"
-                    android:text="Needs Your Attention"
-                    android:textColor="#123F7A"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="27dp"
-                    android:layout_height="27dp"
-                    android:gravity="center"
-                    android:text="2"
-                    android:textColor="#FFFFFF"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    android:background="@drawable/logo_background" />
-            </LinearLayout>
-
-            <!-- ATTENTION CARD -->
+            <!-- SAFER CAMPUS BANNER -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
-                android:layout_height="76dp"
-                android:layout_marginTop="11dp"
-                app:cardBackgroundColor="#FCEAEC"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="1dp">
+                android:layout_height="112dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:layout_marginTop="20dp"
+                app:cardBackgroundColor="#10418C"
+                app:cardCornerRadius="22dp"
+                app:cardElevation="4dp">
 
-                <LinearLayout
+                <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="12dp">
+                    android:layout_height="match_parent">
 
                     <ImageView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:src="@drawable/ic_attention"
-                        android:contentDescription="Attention" />
+                        android:layout_width="135dp"
+                        android:layout_height="match_parent"
+                        android:layout_gravity="end"
+                        android:src="@drawable/img"
+                        android:scaleType="centerCrop"
+                        android:alpha="0.65"
+                        android:contentDescription="Campus building"/>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_safety_banner_fade"/>
 
                     <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="10dp">
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="17dp">
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Stay updated"
-                            android:textColor="#172B4D"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
+                        <ImageView
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:src="@drawable/ic_attention"
+                            android:contentDescription="Campus safety"/>
 
-                        <TextView
-                            android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:text="Check your item claims and reports."
-                            android:textColor="#66758A"
-                            android:textSize="11sp" />
+                            android:layout_weight="1"
+                            android:layout_marginStart="14dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Together for a Safer Campus"
+                                android:textColor="#FFFFFF"
+                                android:textSize="16sp"
+                                android:textStyle="bold"/>
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="5dp"
+                                android:text="Report. Find. Reunite."
+                                android:textColor="#DCEAFF"
+                                android:textSize="13sp"/>
+
+                        </LinearLayout>
                     </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- RECENTLY REPORTED -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="22dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <View
-                    android:layout_width="4dp"
-                    android:layout_height="23dp"
-                    android:background="@drawable/logo_background" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="9dp"
-                    android:text="Recently Reported"
-                    android:textColor="#123F7A"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="View All  →"
-                    android:textColor="#1557B8"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- EMPTY STATE -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="110dp"
-                android:layout_marginTop="11dp"
-                app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="1dp"
-                app:strokeColor="#E2EAF5"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <ImageView
-                        android:layout_width="34dp"
-                        android:layout_height="34dp"
-                        android:src="@drawable/ic_empty_box"
-                        android:contentDescription="No recent items" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
-                        android:text="Recently reported items will appear here."
-                        android:textColor="#66758A"
-                        android:textSize="11sp" />
-                </LinearLayout>
+                </FrameLayout>
             </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>
     </ScrollView>
 
-    <!-- BEAUTIFUL BOTTOM NAVIGATION -->
+    <!-- BOTTOM NAVIGATION -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="84dp"
         android:background="@drawable/bg_bottom_nav"
         android:elevation="10dp"
-        android:clipChildren="true"
-        android:clipToPadding="true">
+        android:clipChildren="false"
+        android:clipToPadding="false">
 
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/bottom_navigation"
@@ -611,23 +703,23 @@
             app:itemRippleColor="#EAF1F8"
             app:itemPaddingTop="5dp"
             app:itemPaddingBottom="5dp"
-            app:elevation="0dp" />
+            app:elevation="0dp"/>
 
         <!-- CENTER PLUS BUTTON -->
         <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:id="@+id/btn_nav_report"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
+            android:layout_width="62dp"
+            android:layout_height="62dp"
             android:layout_gravity="top|center_horizontal"
-            android:layout_marginTop="5dp"
+            android:layout_marginTop="0dp"
             android:contentDescription="Create a report"
             app:fabSize="normal"
             app:srcCompat="@drawable/ic_add"
-            app:backgroundTint="#123F7A"
+            app:backgroundTint="#10418C"
             app:tint="#FFFFFF"
             app:elevation="7dp"
             app:borderWidth="0dp"
-            app:useCompatPadding="false" />
+            app:useCompatPadding="false"/>
 
     </FrameLayout>
 
