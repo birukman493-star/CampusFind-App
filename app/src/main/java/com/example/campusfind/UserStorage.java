@@ -24,7 +24,68 @@ public class UserStorage {
     private static final int ITERATIONS = 100000;
     private static final int KEY_LENGTH = 256;
 
-    // Register a new user
+    // Create the initial administrator account once.
+    public static boolean createInitialAdmin(Context context) {
+
+        String adminEmail = "admin@gmail.com";
+        String adminPassword = "admin123";
+
+        try {
+            SharedPreferences prefs = context.getSharedPreferences(
+                    USER_PREFS, Context.MODE_PRIVATE);
+
+            JSONArray users = new JSONArray(
+                    prefs.getString(USERS_KEY, "[]"));
+
+            // Check whether this admin account already exists.
+            for (int i = 0; i < users.length(); i++) {
+                JSONObject user = users.getJSONObject(i);
+
+                if (adminEmail.equalsIgnoreCase(
+                        user.optString("email"))) {
+
+                    // Never promote an existing student account.
+                    return "ADMIN".equalsIgnoreCase(
+                            user.optString("role", "USER"));
+                }
+
+                // Do not create another admin if one already exists.
+                if ("ADMIN".equalsIgnoreCase(
+                        user.optString("role", "USER"))) {
+                    return false;
+                }
+            }
+
+            byte[] salt = new byte[16];
+            new SecureRandom().nextBytes(salt);
+
+            byte[] passwordHash = hashPassword(adminPassword, salt);
+
+            JSONObject admin = new JSONObject();
+
+            admin.put("userId", UUID.randomUUID().toString());
+            admin.put("fullName", "CampusFind Administrator");
+            admin.put("email", adminEmail);
+            admin.put("phone", "");
+            admin.put("passwordSalt",
+                    Base64.encodeToString(salt, Base64.NO_WRAP));
+            admin.put("passwordHash",
+                    Base64.encodeToString(passwordHash, Base64.NO_WRAP));
+            admin.put("role", "ADMIN");
+
+            users.put(admin);
+
+            return prefs.edit()
+                    .putString(USERS_KEY, users.toString())
+                    .commit();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    // Register a new student account.
     public static boolean registerUser(
             Context context,
             String fullName,
@@ -41,7 +102,7 @@ public class UserStorage {
             JSONArray users = new JSONArray(
                     prefs.getString(USERS_KEY, "[]"));
 
-            // Prevent duplicate email registration
+            // Prevent duplicate email registration.
             for (int i = 0; i < users.length(); i++) {
                 JSONObject user = users.getJSONObject(i);
 
@@ -50,7 +111,6 @@ public class UserStorage {
                 }
             }
 
-            // Generate a random salt and hash the password
             byte[] salt = new byte[16];
             new SecureRandom().nextBytes(salt);
 
@@ -69,6 +129,7 @@ public class UserStorage {
             newUser.put("passwordHash",
                     Base64.encodeToString(passwordHash, Base64.NO_WRAP));
 
+            // Public registration always creates a student account.
             newUser.put("role", "USER");
 
             users.put(newUser);
@@ -83,7 +144,7 @@ public class UserStorage {
         }
     }
 
-    // Verify login credentials and save the session
+    // Verify login credentials and save the session.
     public static boolean loginUser(
             Context context,
             String email,
@@ -138,7 +199,7 @@ public class UserStorage {
         return false;
     }
 
-    // Get the currently logged-in user
+    // Get the currently logged-in user.
     public static JSONObject getCurrentUser(Context context) {
 
         try {
@@ -173,7 +234,7 @@ public class UserStorage {
         return null;
     }
 
-    // Update the currently logged-in user's profile
+    // Update the currently logged-in user's profile.
     public static boolean updateCurrentUser(
             Context context,
             String fullName,
@@ -206,22 +267,18 @@ public class UserStorage {
 
             int currentUserIndex = -1;
 
-            // Find the currently logged-in user
             for (int i = 0; i < users.length(); i++) {
 
                 JSONObject user = users.getJSONObject(i);
 
                 if (currentEmail.equalsIgnoreCase(
                         user.optString("email"))) {
-
                     currentUserIndex = i;
                 }
 
-                // Prevent another user from using this email
                 if (email.equalsIgnoreCase(user.optString("email"))
                         && !currentEmail.equalsIgnoreCase(
                         user.optString("email"))) {
-
                     return false;
                 }
             }
@@ -230,7 +287,6 @@ public class UserStorage {
                 return false;
             }
 
-            // Update only profile information
             JSONObject currentUser =
                     users.getJSONObject(currentUserIndex);
 
@@ -238,7 +294,6 @@ public class UserStorage {
             currentUser.put("email", email);
             currentUser.put("phone", phone);
 
-            // Save updated user information
             boolean saved = prefs.edit()
                     .putString(USERS_KEY, users.toString())
                     .commit();
@@ -247,12 +302,9 @@ public class UserStorage {
                 return false;
             }
 
-            // Keep the login session valid if email changed
-            session.edit()
+            return session.edit()
                     .putString(SESSION_EMAIL, email)
-                    .apply();
-
-            return true;
+                    .commit();
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -260,7 +312,7 @@ public class UserStorage {
         }
     }
 
-    // Log out the current user
+    // Log out the current user.
     public static void logout(Context context) {
 
         SharedPreferences session = context.getSharedPreferences(
@@ -269,7 +321,7 @@ public class UserStorage {
         session.edit().clear().apply();
     }
 
-    // Securely hash a password using PBKDF2
+    // Securely hash a password using PBKDF2.
     private static byte[] hashPassword(
             String password, byte[] salt) throws Exception {
 

@@ -12,6 +12,8 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
+import org.json.JSONObject;
+
 public class LoginActivity extends AppCompatActivity {
 
     private TextInputLayout tilEmail;
@@ -90,37 +92,68 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        // Verify credentials and save the login session
         boolean loginSuccessful = UserStorage.loginUser(
                 LoginActivity.this,
                 email,
                 password
         );
 
-        if (loginSuccessful) {
-
+        if (!loginSuccessful) {
             Toast.makeText(
-                    LoginActivity.this,
-                    "Login successful!",
-                    Toast.LENGTH_SHORT
-            ).show();
-
-            Intent intent = new Intent(
-                    LoginActivity.this,
-                    HomeActivity.class
-            );
-
-            startActivity(intent);
-            finish();
-
-        } else {
-
-            Toast.makeText(
-                    LoginActivity.this,
+                    this,
                     "Invalid email or password.",
                     Toast.LENGTH_LONG
             ).show();
+            return;
         }
+
+        // Retrieve the authenticated user's account
+        JSONObject currentUser = UserStorage.getCurrentUser(this);
+
+        if (currentUser == null) {
+            UserStorage.logout(this);
+
+            Toast.makeText(
+                    this,
+                    "Unable to load your account. Please try again.",
+                    Toast.LENGTH_LONG
+            ).show();
+            return;
+        }
+
+        String role = currentUser.optString("role", "USER");
+
+        Toast.makeText(
+                this,
+                "Login successful!",
+                Toast.LENGTH_SHORT
+        ).show();
+
+        Intent intent;
+
+        if ("ADMIN".equalsIgnoreCase(role)) {
+
+            intent = new Intent(
+                    LoginActivity.this,
+                    AdminDashboardActivity.class
+            );
+
+        } else {
+
+            intent = new Intent(
+                    LoginActivity.this,
+                    HomeActivity.class
+            );
+        }
+
+        // Prevent returning to login with the Back button
+        intent.setFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK |
+                        Intent.FLAG_ACTIVITY_CLEAR_TASK
+        );
+
+        startActivity(intent);
+        finish();
     }
 
     private String getText(TextInputEditText editText) {
