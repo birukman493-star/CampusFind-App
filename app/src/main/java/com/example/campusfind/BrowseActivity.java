@@ -275,7 +275,7 @@ public class BrowseActivity extends AppCompatActivity {
 
             tvBrowseEmpty.setVisibility(View.VISIBLE);
             tvBrowseEmpty.setText("No matching items found.");
-            tvBrowseEmpty.setTextSize(14);
+            tvBrowseEmpty.setTextSize(15);
             tvBrowseEmpty.setTextColor(textSecondary);
             tvBrowseEmpty.setGravity(Gravity.CENTER);
 
@@ -284,11 +284,11 @@ public class BrowseActivity extends AppCompatActivity {
             );
 
             tvBrowseEmpty.setPadding(
-                    dp(24), dp(32), dp(24), dp(32)
+                    dp(24), dp(38), dp(24), dp(38)
             );
 
             tvBrowseEmpty.setBackground(
-                    createRoundedBackground(Color.WHITE, 18)
+                    createRoundedBackground(Color.WHITE, 20)
             );
 
             llBrowseItems.addView(tvBrowseEmpty);
@@ -311,14 +311,14 @@ public class BrowseActivity extends AppCompatActivity {
         LinearLayout.LayoutParams cardParams =
                 new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
-                        dp(120)
+                        dp(138)
                 );
 
-        cardParams.bottomMargin = dp(10);
+        cardParams.bottomMargin = dp(14);
 
         card.setLayoutParams(cardParams);
         card.setRadius(dp(20));
-        card.setCardElevation(dp(2));
+        card.setCardElevation(dp(3));
         card.setCardBackgroundColor(Color.WHITE);
         card.setStrokeWidth(dp(1));
         card.setStrokeColor(borderColor);
@@ -331,19 +331,19 @@ public class BrowseActivity extends AppCompatActivity {
 
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(10), dp(8), dp(10), dp(8));
+        row.setPadding(dp(12), dp(10), dp(12), dp(10));
 
         // ITEM PHOTO
 
         MaterialCardView photoCard = new MaterialCardView(this);
 
         LinearLayout.LayoutParams photoParams =
-                new LinearLayout.LayoutParams(dp(94), dp(94));
+                new LinearLayout.LayoutParams(dp(108), dp(108));
 
-        photoParams.rightMargin = dp(12);
+        photoParams.rightMargin = dp(13);
 
         photoCard.setLayoutParams(photoParams);
-        photoCard.setRadius(dp(14));
+        photoCard.setRadius(dp(15));
         photoCard.setCardElevation(0);
         photoCard.setCardBackgroundColor(0xFFF0F4FC);
         photoCard.setStrokeWidth(0);
@@ -364,7 +364,7 @@ public class BrowseActivity extends AppCompatActivity {
         } else {
             photo.setImageResource(R.drawable.ic_item_placeholder);
             photo.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-            photo.setPadding(dp(22), dp(22), dp(22), dp(22));
+            photo.setPadding(dp(24), dp(24), dp(24), dp(24));
         }
 
         photo.setContentDescription(item.name + " photo");
@@ -391,14 +391,14 @@ public class BrowseActivity extends AppCompatActivity {
 
         TextView status = createText(
                 lost ? "⚠  Lost" : "✓  Found",
-                11,
+                12,
                 Color.WHITE,
                 true
         );
 
         status.setGravity(Gravity.CENTER);
         status.setIncludeFontPadding(false);
-        status.setPadding(dp(10), dp(4), dp(10), dp(4));
+        status.setPadding(dp(11), dp(5), dp(11), dp(5));
 
         status.setBackground(
                 createRoundedBackground(
@@ -410,10 +410,10 @@ public class BrowseActivity extends AppCompatActivity {
         LinearLayout.LayoutParams statusParams =
                 new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT,
-                        dp(24)
+                        dp(27)
                 );
 
-        statusParams.bottomMargin = dp(5);
+        statusParams.bottomMargin = dp(6);
         status.setLayoutParams(statusParams);
 
         details.addView(status);
@@ -422,7 +422,7 @@ public class BrowseActivity extends AppCompatActivity {
 
         TextView name = createText(
                 item.name.isEmpty() ? "Unnamed Item" : item.name,
-                16,
+                18,
                 textPrimary,
                 true
         );
@@ -446,10 +446,10 @@ public class BrowseActivity extends AppCompatActivity {
         LinearLayout.LayoutParams locationRowParams =
                 new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
-                        dp(20)
+                        dp(23)
                 );
 
-        locationRowParams.topMargin = dp(4);
+        locationRowParams.topMargin = dp(5);
         locationRow.setLayoutParams(locationRowParams);
 
         ImageView locationIcon = new ImageView(this);
@@ -459,7 +459,7 @@ public class BrowseActivity extends AppCompatActivity {
         locationIcon.setContentDescription("Location");
 
         LinearLayout.LayoutParams locationIconParams =
-                new LinearLayout.LayoutParams(dp(16), dp(16));
+                new LinearLayout.LayoutParams(dp(18), dp(18));
 
         locationIconParams.gravity = Gravity.CENTER_VERTICAL;
         locationIcon.setLayoutParams(locationIconParams);
@@ -468,7 +468,7 @@ public class BrowseActivity extends AppCompatActivity {
 
         TextView locationText = createText(
                 location,
-                12,
+                14,
                 textSecondary,
                 false
         );
@@ -484,7 +484,7 @@ public class BrowseActivity extends AppCompatActivity {
                         1
                 );
 
-        locationTextParams.leftMargin = dp(6);
+        locationTextParams.leftMargin = dp(7);
         locationText.setLayoutParams(locationTextParams);
 
         locationRow.addView(locationText);
@@ -502,10 +502,10 @@ public class BrowseActivity extends AppCompatActivity {
             LinearLayout.LayoutParams dateRowParams =
                     new LinearLayout.LayoutParams(
                             ViewGroup.LayoutParams.MATCH_PARENT,
-                            dp(20)
+                            dp(22)
                     );
 
-            dateRowParams.topMargin = dp(1);
+            dateRowParams.topMargin = dp(2);
             dateRow.setLayoutParams(dateRowParams);
 
             ImageView dateIcon = new ImageView(this);
@@ -515,7 +515,7 @@ public class BrowseActivity extends AppCompatActivity {
             dateIcon.setContentDescription("Date");
 
             LinearLayout.LayoutParams dateIconParams =
-                    new LinearLayout.LayoutParams(dp(16), dp(16));
+                    new LinearLayout.LayoutParams(dp(18), dp(18));
 
             dateIconParams.gravity = Gravity.CENTER_VERTICAL;
             dateIcon.setLayoutParams(dateIconParams);
@@ -524,7 +524,7 @@ public class BrowseActivity extends AppCompatActivity {
 
             TextView dateText = createText(
                     item.date,
-                    11,
+                    13,
                     textSecondary,
                     false
             );
@@ -540,7 +540,7 @@ public class BrowseActivity extends AppCompatActivity {
                             1
                     );
 
-            dateTextParams.leftMargin = dp(6);
+            dateTextParams.leftMargin = dp(7);
             dateText.setLayoutParams(dateTextParams);
 
             dateRow.addView(dateText);
@@ -553,7 +553,7 @@ public class BrowseActivity extends AppCompatActivity {
 
         TextView arrow = createText(
                 "›",
-                30,
+                32,
                 blue,
                 true
         );
@@ -565,9 +565,9 @@ public class BrowseActivity extends AppCompatActivity {
         );
 
         LinearLayout.LayoutParams arrowParams =
-                new LinearLayout.LayoutParams(dp(36), dp(36));
+                new LinearLayout.LayoutParams(dp(40), dp(40));
 
-        arrowParams.leftMargin = dp(6);
+        arrowParams.leftMargin = dp(7);
         arrow.setLayoutParams(arrowParams);
 
         row.addView(arrow);
