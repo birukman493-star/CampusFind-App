@@ -3,9 +3,11 @@ package com.example.campusfind;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
-import android.widget.Button;
+import android.view.Gravity;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -21,12 +23,19 @@ public class ItemDetailsActivity extends AppCompatActivity {
 
     private String reportId;
 
+    private static final int NAVY = Color.rgb(18, 63, 122);
+    private static final int BLUE = Color.rgb(21, 87, 184);
+    private static final int TEXT_PRIMARY = Color.rgb(23, 43, 77);
+    private static final int TEXT_SECONDARY = Color.rgb(102, 117, 138);
+    private static final int BORDER = Color.rgb(226, 232, 240);
+    private static final int BACKGROUND = Color.rgb(243, 246, 255);
+    private static final int GREEN = Color.rgb(35, 134, 91);
+    private static final int RED = Color.rgb(214, 69, 69);
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_item_details);
-
-        // CONNECT VIEWS
 
         ImageView ivPhoto = findViewById(R.id.iv_detail_photo);
 
@@ -36,103 +45,121 @@ public class ItemDetailsActivity extends AppCompatActivity {
         TextView tvLocation = findViewById(R.id.tv_detail_location);
         TextView tvDate = findViewById(R.id.tv_detail_date);
         TextView tvDescription = findViewById(R.id.tv_detail_description);
+        TextView tvReportStatus = findViewById(R.id.tv_detail_report_status);
 
         MaterialButton btnClaim = findViewById(R.id.btn_claim_item);
 
-        // GET ITEM INFORMATION
+        Intent source = getIntent();
 
-        String name = getIntent().getStringExtra("item_name");
-        String status = getIntent().getStringExtra("item_status");
-        String category = getIntent().getStringExtra("item_category");
-        String location = getIntent().getStringExtra("item_location");
-        String date = getIntent().getStringExtra("item_date");
-        String description = getIntent().getStringExtra("item_description");
-        String photoPath = getIntent().getStringExtra("photo_path");
+        String name = source.getStringExtra("item_name");
+        String category = source.getStringExtra("item_category");
+        String location = source.getStringExtra("item_location");
+        String date = source.getStringExtra("item_date");
+        String description = source.getStringExtra("item_description");
+        String photoPath = source.getStringExtra("photo_path");
 
-        reportId = getIntent().getStringExtra("report_id");
+        // Correctly identify Lost or Found.
+        String type = source.getStringExtra("item_type");
 
-        // DISPLAY ITEM INFORMATION
+        // Fallback for screens that still pass item_status as Lost/Found.
+        if (type == null || type.trim().isEmpty()) {
+            String oldValue = source.getStringExtra("item_status");
 
+            if ("Lost".equalsIgnoreCase(oldValue)
+                    || "Found".equalsIgnoreCase(oldValue)) {
+                type = oldValue;
+            }
+        }
+
+        // Actual database report status.
+        String reportStatus = source.getStringExtra("item_status");
+
+        reportId = source.getStringExtra("report_id");
+
+        boolean isLost = "Lost".equalsIgnoreCase(type);
+        boolean isFound = "Found".equalsIgnoreCase(type);
+
+        // ITEM NAME
         tvName.setText(
                 name == null || name.trim().isEmpty()
                         ? "Unnamed Item" : name
         );
 
-        tvStatus.setText(
-                status == null ? "ITEM" : status.toUpperCase() + " ITEM"
-        );
+        // ITEM TYPE BADGE
+        if (isLost) {
+            tvStatus.setText("LOST ITEM");
+            styleStatusBadge(tvStatus, Color.rgb(255, 235, 235), RED);
 
-        tvCategory.setText("Category: " + safeText(category));
-        tvLocation.setText("Location: " + safeText(location));
-        tvDate.setText("Date reported: " + safeText(date));
+        } else if (isFound) {
+            tvStatus.setText("FOUND ITEM");
+            styleStatusBadge(tvStatus, Color.rgb(226, 245, 235), GREEN);
+
+        } else {
+            tvStatus.setText("ITEM");
+            styleStatusBadge(tvStatus, Color.rgb(232, 238, 247), NAVY);
+        }
+
+        // ITEM INFORMATION
+        tvCategory.setText(safeText(category));
+        tvLocation.setText(safeText(location));
+        tvDate.setText(safeText(date));
         tvDescription.setText(safeText(description));
 
-        // DISPLAY ITEM PHOTO
+        // DATABASE STATUS
+        tvReportStatus.setText(
+                "Report status: " + safeText(reportStatus)
+                        .replace("_", " ")
+        );
 
+        // ITEM PHOTO
         Bitmap bitmap = decodeItemPhoto(photoPath);
 
         if (bitmap != null) {
-
             ivPhoto.setImageBitmap(bitmap);
             ivPhoto.setScaleType(ImageView.ScaleType.CENTER_CROP);
             ivPhoto.setPadding(0, 0, 0, 0);
-
         } else {
-
             ivPhoto.setImageResource(R.drawable.ic_item_placeholder);
             ivPhoto.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-            ivPhoto.setPadding(dp(70), dp(70), dp(70), dp(70));
+            ivPhoto.setPadding(dp(75), dp(75), dp(75), dp(75));
         }
 
         ivPhoto.setContentDescription(
                 "Photo of " + (name == null ? "reported item" : name)
         );
 
-        // STYLE STATUS
-
-        boolean isLost = "Lost".equalsIgnoreCase(status);
-        boolean isFound = "Found".equalsIgnoreCase(status);
-
-        GradientDrawable statusBackground = new GradientDrawable();
-        statusBackground.setCornerRadius(dp(20));
-
+        // ACTION BUTTON
         if (isLost) {
-
-            statusBackground.setColor(0xFFEAF1F8);
-            tvStatus.setTextColor(0xFF173B63);
-
-        } else if (isFound) {
-
-            statusBackground.setColor(0xFFE3F3EB);
-            tvStatus.setTextColor(0xFF1B6B48);
-
-        } else {
-
-            statusBackground.setColor(0xFFE2E8F0);
-            tvStatus.setTextColor(0xFF5A6A80);
-        }
-
-        tvStatus.setBackground(statusBackground);
-
-        // CONFIGURE ACTION BUTTON
-
-        if (isLost) {
-
             btnClaim.setText("I Found This Item");
             btnClaim.setIconResource(R.drawable.ic_detail_action);
             setupActionButton(btnClaim, true);
 
         } else if (isFound) {
-
             btnClaim.setText("Claim This Item");
             btnClaim.setIconResource(R.drawable.ic_detail_action);
             setupActionButton(btnClaim, false);
 
         } else {
-
             btnClaim.setEnabled(false);
             btnClaim.setText("Action Unavailable");
+            btnClaim.setAlpha(0.65f);
         }
+    }
+
+    // STATUS BADGE DESIGN
+
+    private void styleStatusBadge(
+            TextView textView,
+            int backgroundColor,
+            int textColor
+    ) {
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(backgroundColor);
+        background.setCornerRadius(dp(30));
+
+        textView.setBackground(background);
+        textView.setTextColor(textColor);
+        textView.setTypeface(null, Typeface.BOLD);
     }
 
     // ACTION BUTTON
@@ -141,6 +168,16 @@ public class ItemDetailsActivity extends AppCompatActivity {
             MaterialButton button,
             boolean isLost
     ) {
+        button.setEnabled(true);
+        button.setAlpha(1f);
+        button.setBackgroundTintList(
+                android.content.res.ColorStateList.valueOf(NAVY)
+        );
+        button.setCornerRadius(dp(14));
+        button.setTextColor(Color.WHITE);
+        button.setIconTint(
+                android.content.res.ColorStateList.valueOf(Color.WHITE)
+        );
 
         String title = isLost
                 ? "I Found This Item"
@@ -161,22 +198,16 @@ public class ItemDetailsActivity extends AppCompatActivity {
                     .setMessage(message)
                     .setPositiveButton(positiveText, (dialog, which) -> {
 
-                        // VALIDATE REPORT ID
-
                         if (reportId == null || reportId.trim().isEmpty()) {
-
                             Toast.makeText(
                                     ItemDetailsActivity.this,
                                     "Original item report ID is missing. Please open a valid reported item.",
                                     Toast.LENGTH_LONG
                             ).show();
-
                             return;
                         }
 
                         if (isLost) {
-
-                            // OPEN FOUND RESPONSE SCREEN
 
                             Intent intent = new Intent(
                                     ItemDetailsActivity.this,
@@ -193,8 +224,6 @@ public class ItemDetailsActivity extends AppCompatActivity {
                             startActivity(intent);
 
                         } else {
-
-                            // OPEN SUBMIT CLAIM SCREEN
 
                             Intent intent = new Intent(
                                     ItemDetailsActivity.this,
@@ -251,16 +280,13 @@ public class ItemDetailsActivity extends AppCompatActivity {
         }
 
         try {
-
             File photoFile = new File(photoPath);
 
             if (!photoFile.exists() || !photoFile.isFile()) {
                 return null;
             }
 
-            BitmapFactory.Options options =
-                    new BitmapFactory.Options();
-
+            BitmapFactory.Options options = new BitmapFactory.Options();
             options.inJustDecodeBounds = true;
 
             BitmapFactory.decodeFile(photoPath, options);
@@ -273,7 +299,6 @@ public class ItemDetailsActivity extends AppCompatActivity {
 
             while (options.outWidth / options.inSampleSize > 1200
                     || options.outHeight / options.inSampleSize > 1200) {
-
                 options.inSampleSize *= 2;
             }
 
@@ -282,7 +307,6 @@ public class ItemDetailsActivity extends AppCompatActivity {
             return BitmapFactory.decodeFile(photoPath, options);
 
         } catch (Exception e) {
-
             e.printStackTrace();
             return null;
         }
@@ -291,7 +315,6 @@ public class ItemDetailsActivity extends AppCompatActivity {
     // SAFE TEXT
 
     private String safeText(String value) {
-
         if (value == null || value.trim().isEmpty()) {
             return "Not provided";
         }
@@ -302,7 +325,6 @@ public class ItemDetailsActivity extends AppCompatActivity {
     // DP CONVERSION
 
     private int dp(int value) {
-
         return (int) (value * getResources()
                 .getDisplayMetrics().density);
     }

@@ -4,44 +4,63 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
-    android:fillViewport="true">
+    android:background="#F1F5FF"
+    android:fillViewport="true"
+    android:clipToPadding="false">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="22dp"
-        android:paddingEnd="22dp"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
         android:paddingTop="24dp"
         android:paddingBottom="32dp">
 
-        <!-- PAGE TITLE -->
+        <!-- PAGE HEADER -->
 
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Item Details"
-            android:textColor="@color/text_primary"
-            android:textSize="26sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="20dp"/>
+            android:orientation="vertical"
+            android:layout_marginBottom="20dp">
 
-        <!-- ITEM PHOTO -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Item Details"
+                android:textColor="#173B63"
+                android:textSize="27sp"
+                android:textStyle="bold"
+                android:fontFamily="sans"
+                android:includeFontPadding="false"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="View complete information about this item"
+                android:textColor="#718096"
+                android:textSize="13sp"/>
+
+        </LinearLayout>
+
+        <!-- ITEM PHOTO CARD -->
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
-            android:layout_height="220dp"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="1dp"
-            app:strokeColor="#E2E8F0">
+            android:layout_height="230dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="1dp"
+            app:strokeColor="#DCE5F2"
+            app:strokeWidth="1dp">
 
             <ImageView
                 android:id="@+id/iv_detail_photo"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:background="@color/surface"
+                android:background="#F8FAFD"
                 android:scaleType="centerCrop"
                 android:src="@drawable/ic_item_placeholder"
                 android:contentDescription="Reported item photo"/>
@@ -53,11 +72,11 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            app:cardBackgroundColor="@color/surface"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="0dp"
-            app:strokeColor="#E2E8F0"
+            android:layout_marginTop="20dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="1dp"
+            app:strokeColor="#DCE5F2"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -72,26 +91,38 @@
                     android:id="@+id/tv_detail_name"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Samsung Galaxy Phone"
-                    android:textColor="@color/text_primary"
-                    android:textSize="22sp"
-                    android:textStyle="bold"/>
+                    android:text="Item Name"
+                    android:textColor="#173B63"
+                    android:textSize="24sp"
+                    android:textStyle="bold"
+                    android:includeFontPadding="false"/>
 
-                <!-- STATUS -->
+                <!-- ITEM TYPE BADGE -->
 
                 <TextView
                     android:id="@+id/tv_detail_status"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="13dp"
+                    android:paddingStart="17dp"
+                    android:paddingEnd="17dp"
+                    android:paddingTop="9dp"
+                    android:paddingBottom="9dp"
                     android:text="LOST ITEM"
-                    android:textColor="@color/primary"
+                    android:textColor="#173B63"
                     android:textSize="12sp"
                     android:textStyle="bold"
-                    android:paddingStart="14dp"
-                    android:paddingEnd="14dp"
-                    android:paddingTop="8dp"
-                    android:paddingBottom="8dp"
-                    android:layout_marginTop="12dp"/>
+                    android:gravity="center"
+                    android:background="@drawable/bg_detail_badge"/>
+
+                <!-- DIVIDER -->
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="23dp"
+                    android:layout_marginBottom="22dp"
+                    android:background="#E9EEF5"/>
 
                 <!-- INFORMATION HEADING -->
 
@@ -99,69 +130,106 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Item Information"
-                    android:textColor="@color/text_primary"
-                    android:textSize="18sp"
+                    android:textColor="#173B63"
+                    android:textSize="19sp"
                     android:textStyle="bold"
-                    android:layout_marginTop="26dp"
-                    android:layout_marginBottom="18dp"/>
+                    android:layout_marginBottom="19dp"/>
 
-                <!-- CATEGORY ROW -->
+                <!-- CATEGORY -->
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:layout_marginBottom="18dp">
+                    android:layout_marginBottom="20dp">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:padding="11dp"
+                        android:background="@drawable/bg_detail_icon_category"
                         android:src="@drawable/ic_detail_category"
+                        android:scaleType="fitCenter"
                         android:contentDescription="Category icon"
-                        android:tint="@color/primary"/>
+                        android:tint="#2464A8"/>
 
-                    <TextView
-                        android:id="@+id/tv_detail_category"
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:layout_marginStart="14dp"
-                        android:text="Category: Electronics"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="15sp"/>
+                        android:orientation="vertical"
+                        android:layout_marginStart="14dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="CATEGORY"
+                            android:textColor="#8996A8"
+                            android:textSize="10sp"
+                            android:textStyle="bold"/>
+
+                        <TextView
+                            android:id="@+id/tv_detail_category"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="Electronics"
+                            android:textColor="#526276"
+                            android:textSize="15sp"/>
+
+                    </LinearLayout>
 
                 </LinearLayout>
 
-                <!-- LOCATION ROW -->
+                <!-- LOCATION -->
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:layout_marginBottom="18dp">
+                    android:layout_marginBottom="20dp">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:padding="11dp"
+                        android:background="@drawable/bg_detail_icon_location"
                         android:src="@drawable/ic_detail_location"
+                        android:scaleType="fitCenter"
                         android:contentDescription="Location icon"
-                        android:tint="@color/primary"/>
+                        android:tint="#25856C"/>
 
-                    <TextView
-                        android:id="@+id/tv_detail_location"
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:layout_marginStart="14dp"
-                        android:text="Location: Main Library"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="15sp"/>
+                        android:orientation="vertical"
+                        android:layout_marginStart="14dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="LOCATION"
+                            android:textColor="#8996A8"
+                            android:textSize="10sp"
+                            android:textStyle="bold"/>
+
+                        <TextView
+                            android:id="@+id/tv_detail_location"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="Main Library"
+                            android:textColor="#526276"
+                            android:textSize="15sp"/>
+
+                    </LinearLayout>
 
                 </LinearLayout>
 
-                <!-- DATE ROW -->
+                <!-- DATE -->
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -170,23 +238,51 @@
                     android:gravity="center_vertical">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:padding="11dp"
+                        android:background="@drawable/bg_detail_icon_date"
                         android:src="@drawable/ic_detail_calendar"
+                        android:scaleType="fitCenter"
                         android:contentDescription="Date icon"
-                        android:tint="@color/primary"/>
+                        android:tint="#B87924"/>
 
-                    <TextView
-                        android:id="@+id/tv_detail_date"
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:layout_marginStart="14dp"
-                        android:text="Date reported: December 15, 2026"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="15sp"/>
+                        android:orientation="vertical"
+                        android:layout_marginStart="14dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="DATE REPORTED"
+                            android:textColor="#8996A8"
+                            android:textSize="10sp"
+                            android:textStyle="bold"/>
+
+                        <TextView
+                            android:id="@+id/tv_detail_date"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="December 15, 2026"
+                            android:textColor="#526276"
+                            android:textSize="15sp"/>
+
+                    </LinearLayout>
 
                 </LinearLayout>
+
+                <!-- DIVIDER -->
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="23dp"
+                    android:layout_marginBottom="20dp"
+                    android:background="#E9EEF5"/>
 
                 <!-- DESCRIPTION HEADING -->
 
@@ -195,38 +291,55 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:layout_marginTop="28dp"
                     android:layout_marginBottom="12dp">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:padding="10dp"
+                        android:background="@drawable/bg_detail_icon_description"
                         android:src="@drawable/ic_detail_description"
+                        android:scaleType="fitCenter"
                         android:contentDescription="Description icon"
-                        android:tint="@color/primary"/>
+                        android:tint="#7655B5"/>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="14dp"
+                        android:layout_marginStart="13dp"
                         android:text="Description"
-                        android:textColor="@color/text_primary"
+                        android:textColor="#173B63"
                         android:textSize="18sp"
                         android:textStyle="bold"/>
 
                 </LinearLayout>
 
-                <!-- DESCRIPTION -->
+                <!-- DESCRIPTION TEXT -->
 
                 <TextView
                     android:id="@+id/tv_detail_description"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Phone reported missing at the library."
-                    android:textColor="@color/text_secondary"
-                    android:textSize="15sp"
-                    android:lineSpacingExtra="4dp"
-                    android:paddingStart="36dp"/>
+                    android:paddingStart="53dp"
+                    android:paddingEnd="4dp"
+                    android:text="Item description"
+                    android:textColor="#65748A"
+                    android:textSize="14sp"
+                    android:lineSpacingExtra="5dp"/>
+
+                <!-- REPORT STATUS -->
+
+                <TextView
+                    android:id="@+id/tv_detail_report_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:padding="12dp"
+                    android:background="#F1F5FB"
+                    android:text="Report status: ACTIVE"
+                    android:textColor="#526276"
+                    android:textSize="12sp"
+                    android:textStyle="bold"/>
 
             </LinearLayout>
 
@@ -238,17 +351,18 @@
             android:id="@+id/btn_claim_item"
             android:layout_width="match_parent"
             android:layout_height="58dp"
-            android:layout_marginTop="26dp"
+            android:layout_marginTop="22dp"
             android:text="Claim This Item"
-            android:textSize="16sp"
+            android:textSize="15sp"
             android:textStyle="bold"
-            android:textColor="@color/white"
-            app:backgroundTint="@color/primary"
-            app:cornerRadius="14dp"
+            android:textColor="#FFFFFF"
+            app:backgroundTint="#123F7A"
+            app:cornerRadius="15dp"
             app:icon="@drawable/ic_detail_action"
-            app:iconTint="@color/white"
+            app:iconTint="#FFFFFF"
             app:iconPadding="10dp"
-            app:iconGravity="textStart"/>
+            app:iconGravity="textStart"
+            app:rippleColor="#4473A8"/>
 
     </LinearLayout>
 

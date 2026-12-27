@@ -904,7 +904,8 @@ public class MyReportsActivity extends AppCompatActivity {
 
             intent.putExtra("item_name", itemName);
             intent.putExtra("item_category", category);
-            intent.putExtra("item_status", status);
+            intent.putExtra("item_status", type);
+            intent.putExtra("report_status", status);
             intent.putExtra("item_location", location);
             intent.putExtra("item_date", date);
             intent.putExtra("item_description", description);
