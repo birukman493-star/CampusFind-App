@@ -323,15 +323,65 @@ public class MyReportsActivity extends AppCompatActivity {
         startActivity(intent);
     }
 
-    // LOAD REPORTS
+    // LOAD ONLY THE CURRENT USER'S DATA
 
     private void loadMyReports() {
 
         if (llMyReports == null) return;
 
-        JSONArray reports = ReportStorage.getReports(this);
-        JSONArray claims = ClaimStorage.getClaims(this);
+        // Get the currently logged-in user.
+        JSONObject currentUser = UserStorage.getCurrentUser(this);
 
+        if (currentUser == null) {
+
+            llMyReports.removeAllViews();
+
+            tvTotalReports.setText("0");
+            tvActiveReports.setText("0");
+            tvClaimsCount.setText("0");
+
+            tvNoReports.setText(
+                    "Please log in to view your reports."
+            );
+
+            tvNoReports.setVisibility(View.VISIBLE);
+            llMyReports.addView(tvNoReports);
+
+            return;
+        }
+
+        String currentUserId =
+                currentUser.optString("userId", "").trim();
+
+        if (currentUserId.isEmpty()) {
+
+            llMyReports.removeAllViews();
+
+            tvTotalReports.setText("0");
+            tvActiveReports.setText("0");
+            tvClaimsCount.setText("0");
+
+            tvNoReports.setText(
+                    "Unable to identify your account. Please log in again."
+            );
+
+            tvNoReports.setVisibility(View.VISIBLE);
+            llMyReports.addView(tvNoReports);
+
+            return;
+        }
+
+        // IMPORTANT:
+        // Only reports belonging to this account.
+        JSONArray reports =
+                ReportStorage.getReportsForCurrentUser(this);
+
+        // Only ownership claims submitted by this account.
+        JSONArray claims =
+                ClaimStorage.getClaimsForCurrentUser(this);
+
+        // All responses are loaded, but displayed only under
+        // Lost reports owned by the current user.
         SharedPreferences preferences =
                 getSharedPreferences(
                         "CampusFindResponses",
@@ -367,6 +417,14 @@ public class MyReportsActivity extends AppCompatActivity {
 
                 JSONObject report = reports.getJSONObject(i);
 
+                // Extra ownership verification.
+                String reportOwnerId =
+                        report.optString("userId", "");
+
+                if (!currentUserId.equals(reportOwnerId)) {
+                    continue;
+                }
+
                 String reportId = report.optString("reportId");
                 String itemName = report.optString("itemName");
                 String category = report.optString("itemCategory");
@@ -390,9 +448,11 @@ public class MyReportsActivity extends AppCompatActivity {
                     activeReports++;
                 }
 
+                // Get all claims submitted for this user's Found report.
                 JSONArray incomingClaims =
                         ClaimStorage.getClaimsForReport(this, reportId);
 
+                // Count pending incoming claims.
                 if ("Found".equalsIgnoreCase(type)) {
 
                     for (int j = 0; j < incomingClaims.length(); j++) {
@@ -436,7 +496,7 @@ public class MyReportsActivity extends AppCompatActivity {
 
                 displayedItems++;
 
-                // FOUND RESPONSES FOR LOST REPORTS
+                // FOUND RESPONSES FOR THIS USER'S LOST REPORTS
 
                 if ("Lost".equalsIgnoreCase(type)) {
 
@@ -452,6 +512,7 @@ public class MyReportsActivity extends AppCompatActivity {
                             String responseReportId =
                                     response.optString("reportId");
 
+                            // Only show responses linked to this user's report.
                             if (reportId.equals(responseReportId)) {
 
                                 if (matchingResponses == 0) {
@@ -500,7 +561,7 @@ public class MyReportsActivity extends AppCompatActivity {
                     }
                 }
 
-                // INCOMING OWNERSHIP CLAIMS
+                // INCOMING OWNERSHIP CLAIMS FOR THIS USER'S FOUND REPORTS
 
                 if ("Found".equalsIgnoreCase(type)
                         && incomingClaims.length() > 0) {
@@ -561,6 +622,7 @@ public class MyReportsActivity extends AppCompatActivity {
         }
 
         // MY OWNERSHIP CLAIMS
+        // These are claims submitted by the currently logged-in user.
 
         if (claims.length() > 0
                 && ("All".equalsIgnoreCase(reportFilter)
@@ -573,6 +635,14 @@ public class MyReportsActivity extends AppCompatActivity {
                 try {
 
                     JSONObject claim = claims.getJSONObject(i);
+
+                    // Extra ownership verification.
+                    String claimantId =
+                            claim.optString("claimantId", "");
+
+                    if (!currentUserId.equals(claimantId)) {
+                        continue;
+                    }
 
                     String itemName = claim.optString("itemName");
                     String category = claim.optString("itemCategory");
@@ -620,14 +690,18 @@ public class MyReportsActivity extends AppCompatActivity {
         );
 
         if (displayedItems == 0 && totalReports > 0) {
+
             tvNoReports.setText(
                     "No " + reportFilter.toLowerCase(Locale.getDefault())
                             + " reports to display."
             );
-        } else {
+
+        } else if (displayedItems == 0) {
+
             tvNoReports.setText(
                     "You haven't submitted any reports yet."
             );
+
         }
     }
 
@@ -1534,7 +1608,9 @@ public class MyReportsActivity extends AppCompatActivity {
 
     private int getStatusColor(String status) {
 
-        if ("ACTIVE".equalsIgnoreCase(status)) {
+        if ("ACTIVE".equalsIgnoreCase(status)
+                || "APPROVED".equalsIgnoreCase(status)
+                || "Accepted".equalsIgnoreCase(status)) {
             return GREEN;
         }
 
@@ -1547,7 +1623,9 @@ public class MyReportsActivity extends AppCompatActivity {
 
     private int getStatusBackground(String status) {
 
-        if ("ACTIVE".equalsIgnoreCase(status)) {
+        if ("ACTIVE".equalsIgnoreCase(status)
+                || "APPROVED".equalsIgnoreCase(status)
+                || "Accepted".equalsIgnoreCase(status)) {
             return Color.rgb(230, 246, 238);
         }
 

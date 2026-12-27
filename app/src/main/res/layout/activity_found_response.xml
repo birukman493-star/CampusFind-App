@@ -1,87 +1,249 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF">
+    android:background="#F1F5FF"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="22dp">
 
+        <!-- CampusFind Header -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="I Found This Item"
-            android:textColor="#1B2E16"
-            android:textSize="24sp"
+            android:text="◆ CampusFind"
+            android:textColor="#123F7A"
+            android:textSize="25sp"
             android:textStyle="bold"
-            android:layout_marginBottom="8dp" />
+            android:gravity="center"
+            android:layout_marginBottom="24dp"/>
 
-        <TextView
-            android:id="@+id/tv_found_item_name"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Item name"
-            android:textColor="#5C5C5C"
-            android:textSize="16sp"
-            android:layout_marginBottom="24dp" />
+        <!-- Page Icon -->
+        <FrameLayout
+            android:layout_width="76dp"
+            android:layout_height="76dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_report_megaphone">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Where did you find it?"
-            android:textColor="#1B2E16"
-            android:textStyle="bold" />
+            <ImageView
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_report_found"
+                android:scaleType="fitCenter"
+                android:contentDescription="Found item"/>
 
-        <EditText
-            android:id="@+id/et_found_location"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Enter the location"
-            android:inputType="textCapSentences"
-            android:layout_marginBottom="16dp" />
+        </FrameLayout>
 
+        <!-- Title -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="When did you find it?"
-            android:textColor="#1B2E16"
-            android:textStyle="bold" />
-
-        <EditText
-            android:id="@+id/et_found_date"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Enter the date"
-            android:inputType="date"
-            android:layout_marginBottom="16dp" />
+            android:layout_marginTop="15dp"
+            android:text="I Found This Item"
+            android:textColor="#092F70"
+            android:textSize="27sp"
+            android:textStyle="bold"
+            android:gravity="center"/>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Additional details"
-            android:textColor="#1B2E16"
-            android:textStyle="bold" />
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="24dp"
+            android:text="Help the owner recover their lost item."
+            android:textColor="#66758B"
+            android:textSize="15sp"
+            android:gravity="center"/>
 
-        <EditText
-            android:id="@+id/et_found_description"
+        <!-- Original Item Information -->
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
-            android:layout_height="120dp"
-            android:gravity="top"
-            android:hint="Describe the item or where it is being kept"
-            android:inputType="textMultiLine"
-            android:padding="12dp"
-            android:layout_marginBottom="24dp" />
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="#DCE5F2"
+            app:strokeWidth="1dp"
+            app:cardBackgroundColor="#FFFFFF">
 
-        <Button
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="17dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Reported Item Information"
+                    android:textColor="#092F70"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:layout_marginBottom="15dp"/>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <ImageView
+                        android:id="@+id/iv_found_item_photo"
+                        android:layout_width="112dp"
+                        android:layout_height="125dp"
+                        android:background="#F1F5FF"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/ic_item_placeholder"
+                        android:contentDescription="Reported item photo"/>
+
+                    <TextView
+                        android:id="@+id/tv_found_item_name"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="14dp"
+                        android:text="Item information"
+                        android:textColor="#263B5B"
+                        android:textSize="13sp"
+                        android:lineSpacingExtra="6dp"/>
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Response Details -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="#DCE5F2"
+            app:strokeWidth="1dp"
+            app:cardBackgroundColor="#FFFFFF">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Your Finding Details"
+                    android:textColor="#092F70"
+                    android:textSize="19sp"
+                    android:textStyle="bold"/>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Tell the owner where and when you found the item."
+                    android:textColor="#66758B"
+                    android:textSize="13sp"/>
+
+                <!-- Location -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="22dp"
+                    android:text="📍  Found Location *"
+                    android:textColor="#092F70"
+                    android:textSize="16sp"
+                    android:textStyle="bold"/>
+
+                <EditText
+                    android:id="@+id/et_found_location"
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_input_field"
+                    android:hint="Where did you find the item?"
+                    android:inputType="textCapSentences"
+                    android:padding="14dp"
+                    android:textColor="#18345C"
+                    android:textColorHint="#8796AC"
+                    android:textSize="14sp"/>
+
+                <!-- Date -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="22dp"
+                    android:text="📅  Found Date *"
+                    android:textColor="#092F70"
+                    android:textSize="16sp"
+                    android:textStyle="bold"/>
+
+                <EditText
+                    android:id="@+id/et_found_date"
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_input_field"
+                    android:hint="Select the date you found it"
+                    android:focusable="false"
+                    android:clickable="true"
+                    android:cursorVisible="false"
+                    android:inputType="none"
+                    android:padding="14dp"
+                    android:textColor="#18345C"
+                    android:textColorHint="#8796AC"
+                    android:textSize="14sp"/>
+
+                <!-- Description -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="22dp"
+                    android:text="Description"
+                    android:textColor="#092F70"
+                    android:textSize="16sp"
+                    android:textStyle="bold"/>
+
+                <EditText
+                    android:id="@+id/et_found_description"
+                    android:layout_width="match_parent"
+                    android:layout_height="115dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_input_field"
+                    android:gravity="top"
+                    android:hint="Describe the item or where it is being kept..."
+                    android:inputType="textMultiLine|textCapSentences"
+                    android:padding="14dp"
+                    android:textColor="#18345C"
+                    android:textColorHint="#8796AC"
+                    android:textSize="14sp"/>
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Submit -->
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_submit_found_response"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Submit Found Response"
+            android:layout_height="58dp"
+            android:layout_marginTop="22dp"
+            android:layout_marginBottom="12dp"
+            android:text="Submit Found Item Response"
+            android:textAllCaps="false"
+            android:textSize="16sp"
+            android:textStyle="bold"
             android:textColor="#FFFFFF"
-            android:backgroundTint="#345A2D" />
+            app:cornerRadius="16dp"
+            app:backgroundTint="#123F7A"/>
 
     </LinearLayout>
+
 </ScrollView>

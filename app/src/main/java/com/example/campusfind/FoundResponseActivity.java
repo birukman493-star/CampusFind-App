@@ -1,50 +1,283 @@
 package com.example.campusfind;
 
-import android.os.Bundle;
+import android.app.DatePickerDialog;
 import android.content.SharedPreferences;
-import android.widget.Button;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.os.Bundle;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.File;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Locale;
 import java.util.UUID;
 
 public class FoundResponseActivity extends AppCompatActivity {
 
     private EditText etLocation, etDate, etDescription;
+    private TextView tvItemName;
+    private ImageView ivItemPhoto;
 
     private String itemName;
+    private String itemCategory;
+    private String itemStatus;
+    private String itemLocation;
+    private String itemDate;
+    private String photoPath;
     private String reportId;
+
+    private JSONObject currentUser;
+    private JSONObject originalReport;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_found_response);
 
-        TextView tvItemName = findViewById(R.id.tv_found_item_name);
+        tvItemName = findViewById(R.id.tv_found_item_name);
+        ivItemPhoto = findViewById(R.id.iv_found_item_photo);
 
         etLocation = findViewById(R.id.et_found_location);
         etDate = findViewById(R.id.et_found_date);
         etDescription = findViewById(R.id.et_found_description);
 
-        Button btnSubmit = findViewById(R.id.btn_submit_found_response);
-
-        // Receive item information
         itemName = getIntent().getStringExtra("item_name");
+        itemCategory = getIntent().getStringExtra("item_category");
+        itemStatus = getIntent().getStringExtra("item_status");
+        itemLocation = getIntent().getStringExtra("item_location");
+        itemDate = getIntent().getStringExtra("item_date");
+        photoPath = getIntent().getStringExtra("photo_path");
         reportId = getIntent().getStringExtra("report_id");
 
-        if (itemName == null) {
-            itemName = "Unknown item";
+        currentUser = UserStorage.getCurrentUser(this);
+
+        loadOriginalReport();
+
+        displayItemInformation();
+        displayItemPhoto();
+        setupDatePicker();
+
+        findViewById(R.id.btn_submit_found_response)
+                .setOnClickListener(v -> submitResponse());
+    }
+
+    private void loadOriginalReport() {
+
+        if (reportId == null || reportId.trim().isEmpty()) {
+            return;
         }
 
-        tvItemName.setText("Item: " + itemName);
+        originalReport =
+                ReportStorage.getReportById(this, reportId);
 
-        btnSubmit.setOnClickListener(v -> submitResponse());
+        if (originalReport == null) {
+            return;
+        }
+
+        itemName = originalReport.optString("itemName", itemName);
+        itemCategory = originalReport.optString(
+                "itemCategory",
+                itemCategory
+        );
+        itemStatus = originalReport.optString("reportType", itemStatus);
+        itemLocation = originalReport.optString(
+                "itemLocation",
+                itemLocation
+        );
+        itemDate = originalReport.optString("itemDate", itemDate);
+        photoPath = originalReport.optString("photoPath", photoPath);
+    }
+
+    private void displayItemInformation() {
+
+        String itemInfo =
+                "Item name: " + safeText(itemName) +
+                        "\nCategory: " + safeText(itemCategory) +
+                        "\nReport type: " + safeText(itemStatus) +
+                        "\nOriginal location: " + safeText(itemLocation) +
+                        "\nDate reported: " + safeText(itemDate);
+
+        tvItemName.setText(itemInfo);
+    }
+
+    private void displayItemPhoto() {
+
+        Bitmap bitmap = decodeItemPhoto(photoPath);
+
+        if (bitmap != null) {
+            ivItemPhoto.setImageBitmap(bitmap);
+            ivItemPhoto.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            ivItemPhoto.setPadding(0, 0, 0, 0);
+        } else {
+            ivItemPhoto.setImageResource(R.drawable.ic_item_placeholder);
+            ivItemPhoto.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            ivItemPhoto.setPadding(dp(8), dp(8), dp(8), dp(8));
+        }
+
+        ivItemPhoto.setContentDescription(
+                "Photo of " + safeText(itemName, "reported item")
+        );
+    }
+
+    private void setupDatePicker() {
+
+        etDate.setFocusable(false);
+        etDate.setClickable(true);
+        etDate.setOnClickListener(v -> showDatePicker());
+    }
+
+    private void showDatePicker() {
+
+        Calendar calendar = Calendar.getInstance();
+
+        DatePickerDialog dialog = new DatePickerDialog(
+                this,
+                (view, year, month, dayOfMonth) -> {
+
+                    Calendar selectedDate = Calendar.getInstance();
+                    selectedDate.set(year, month, dayOfMonth);
+
+                    SimpleDateFormat format =
+                            new SimpleDateFormat(
+                                    "dd/MM/yyyy",
+                                    Locale.getDefault()
+                            );
+
+                    etDate.setText(
+                            format.format(selectedDate.getTime())
+                    );
+
+                    etDate.setError(null);
+                },
+                calendar.get(Calendar.YEAR),
+                calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH)
+        );
+
+        dialog.getDatePicker().setMaxDate(System.currentTimeMillis());
+        dialog.show();
+    }
+
+    private Bitmap decodeItemPhoto(String path) {
+
+        if (path == null || path.trim().isEmpty()) {
+            return null;
+        }
+
+        try {
+            File photoFile = new File(path);
+
+            if (!photoFile.exists() || !photoFile.isFile()) {
+                return null;
+            }
+
+            BitmapFactory.Options options =
+                    new BitmapFactory.Options();
+
+            options.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(path, options);
+
+            if (options.outWidth <= 0 || options.outHeight <= 0) {
+                return null;
+            }
+
+            options.inSampleSize = 1;
+
+            while (options.outWidth / options.inSampleSize > 1000
+                    || options.outHeight / options.inSampleSize > 1000) {
+                options.inSampleSize *= 2;
+            }
+
+            options.inJustDecodeBounds = false;
+
+            return BitmapFactory.decodeFile(path, options);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    private boolean validateResponse() {
+
+        if (reportId == null || reportId.trim().isEmpty()) {
+            Toast.makeText(
+                    this,
+                    "The original report could not be identified. Please reopen the item.",
+                    Toast.LENGTH_LONG
+            ).show();
+            return false;
+        }
+
+        originalReport =
+                ReportStorage.getReportById(this, reportId);
+
+        if (originalReport == null) {
+            Toast.makeText(
+                    this,
+                    "The original report could not be found.",
+                    Toast.LENGTH_LONG
+            ).show();
+            return false;
+        }
+
+        String reportType =
+                originalReport.optString("reportType", "");
+
+        if (!"Lost".equalsIgnoreCase(reportType)) {
+            Toast.makeText(
+                    this,
+                    "You can submit a found response only for a Lost item.",
+                    Toast.LENGTH_LONG
+            ).show();
+            return false;
+        }
+
+        if (currentUser == null) {
+            currentUser = UserStorage.getCurrentUser(this);
+        }
+
+        if (currentUser == null) {
+            Toast.makeText(
+                    this,
+                    "Please log in before submitting a response.",
+                    Toast.LENGTH_LONG
+            ).show();
+            return false;
+        }
+
+        String userId = currentUser.optString("userId", "");
+        String ownerId = originalReport.optString("userId", "");
+
+        if (userId.trim().isEmpty() || ownerId.trim().isEmpty()) {
+            Toast.makeText(
+                    this,
+                    "The account or report owner could not be identified.",
+                    Toast.LENGTH_LONG
+            ).show();
+            return false;
+        }
+
+        if (userId.equals(ownerId)) {
+            Toast.makeText(
+                    this,
+                    "You cannot submit a found response to your own report.",
+                    Toast.LENGTH_LONG
+            ).show();
+            return false;
+        }
+
+        return true;
     }
 
     private void submitResponse() {
@@ -53,82 +286,232 @@ public class FoundResponseActivity extends AppCompatActivity {
         String date = etDate.getText().toString().trim();
         String description = etDescription.getText().toString().trim();
 
-        // Check whether this is a real saved report
-        if (reportId == null || reportId.isEmpty()) {
-
-            Toast.makeText(this,
-                    "This sample item cannot receive responses.",
-                    Toast.LENGTH_LONG).show();
-
+        if (location.isEmpty()) {
+            etLocation.setError("Please enter where you found the item.");
+            etLocation.requestFocus();
             return;
         }
 
-        // Validate required fields
-        if (location.isEmpty() || date.isEmpty()) {
-
-            Toast.makeText(this,
-                    "Please enter the location and date.",
-                    Toast.LENGTH_SHORT).show();
-
+        if (date.isEmpty()) {
+            etDate.setError("Please select when you found the item.");
+            etDate.requestFocus();
             return;
         }
+
+        if (!validateResponse()) {
+            return;
+        }
+
+        if (alreadySubmitted()) {
+            Toast.makeText(
+                    this,
+                    "You have already submitted a response for this item.",
+                    Toast.LENGTH_LONG
+            ).show();
+            return;
+        }
+
+        String ownerName =
+                originalReport.optString("userName", "the report owner");
+
+        String confirmationMessage =
+                "You are submitting a found-item response for:\n\n" +
+                        safeText(itemName) +
+                        "\n\nFound location: " + location +
+                        "\nFound date: " + date +
+                        "\n\nYour response will be made available to " +
+                        ownerName + " so they can review your information.\n\n" +
+                        "Do you want to submit this response?";
+
+        new AlertDialog.Builder(this)
+                .setTitle("Confirm Found Item Response")
+                .setMessage(confirmationMessage)
+                .setPositiveButton("Yes, Submit", (dialog, which) ->
+                        saveResponse(location, date, description))
+                .setNegativeButton("Review Again", (dialog, which) ->
+                        dialog.dismiss())
+                .show();
+    }
+
+    private boolean alreadySubmitted() {
 
         try {
+            SharedPreferences preferences = getSharedPreferences(
+                    "CampusFindResponses",
+                    MODE_PRIVATE
+            );
 
-            SharedPreferences preferences =
-                    getSharedPreferences("CampusFindResponses", MODE_PRIVATE);
+            JSONArray responses = new JSONArray(
+                    preferences.getString("responses", "[]")
+            );
 
-            String saved = preferences.getString("responses", "[]");
+            String userId = currentUser.optString("userId", "");
 
-            JSONArray responses = new JSONArray(saved);
+            for (int i = 0; i < responses.length(); i++) {
+
+                JSONObject existing = responses.optJSONObject(i);
+
+                if (existing == null) {
+                    continue;
+                }
+
+                String existingReportId =
+                        existing.optString("reportId", "");
+
+                String existingUserId =
+                        existing.optString("finderId", "");
+
+                if (reportId.equals(existingReportId)
+                        && userId.equals(existingUserId)) {
+                    return true;
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+    private void saveResponse(
+            String location,
+            String date,
+            String description
+    ) {
+
+        try {
+            // Recheck ownership before saving.
+            if (!validateResponse()) {
+                return;
+            }
+
+            if (alreadySubmitted()) {
+                Toast.makeText(
+                        this,
+                        "You have already submitted a response for this item.",
+                        Toast.LENGTH_LONG
+                ).show();
+                return;
+            }
+
+            SharedPreferences preferences = getSharedPreferences(
+                    "CampusFindResponses",
+                    MODE_PRIVATE
+            );
+
+            JSONArray responses = new JSONArray(
+                    preferences.getString("responses", "[]")
+            );
+
+            String userId = currentUser.optString("userId", "");
+            String fullName = currentUser.optString("fullName", "");
+            String email = currentUser.optString("email", "");
+
+            String ownerId =
+                    originalReport.optString("userId", "");
+
+            String ownerName =
+                    originalReport.optString("userName", "");
+
+            String ownerEmail =
+                    originalReport.optString("userEmail", "");
 
             JSONObject response = new JSONObject();
 
-            // Generate unique response ID
             response.put("responseId", UUID.randomUUID().toString());
-
-            // Connect response to the original Lost report
             response.put("reportId", reportId);
 
+            // Student who found the item.
+            response.put("finderId", userId);
+            response.put("finderName", fullName);
+            response.put("finderEmail", email);
+
+            // Student who originally reported the item as Lost.
+            response.put("reportOwnerId", ownerId);
+            response.put("reportOwnerName", ownerName);
+            response.put("reportOwnerEmail", ownerEmail);
+
+            // Original item details.
             response.put("itemName", itemName);
+            response.put("itemCategory", itemCategory);
+            response.put("itemStatus", "Lost");
+            response.put("itemLocation", itemLocation);
+            response.put("itemDate", itemDate);
+            response.put("photoPath", photoPath);
+
+            // Information provided by the finder.
             response.put("foundLocation", location);
             response.put("foundDate", date);
             response.put("description", description);
 
-            // Initial response status
             response.put("status", "PENDING");
-
             response.put("submittedAt", System.currentTimeMillis());
 
             responses.put(response);
 
-            // Save response
             boolean success = preferences.edit()
                     .putString("responses", responses.toString())
                     .commit();
 
             if (success) {
 
-                Toast.makeText(this,
-                        "Your response was submitted successfully.",
-                        Toast.LENGTH_LONG).show();
+                String ownerDisplayName = ownerName.trim().isEmpty()
+                        ? "the student who reported this item"
+                        : ownerName;
 
-                finish();
+                new AlertDialog.Builder(this)
+                        .setTitle("Found Response Submitted!")
+                        .setMessage(
+                                "Your response for \"" +
+                                        safeText(itemName) +
+                                        "\" has been saved successfully.\n\n" +
+                                        "The response is associated with " +
+                                        ownerDisplayName +
+                                        "'s Lost report. The report owner can " +
+                                        "review your found location and details " +
+                                        "in My Reports."
+                        )
+                        .setPositiveButton("Done", (dialog, which) ->
+                                finish())
+                        .setCancelable(false)
+                        .show();
 
             } else {
-
-                Toast.makeText(this,
-                        "Unable to save your response.",
-                        Toast.LENGTH_SHORT).show();
+                Toast.makeText(
+                        this,
+                        "Unable to save your response. Please try again.",
+                        Toast.LENGTH_LONG
+                ).show();
             }
 
         } catch (Exception e) {
-
             e.printStackTrace();
 
-            Toast.makeText(this,
-                    "Unable to submit response.",
-                    Toast.LENGTH_SHORT).show();
+            Toast.makeText(
+                    this,
+                    "An error occurred while submitting your response.",
+                    Toast.LENGTH_LONG
+            ).show();
         }
+    }
+
+    private String safeText(String value) {
+        return safeText(value, "Not provided");
+    }
+
+    private String safeText(String value, String fallback) {
+
+        if (value == null || value.trim().isEmpty()) {
+            return fallback;
+        }
+
+        return value.trim();
+    }
+
+    private int dp(int value) {
+
+        return (int) (value * getResources()
+                .getDisplayMetrics().density);
     }
 }

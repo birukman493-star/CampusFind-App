@@ -13,8 +13,7 @@ public class ClaimStorage {
     private static final String PREF_NAME = "CampusFindClaims";
     private static final String CLAIMS_KEY = "claims";
 
-    // Save a new claim using the old method signature.
-    // This preserves compatibility with existing code.
+    // Preserve the old method signature.
     public static boolean saveClaim(
             Context context,
             String itemName,
@@ -26,7 +25,6 @@ public class ClaimStorage {
             String uniqueDetails,
             String imageUri
     ) {
-
         return saveClaim(
                 context,
                 itemName,
@@ -41,7 +39,7 @@ public class ClaimStorage {
         );
     }
 
-    // Save a new claim with its original Found report ID.
+    // Preserve the existing method with report ID.
     public static boolean saveClaim(
             Context context,
             String itemName,
@@ -54,8 +52,58 @@ public class ClaimStorage {
             String imageUri,
             String reportId
     ) {
+        return saveClaim(
+                context,
+                itemName,
+                itemCategory,
+                itemStatus,
+                itemLocation,
+                itemDate,
+                description,
+                uniqueDetails,
+                imageUri,
+                reportId,
+                ""
+        );
+    }
+
+    // Save claim with original item photo and claimant account information.
+    public static boolean saveClaim(
+            Context context,
+            String itemName,
+            String itemCategory,
+            String itemStatus,
+            String itemLocation,
+            String itemDate,
+            String description,
+            String uniqueDetails,
+            String imageUri,
+            String reportId,
+            String itemPhotoPath
+    ) {
+
+        if (context == null) {
+            return false;
+        }
+
+        if (description == null || description.trim().isEmpty()) {
+            return false;
+        }
 
         try {
+
+            // Get the currently logged-in user.
+            JSONObject currentUser = UserStorage.getCurrentUser(context);
+
+            if (currentUser == null) {
+                return false;
+            }
+
+            String userId = currentUser.optString("userId", "").trim();
+
+            if (userId.isEmpty()) {
+                return false;
+            }
 
             SharedPreferences preferences =
                     context.getSharedPreferences(
@@ -67,27 +115,59 @@ public class ClaimStorage {
 
             JSONObject claim = new JSONObject();
 
-            claim.put("claimId", UUID.randomUUID().toString());
+            // Unique claim ID.
+            claim.put(
+                    "claimId",
+                    UUID.randomUUID().toString()
+            );
 
-            // Original Found report identifier
-            claim.put("reportId", reportId == null ? "" : reportId);
+            // Link claim to its original report.
+            claim.put("reportId", safeValue(reportId));
 
-            // Item information
-            claim.put("itemName", itemName);
-            claim.put("itemCategory", itemCategory);
-            claim.put("itemStatus", itemStatus);
-            claim.put("itemLocation", itemLocation);
-            claim.put("itemDate", itemDate);
+            // Claimant account information.
+            claim.put("claimantId", userId);
+            claim.put(
+                    "claimantName",
+                    currentUser.optString("fullName", "")
+            );
+            claim.put(
+                    "claimantEmail",
+                    currentUser.optString("email", "")
+            );
 
-            // Ownership evidence
-            claim.put("description", description);
-            claim.put("uniqueDetails", uniqueDetails);
-            claim.put("imageUri", imageUri);
+            // Original item information.
+            claim.put("itemName", safeValue(itemName));
+            claim.put("itemCategory", safeValue(itemCategory));
+            claim.put("itemStatus", safeValue(itemStatus));
+            claim.put("itemLocation", safeValue(itemLocation));
+            claim.put("itemDate", safeValue(itemDate));
 
-            // Initial claim status
+            // Original item's photo.
+            claim.put(
+                    "itemPhotoPath",
+                    safeValue(itemPhotoPath)
+            );
+
+            // Ownership information.
+            claim.put("description", description.trim());
+            claim.put(
+                    "uniqueDetails",
+                    safeValue(uniqueDetails)
+            );
+
+            // Claimant's evidence photo.
+            claim.put(
+                    "imageUri",
+                    safeValue(imageUri)
+            );
+
+            // Initial claim status.
             claim.put("claimStatus", "Pending");
 
-            claim.put("submittedAt", System.currentTimeMillis());
+            claim.put(
+                    "submittedAt",
+                    System.currentTimeMillis()
+            );
 
             claims.put(claim);
 
@@ -104,6 +184,10 @@ public class ClaimStorage {
 
     // Retrieve all saved claims and repair missing IDs.
     public static JSONArray getClaims(Context context) {
+
+        if (context == null) {
+            return new JSONArray();
+        }
 
         try {
 
@@ -150,7 +234,6 @@ public class ClaimStorage {
             }
 
             if (changed) {
-
                 preferences.edit()
                         .putString(CLAIMS_KEY, claims.toString())
                         .commit();
@@ -165,7 +248,59 @@ public class ClaimStorage {
         }
     }
 
-    // Retrieve claims belonging to one Found report.
+    // Retrieve claims belonging to one user.
+    public static JSONArray getClaimsForUserId(
+            Context context,
+            String userId
+    ) {
+
+        JSONArray allClaims = getClaims(context);
+        JSONArray userClaims = new JSONArray();
+
+        if (userId == null || userId.trim().isEmpty()) {
+            return userClaims;
+        }
+
+        for (int i = 0; i < allClaims.length(); i++) {
+
+            JSONObject claim = allClaims.optJSONObject(i);
+
+            if (claim == null) {
+                continue;
+            }
+
+            String claimantId =
+                    claim.optString("claimantId", "");
+
+            if (userId.equals(claimantId)) {
+                userClaims.put(claim);
+            }
+        }
+
+        return userClaims;
+    }
+
+    // Retrieve claims belonging to the currently logged-in user.
+    public static JSONArray getClaimsForCurrentUser(Context context) {
+
+        if (context == null) {
+            return new JSONArray();
+        }
+
+        JSONObject currentUser = UserStorage.getCurrentUser(context);
+
+        if (currentUser == null) {
+            return new JSONArray();
+        }
+
+        String userId = currentUser.optString("userId", "");
+
+        return getClaimsForUserId(context, userId);
+    }
+
+    // Retrieve claims submitted for one Found report.
+    // This includes claims from different users because the report
+    // owner needs to see all incoming ownership claims.
     public static JSONArray getClaimsForReport(
             Context context,
             String reportId
@@ -192,7 +327,6 @@ public class ClaimStorage {
                 }
 
             } catch (Exception e) {
-
                 e.printStackTrace();
             }
         }
@@ -207,7 +341,9 @@ public class ClaimStorage {
             String newStatus
     ) {
 
-        if (claimId == null || claimId.trim().isEmpty()
+        if (context == null
+                || claimId == null
+                || claimId.trim().isEmpty()
                 || newStatus == null
                 || (!newStatus.equalsIgnoreCase("Accepted")
                 && !newStatus.equalsIgnoreCase("Rejected"))) {
@@ -231,8 +367,9 @@ public class ClaimStorage {
 
                 JSONObject claim = claims.optJSONObject(i);
 
-                if (claim != null &&
-                        claimId.equals(claim.optString("claimId", ""))) {
+                if (claim != null
+                        && claimId.equals(
+                        claim.optString("claimId", ""))) {
 
                     claim.put(
                             "claimStatus",
@@ -259,5 +396,9 @@ public class ClaimStorage {
             e.printStackTrace();
             return false;
         }
+    }
+
+    private static String safeValue(String value) {
+        return value == null ? "" : value.trim();
     }
 }

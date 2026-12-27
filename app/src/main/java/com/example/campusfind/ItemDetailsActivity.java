@@ -1,13 +1,15 @@
 package com.example.campusfind;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
-import android.view.Gravity;
+import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -17,6 +19,9 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.button.MaterialButton;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import java.io.File;
 
 public class ItemDetailsActivity extends AppCompatActivity {
@@ -24,94 +29,163 @@ public class ItemDetailsActivity extends AppCompatActivity {
     private String reportId;
 
     private static final int NAVY = Color.rgb(18, 63, 122);
-    private static final int BLUE = Color.rgb(21, 87, 184);
-    private static final int TEXT_PRIMARY = Color.rgb(23, 43, 77);
-    private static final int TEXT_SECONDARY = Color.rgb(102, 117, 138);
-    private static final int BORDER = Color.rgb(226, 232, 240);
-    private static final int BACKGROUND = Color.rgb(243, 246, 255);
     private static final int GREEN = Color.rgb(35, 134, 91);
     private static final int RED = Color.rgb(214, 69, 69);
+
+    private String name;
+    private String category;
+    private String location;
+    private String date;
+    private String description;
+    private String photoPath;
+    private String type;
+    private String reportStatus;
+
+    private ImageView ivPhoto;
+    private TextView tvName;
+    private TextView tvStatus;
+    private TextView tvCategory;
+    private TextView tvLocation;
+    private TextView tvDate;
+    private TextView tvDescription;
+    private TextView tvReportStatus;
+    private MaterialButton btnClaim;
+
+    private String currentUserId = "";
+    private boolean isOwner = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_item_details);
 
-        ImageView ivPhoto = findViewById(R.id.iv_detail_photo);
+        ivPhoto = findViewById(R.id.iv_detail_photo);
 
-        TextView tvName = findViewById(R.id.tv_detail_name);
-        TextView tvStatus = findViewById(R.id.tv_detail_status);
-        TextView tvCategory = findViewById(R.id.tv_detail_category);
-        TextView tvLocation = findViewById(R.id.tv_detail_location);
-        TextView tvDate = findViewById(R.id.tv_detail_date);
-        TextView tvDescription = findViewById(R.id.tv_detail_description);
-        TextView tvReportStatus = findViewById(R.id.tv_detail_report_status);
+        tvName = findViewById(R.id.tv_detail_name);
+        tvStatus = findViewById(R.id.tv_detail_status);
+        tvCategory = findViewById(R.id.tv_detail_category);
+        tvLocation = findViewById(R.id.tv_detail_location);
+        tvDate = findViewById(R.id.tv_detail_date);
+        tvDescription = findViewById(R.id.tv_detail_description);
+        tvReportStatus = findViewById(R.id.tv_detail_report_status);
 
-        MaterialButton btnClaim = findViewById(R.id.btn_claim_item);
+        btnClaim = findViewById(R.id.btn_claim_item);
 
         Intent source = getIntent();
 
-        String name = source.getStringExtra("item_name");
-        String category = source.getStringExtra("item_category");
-        String location = source.getStringExtra("item_location");
-        String date = source.getStringExtra("item_date");
-        String description = source.getStringExtra("item_description");
-        String photoPath = source.getStringExtra("photo_path");
+        reportId = source.getStringExtra("report_id");
 
-        // Correctly identify Lost or Found.
-        String type = source.getStringExtra("item_type");
+        name = source.getStringExtra("item_name");
+        category = source.getStringExtra("item_category");
+        location = source.getStringExtra("item_location");
+        date = source.getStringExtra("item_date");
+        description = source.getStringExtra("item_description");
+        photoPath = source.getStringExtra("photo_path");
 
-        // Fallback for screens that still pass item_status as Lost/Found.
+        type = source.getStringExtra("item_type");
+        reportStatus = source.getStringExtra("report_status");
+
         if (type == null || type.trim().isEmpty()) {
-            String oldValue = source.getStringExtra("item_status");
-
-            if ("Lost".equalsIgnoreCase(oldValue)
-                    || "Found".equalsIgnoreCase(oldValue)) {
-                type = oldValue;
-            }
+            type = source.getStringExtra("item_status");
         }
 
-        // Actual database report status.
-        String reportStatus = source.getStringExtra("item_status");
+        JSONObject currentUser = UserStorage.getCurrentUser(this);
 
-        reportId = source.getStringExtra("report_id");
+        if (currentUser != null) {
+            currentUserId = currentUser.optString("userId", "");
+        }
+
+        loadStoredReportDetails();
+        displayReportDetails();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        // Refresh the report and response state when returning
+        // from the response or edit screen.
+        if (btnClaim != null) {
+            loadStoredReportDetails();
+            displayReportDetails();
+        }
+    }
+
+    private void loadStoredReportDetails() {
+
+        if (reportId == null || reportId.trim().isEmpty()) {
+            return;
+        }
+
+        JSONObject report = ReportStorage.getReportById(this, reportId);
+
+        if (report == null) {
+            return;
+        }
+
+        name = report.optString("itemName", name);
+        category = report.optString("itemCategory", category);
+        location = report.optString("itemLocation", location);
+        date = report.optString("itemDate", date);
+        description = report.optString("description", description);
+        photoPath = report.optString("photoPath", photoPath);
+
+        String storedType = report.optString("reportType", "");
+
+        if (!storedType.trim().isEmpty()) {
+            type = storedType;
+        }
+
+        reportStatus = report.optString("reportStatus", "");
+
+        String ownerId = report.optString("userId", "");
+
+        isOwner = !currentUserId.isEmpty()
+                && currentUserId.equals(ownerId);
+    }
+
+    private void displayReportDetails() {
+
+        tvName.setText(safeText(name, "Unnamed Item"));
 
         boolean isLost = "Lost".equalsIgnoreCase(type);
         boolean isFound = "Found".equalsIgnoreCase(type);
 
-        // ITEM NAME
-        tvName.setText(
-                name == null || name.trim().isEmpty()
-                        ? "Unnamed Item" : name
-        );
-
-        // ITEM TYPE BADGE
         if (isLost) {
             tvStatus.setText("LOST ITEM");
-            styleStatusBadge(tvStatus, Color.rgb(255, 235, 235), RED);
+            styleStatusBadge(
+                    tvStatus,
+                    Color.rgb(255, 235, 235),
+                    RED
+            );
 
         } else if (isFound) {
             tvStatus.setText("FOUND ITEM");
-            styleStatusBadge(tvStatus, Color.rgb(226, 245, 235), GREEN);
+            styleStatusBadge(
+                    tvStatus,
+                    Color.rgb(226, 245, 235),
+                    GREEN
+            );
 
         } else {
             tvStatus.setText("ITEM");
-            styleStatusBadge(tvStatus, Color.rgb(232, 238, 247), NAVY);
+            styleStatusBadge(
+                    tvStatus,
+                    Color.rgb(232, 238, 247),
+                    NAVY
+            );
         }
 
-        // ITEM INFORMATION
         tvCategory.setText(safeText(category));
         tvLocation.setText(safeText(location));
         tvDate.setText(safeText(date));
         tvDescription.setText(safeText(description));
 
-        // DATABASE STATUS
         tvReportStatus.setText(
-                "Report status: " + safeText(reportStatus)
-                        .replace("_", " ")
+                "Report status: " +
+                        safeText(reportStatus).replace("_", " ")
         );
 
-        // ITEM PHOTO
         Bitmap bitmap = decodeItemPhoto(photoPath);
 
         if (bitmap != null) {
@@ -125,28 +199,284 @@ public class ItemDetailsActivity extends AppCompatActivity {
         }
 
         ivPhoto.setContentDescription(
-                "Photo of " + (name == null ? "reported item" : name)
+                "Photo of " + safeText(name, "reported item")
         );
 
-        // ACTION BUTTON
+        // The original owner can edit their own report.
+        if (isOwner) {
+            btnClaim.setVisibility(View.VISIBLE);
+            btnClaim.setText("Edit Report");
+            btnClaim.setIconResource(R.drawable.ic_detail_action);
+            setupButtonStyle();
+            btnClaim.setOnClickListener(v -> openEditReport());
+
+            return;
+        }
+
+        // Other students must be logged in and the report
+        // must have a valid owner before interacting.
+        if (currentUserId.isEmpty()) {
+            btnClaim.setVisibility(View.VISIBLE);
+            btnClaim.setText("Please Log In");
+            btnClaim.setEnabled(false);
+            btnClaim.setAlpha(0.65f);
+            return;
+        }
+
         if (isLost) {
+
+            // Hide the action if this student already responded
+            // to this particular Lost report.
+            if (hasAlreadyResponded()) {
+                btnClaim.setVisibility(View.GONE);
+                return;
+            }
+
+            btnClaim.setVisibility(View.VISIBLE);
             btnClaim.setText("I Found This Item");
             btnClaim.setIconResource(R.drawable.ic_detail_action);
-            setupActionButton(btnClaim, true);
+            setupButtonStyle();
+            setupActionButton(true);
 
         } else if (isFound) {
+
+            btnClaim.setVisibility(View.VISIBLE);
             btnClaim.setText("Claim This Item");
             btnClaim.setIconResource(R.drawable.ic_detail_action);
-            setupActionButton(btnClaim, false);
+            setupButtonStyle();
+            setupActionButton(false);
 
         } else {
+            btnClaim.setVisibility(View.VISIBLE);
             btnClaim.setEnabled(false);
             btnClaim.setText("Action Unavailable");
             btnClaim.setAlpha(0.65f);
         }
     }
 
-    // STATUS BADGE DESIGN
+    private boolean hasAlreadyResponded() {
+
+        if (reportId == null || currentUserId.isEmpty()) {
+            return false;
+        }
+
+        SharedPreferences preferences =
+                getSharedPreferences(
+                        "CampusFindResponses",
+                        MODE_PRIVATE
+                );
+
+        String savedResponses =
+                preferences.getString("responses", "[]");
+
+        try {
+            JSONArray responses = new JSONArray(savedResponses);
+
+            for (int i = 0; i < responses.length(); i++) {
+
+                JSONObject response = responses.optJSONObject(i);
+
+                if (response == null) {
+                    continue;
+                }
+
+                String responseReportId =
+                        response.optString("reportId", "");
+
+                String finderId =
+                        response.optString("finderId", "");
+
+                if (reportId.equals(responseReportId)
+                        && currentUserId.equals(finderId)) {
+                    return true;
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+    private boolean canInteractWithReport() {
+
+        if (reportId == null || reportId.trim().isEmpty()) {
+            showMessage("Report ID is missing. Please reopen the item.");
+            return false;
+        }
+
+        JSONObject currentUser = UserStorage.getCurrentUser(this);
+
+        if (currentUser == null) {
+            showMessage("Please log in first.");
+            return false;
+        }
+
+        String userId = currentUser.optString("userId", "");
+
+        if (userId.trim().isEmpty()) {
+            showMessage("Unable to identify your account. Please log in again.");
+            return false;
+        }
+
+        JSONObject report = ReportStorage.getReportById(this, reportId);
+
+        if (report == null) {
+            showMessage("This report could not be found.");
+            return false;
+        }
+
+        String ownerId = report.optString("userId", "");
+
+        if (ownerId.trim().isEmpty()) {
+            showMessage("This report has no verified owner account.");
+            return false;
+        }
+
+        if (userId.equals(ownerId)) {
+            showMessage("You cannot respond to your own report.");
+            return false;
+        }
+
+        return true;
+    }
+
+    private void openEditReport() {
+
+        if (!isOwner) {
+            showMessage("You can only edit your own reports.");
+            return;
+        }
+
+        JSONObject report = ReportStorage.getReportById(this, reportId);
+
+        if (report == null
+                || !currentUserId.equals(report.optString("userId", ""))) {
+            showMessage("You are not authorized to edit this report.");
+            return;
+        }
+
+        Intent intent = new Intent(
+                ItemDetailsActivity.this,
+                ReportItemActivity.class
+        );
+
+        intent.putExtra("edit_mode", true);
+        intent.putExtra("edit_report_id", reportId);
+
+        startActivity(intent);
+    }
+
+    private void setupButtonStyle() {
+
+        btnClaim.setEnabled(true);
+        btnClaim.setAlpha(1f);
+
+        btnClaim.setBackgroundTintList(
+                ColorStateList.valueOf(NAVY)
+        );
+
+        btnClaim.setCornerRadius(dp(14));
+        btnClaim.setTextColor(Color.WHITE);
+
+        btnClaim.setIconTint(
+                ColorStateList.valueOf(Color.WHITE)
+        );
+    }
+
+    private void setupActionButton(boolean isLost) {
+
+        btnClaim.setOnClickListener(v -> {
+
+            if (!canInteractWithReport()) {
+                return;
+            }
+
+            if (isLost && hasAlreadyResponded()) {
+                btnClaim.setVisibility(View.GONE);
+                return;
+            }
+
+            if (isLost) {
+
+                new AlertDialog.Builder(ItemDetailsActivity.this)
+                        .setTitle("Have You Found This Item?")
+                        .setMessage(
+                                "You are about to notify the student who " +
+                                        "reported this item as LOST.\n\n" +
+                                        "Please continue only if you have actually " +
+                                        "found this item.\n\n" +
+                                        "You will be asked to provide the location " +
+                                        "and date where you found it."
+                        )
+                        .setPositiveButton("Continue", (dialog, which) -> {
+
+                            if (!canInteractWithReport()
+                                    || hasAlreadyResponded()) {
+                                displayReportDetails();
+                                return;
+                            }
+
+                            Intent intent = new Intent(
+                                    ItemDetailsActivity.this,
+                                    FoundResponseActivity.class
+                            );
+
+                            passItemInformation(intent);
+                            intent.putExtra("report_id", reportId);
+
+                            startActivity(intent);
+                        })
+                        .setNegativeButton("Cancel", (dialog, which) ->
+                                dialog.dismiss())
+                        .show();
+
+            } else {
+
+                new AlertDialog.Builder(ItemDetailsActivity.this)
+                        .setTitle("Claim This Item")
+                        .setMessage(
+                                "Do you believe this FOUND item belongs " +
+                                        "to you?\n\n" +
+                                        "You will need to provide an ownership " +
+                                        "description and unique identifying details " +
+                                        "so the report owner can verify your claim."
+                        )
+                        .setPositiveButton("Continue", (dialog, which) -> {
+
+                            if (!canInteractWithReport()) {
+                                return;
+                            }
+
+                            Intent intent = new Intent(
+                                    ItemDetailsActivity.this,
+                                    SubmitClaimActivity.class
+                            );
+
+                            passItemInformation(intent);
+                            intent.putExtra("item_description", description);
+                            intent.putExtra("report_id", reportId);
+
+                            startActivity(intent);
+                        })
+                        .setNegativeButton("Cancel", (dialog, which) ->
+                                dialog.dismiss())
+                        .show();
+            }
+        });
+    }
+
+    private void passItemInformation(Intent intent) {
+
+        intent.putExtra("item_name", name);
+        intent.putExtra("item_category", category);
+        intent.putExtra("item_status", type);
+        intent.putExtra("report_status", reportStatus);
+        intent.putExtra("item_location", location);
+        intent.putExtra("item_date", date);
+        intent.putExtra("photo_path", photoPath);
+    }
 
     private void styleStatusBadge(
             TextView textView,
@@ -162,134 +492,24 @@ public class ItemDetailsActivity extends AppCompatActivity {
         textView.setTypeface(null, Typeface.BOLD);
     }
 
-    // ACTION BUTTON
+    private Bitmap decodeItemPhoto(String path) {
 
-    private void setupActionButton(
-            MaterialButton button,
-            boolean isLost
-    ) {
-        button.setEnabled(true);
-        button.setAlpha(1f);
-        button.setBackgroundTintList(
-                android.content.res.ColorStateList.valueOf(NAVY)
-        );
-        button.setCornerRadius(dp(14));
-        button.setTextColor(Color.WHITE);
-        button.setIconTint(
-                android.content.res.ColorStateList.valueOf(Color.WHITE)
-        );
-
-        String title = isLost
-                ? "I Found This Item"
-                : "Claim This Item";
-
-        String message = isLost
-                ? "Have you found this item? Submit a response to inform its owner."
-                : "Are you sure you want to claim this item? You will need to provide ownership evidence.";
-
-        String positiveText = isLost
-                ? "Yes, I Found It"
-                : "Yes, Claim";
-
-        button.setOnClickListener(v -> {
-
-            new AlertDialog.Builder(ItemDetailsActivity.this)
-                    .setTitle(title)
-                    .setMessage(message)
-                    .setPositiveButton(positiveText, (dialog, which) -> {
-
-                        if (reportId == null || reportId.trim().isEmpty()) {
-                            Toast.makeText(
-                                    ItemDetailsActivity.this,
-                                    "Original item report ID is missing. Please open a valid reported item.",
-                                    Toast.LENGTH_LONG
-                            ).show();
-                            return;
-                        }
-
-                        if (isLost) {
-
-                            Intent intent = new Intent(
-                                    ItemDetailsActivity.this,
-                                    FoundResponseActivity.class
-                            );
-
-                            intent.putExtra(
-                                    "item_name",
-                                    getIntent().getStringExtra("item_name")
-                            );
-
-                            intent.putExtra("report_id", reportId);
-
-                            startActivity(intent);
-
-                        } else {
-
-                            Intent intent = new Intent(
-                                    ItemDetailsActivity.this,
-                                    SubmitClaimActivity.class
-                            );
-
-                            intent.putExtra(
-                                    "item_name",
-                                    getIntent().getStringExtra("item_name")
-                            );
-
-                            intent.putExtra(
-                                    "item_category",
-                                    getIntent().getStringExtra("item_category")
-                            );
-
-                            intent.putExtra(
-                                    "item_status",
-                                    getIntent().getStringExtra("item_status")
-                            );
-
-                            intent.putExtra(
-                                    "item_location",
-                                    getIntent().getStringExtra("item_location")
-                            );
-
-                            intent.putExtra(
-                                    "item_date",
-                                    getIntent().getStringExtra("item_date")
-                            );
-
-                            intent.putExtra(
-                                    "item_description",
-                                    getIntent().getStringExtra("item_description")
-                            );
-
-                            intent.putExtra("report_id", reportId);
-
-                            startActivity(intent);
-                        }
-                    })
-                    .setNegativeButton("Cancel", (dialog, which) ->
-                            dialog.dismiss())
-                    .show();
-        });
-    }
-
-    // LOAD ITEM PHOTO
-
-    private Bitmap decodeItemPhoto(String photoPath) {
-
-        if (photoPath == null || photoPath.trim().isEmpty()) {
+        if (path == null || path.trim().isEmpty()) {
             return null;
         }
 
         try {
-            File photoFile = new File(photoPath);
+            File photoFile = new File(path);
 
             if (!photoFile.exists() || !photoFile.isFile()) {
                 return null;
             }
 
-            BitmapFactory.Options options = new BitmapFactory.Options();
-            options.inJustDecodeBounds = true;
+            BitmapFactory.Options options =
+                    new BitmapFactory.Options();
 
-            BitmapFactory.decodeFile(photoPath, options);
+            options.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(path, options);
 
             if (options.outWidth <= 0 || options.outHeight <= 0) {
                 return null;
@@ -304,7 +524,7 @@ public class ItemDetailsActivity extends AppCompatActivity {
 
             options.inJustDecodeBounds = false;
 
-            return BitmapFactory.decodeFile(photoPath, options);
+            return BitmapFactory.decodeFile(path, options);
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -312,17 +532,25 @@ public class ItemDetailsActivity extends AppCompatActivity {
         }
     }
 
-    // SAFE TEXT
-
-    private String safeText(String value) {
-        if (value == null || value.trim().isEmpty()) {
-            return "Not provided";
-        }
-
-        return value;
+    private void showMessage(String message) {
+        Toast.makeText(
+                this,
+                message,
+                Toast.LENGTH_LONG
+        ).show();
     }
 
-    // DP CONVERSION
+    private String safeText(String value) {
+        return safeText(value, "Not provided");
+    }
+
+    private String safeText(String value, String fallback) {
+        if (value == null || value.trim().isEmpty()) {
+            return fallback;
+        }
+
+        return value.trim();
+    }
 
     private int dp(int value) {
         return (int) (value * getResources()

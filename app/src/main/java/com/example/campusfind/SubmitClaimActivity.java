@@ -1,5 +1,7 @@
 package com.example.campusfind;
 
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Button;
@@ -10,9 +12,12 @@ import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import org.json.JSONObject;
+
+import java.io.InputStream;
 
 public class SubmitClaimActivity extends AppCompatActivity {
 
@@ -27,10 +32,12 @@ public class SubmitClaimActivity extends AppCompatActivity {
     private TextView tvClaimItemInfo;
 
     private ImageView ivEvidencePreview;
+    private ImageView ivClaimItemPhoto;
 
     private Uri selectedImageUri;
 
     private String reportId;
+    private String itemPhotoPath = "";
 
     private ActivityResultLauncher<String> imagePickerLauncher;
 
@@ -39,56 +46,15 @@ public class SubmitClaimActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_submit_claim);
 
-        // Receive the original report ID
         reportId = getIntent().getStringExtra("report_id");
 
         initializeViews();
-
         displayClaimedItem();
-
         setupImagePicker();
         setupRemovePhotoButton();
         setupSubmitButton();
 
-        if (reportId == null || reportId.trim().isEmpty()) {
-
-            btnSubmitClaim.setEnabled(false);
-
-            Toast.makeText(
-                    this,
-                    "Report ID was not received. Please reopen the item from Browse.",
-                    Toast.LENGTH_LONG
-            ).show();
-
-        } else {
-
-            reportId = reportId.trim();
-
-            JSONObject originalReport =
-                    ReportStorage.getReportById(this, reportId);
-
-            if (originalReport == null) {
-
-                btnSubmitClaim.setEnabled(false);
-
-                Toast.makeText(
-                        this,
-                        "The original report could not be found.",
-                        Toast.LENGTH_LONG
-                ).show();
-
-            } else if (!originalReport.optString("reportType")
-                    .equalsIgnoreCase("Found")) {
-
-                btnSubmitClaim.setEnabled(false);
-
-                Toast.makeText(
-                        this,
-                        "You can only claim a Found item.",
-                        Toast.LENGTH_LONG
-                ).show();
-            }
-        }
+        validateOriginalReport();
     }
 
     private void initializeViews() {
@@ -116,24 +82,152 @@ public class SubmitClaimActivity extends AppCompatActivity {
 
         tvClaimItemInfo =
                 findViewById(R.id.tv_claim_item_info);
+
+        ivClaimItemPhoto =
+                findViewById(R.id.iv_claim_item_photo);
     }
 
     private void displayClaimedItem() {
 
-        String name = getIntent().getStringExtra("item_name");
-        String category = getIntent().getStringExtra("item_category");
-        String status = getIntent().getStringExtra("item_status");
-        String location = getIntent().getStringExtra("item_location");
-        String date = getIntent().getStringExtra("item_date");
+        String name = safeText(
+                getIntent().getStringExtra("item_name")
+        );
+
+        String category = safeText(
+                getIntent().getStringExtra("item_category")
+        );
+
+        String status = safeText(
+                getIntent().getStringExtra("item_status")
+        );
+
+        String location = safeText(
+                getIntent().getStringExtra("item_location")
+        );
+
+        String date = safeText(
+                getIntent().getStringExtra("item_date")
+        );
+
+        itemPhotoPath = safeText(
+                getIntent().getStringExtra("photo_path")
+        );
 
         String itemInfo =
-                "Claiming: " + name +
+                "Item: " + name +
                         "\nCategory: " + category +
                         "\nStatus: " + status +
                         "\nLocation: " + location +
                         "\nDate reported: " + date;
 
         tvClaimItemInfo.setText(itemInfo);
+
+        displayOriginalItemPhoto();
+    }
+
+    private void displayOriginalItemPhoto() {
+
+        if (itemPhotoPath.isEmpty()) {
+            ivClaimItemPhoto.setImageResource(
+                    R.drawable.ic_item_placeholder
+            );
+            return;
+        }
+
+        try {
+
+            Bitmap bitmap = null;
+
+            Uri photoUri = Uri.parse(itemPhotoPath);
+
+            if ("content".equals(photoUri.getScheme())
+                    || "file".equals(photoUri.getScheme())) {
+
+                try (InputStream inputStream =
+                             getContentResolver().openInputStream(photoUri)) {
+
+                    if (inputStream != null) {
+                        bitmap = BitmapFactory.decodeStream(inputStream);
+                    }
+                }
+
+            } else {
+                bitmap = BitmapFactory.decodeFile(itemPhotoPath);
+            }
+
+            if (bitmap != null) {
+                ivClaimItemPhoto.setImageBitmap(bitmap);
+            } else {
+                ivClaimItemPhoto.setImageResource(
+                        R.drawable.ic_item_placeholder
+                );
+            }
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+            ivClaimItemPhoto.setImageResource(
+                    R.drawable.ic_item_placeholder
+            );
+        }
+    }
+
+    private void validateOriginalReport() {
+
+        if (reportId == null || reportId.trim().isEmpty()) {
+
+            disableSubmission(
+                    "Report ID was not received. Please reopen the item from Browse."
+            );
+
+            return;
+        }
+
+        reportId = reportId.trim();
+
+        JSONObject originalReport =
+                ReportStorage.getReportById(this, reportId);
+
+        if (originalReport == null) {
+
+            disableSubmission(
+                    "The original report could not be found."
+            );
+
+            return;
+        }
+
+        if (!originalReport.optString("reportType")
+                .equalsIgnoreCase("Found")) {
+
+            disableSubmission(
+                    "You can only claim a Found item."
+            );
+
+            return;
+        }
+
+        // Use the original report as the trusted source.
+        itemPhotoPath = originalReport.optString(
+                "photoPath",
+                itemPhotoPath
+        );
+
+        displayOriginalItemPhoto();
+
+        btnSubmitClaim.setEnabled(true);
+    }
+
+    private void disableSubmission(String message) {
+
+        btnSubmitClaim.setEnabled(false);
+
+        Toast.makeText(
+                this,
+                message,
+                Toast.LENGTH_LONG
+        ).show();
     }
 
     private void setupImagePicker() {
@@ -158,7 +252,7 @@ public class SubmitClaimActivity extends AppCompatActivity {
                                 );
 
                                 tvEvidenceFile.setText(
-                                        "Photo selected successfully"
+                                        "Evidence photo selected successfully"
                                 );
                             }
                         }
@@ -175,7 +269,7 @@ public class SubmitClaimActivity extends AppCompatActivity {
 
             selectedImageUri = null;
 
-            ivEvidencePreview.setImageURI(null);
+            ivEvidencePreview.setImageDrawable(null);
 
             ivEvidencePreview.setVisibility(ImageView.GONE);
 
@@ -204,22 +298,21 @@ public class SubmitClaimActivity extends AppCompatActivity {
                 );
 
                 etOwnershipDescription.requestFocus();
+
                 return;
             }
 
-            // Validate the original report ID
             if (reportId == null || reportId.trim().isEmpty()) {
 
                 Toast.makeText(
                         this,
-                        "Missing original report ID. Reopen the item from Browse.",
+                        "Missing original report ID.",
                         Toast.LENGTH_LONG
                 ).show();
 
                 return;
             }
 
-            // Verify the original report still exists
             JSONObject originalReport =
                     ReportStorage.getReportById(this, reportId);
 
@@ -236,56 +329,109 @@ public class SubmitClaimActivity extends AppCompatActivity {
                 return;
             }
 
-            String itemName =
-                    getIntent().getStringExtra("item_name");
-
-            String itemCategory =
-                    getIntent().getStringExtra("item_category");
-
-            String itemStatus =
-                    getIntent().getStringExtra("item_status");
-
-            String itemLocation =
-                    getIntent().getStringExtra("item_location");
-
-            String itemDate =
-                    getIntent().getStringExtra("item_date");
-
-            String imageUri = selectedImageUri == null
-                    ? ""
-                    : selectedImageUri.toString();
-
-            boolean saved = ClaimStorage.saveClaim(
-                    this,
-                    itemName,
-                    itemCategory,
-                    itemStatus,
-                    itemLocation,
-                    itemDate,
+            showSubmitConfirmation(
+                    originalReport,
                     description,
-                    uniqueDetails,
-                    imageUri,
-                    reportId
+                    uniqueDetails
             );
-
-            if (saved) {
-
-                Toast.makeText(
-                        this,
-                        "Your claim has been saved successfully!",
-                        Toast.LENGTH_LONG
-                ).show();
-
-                finish();
-
-            } else {
-
-                Toast.makeText(
-                        this,
-                        "Unable to save your claim. Please try again.",
-                        Toast.LENGTH_LONG
-                ).show();
-            }
         });
+    }
+
+    private void showSubmitConfirmation(
+            JSONObject originalReport,
+            String description,
+            String uniqueDetails) {
+
+        new AlertDialog.Builder(this)
+                .setTitle("Confirm Your Claim")
+                .setMessage(
+                        "Are you sure you want to submit this claim?\n\n" +
+                                "Please make sure your ownership information is correct. " +
+                                "The finder will be able to review your claim."
+                )
+                .setNegativeButton("Review Again", (dialog, which) ->
+                        dialog.dismiss()
+                )
+                .setPositiveButton("Submit Claim", (dialog, which) -> {
+
+                    btnSubmitClaim.setEnabled(false);
+
+                    saveClaim(
+                            originalReport,
+                            description,
+                            uniqueDetails
+                    );
+                })
+                .setCancelable(true)
+                .show();
+    }
+
+    private void saveClaim(
+            JSONObject originalReport,
+            String description,
+            String uniqueDetails) {
+
+        String itemName =
+                originalReport.optString("itemName", "");
+
+        String itemCategory =
+                originalReport.optString("itemCategory", "");
+
+        String itemStatus =
+                originalReport.optString("reportType", "Found");
+
+        String itemLocation =
+                originalReport.optString("itemLocation", "");
+
+        String itemDate =
+                originalReport.optString("itemDate", "");
+
+        itemPhotoPath =
+                originalReport.optString("photoPath", itemPhotoPath);
+
+        String evidenceImageUri = selectedImageUri == null
+                ? ""
+                : selectedImageUri.toString();
+
+        boolean saved = ClaimStorage.saveClaim(
+                this,
+                itemName,
+                itemCategory,
+                itemStatus,
+                itemLocation,
+                itemDate,
+                description,
+                uniqueDetails,
+                evidenceImageUri,
+                reportId,
+                itemPhotoPath
+        );
+
+        if (saved) {
+
+            Toast.makeText(
+                    this,
+                    "Your claim has been submitted successfully!",
+                    Toast.LENGTH_LONG
+            ).show();
+
+            finish();
+
+        } else {
+
+            btnSubmitClaim.setEnabled(true);
+
+            Toast.makeText(
+                    this,
+                    "Unable to save your claim. Please try again.",
+                    Toast.LENGTH_LONG
+            ).show();
+        }
+    }
+
+    private String safeText(String value) {
+        return value == null || value.trim().isEmpty()
+                ? "Not provided"
+                : value.trim();
     }
 }
