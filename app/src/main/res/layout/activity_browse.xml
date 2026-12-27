@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F5F8FE">
+    android:background="#F3F6FF">
 
     <ScrollView
         android:id="@+id/sv_browse_content"
@@ -13,67 +13,142 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:fillViewport="true"
-        android:clipToPadding="false">
+        android:clipToPadding="false"
+        android:scrollbars="none">
 
         <LinearLayout
             android:id="@+id/ll_browse_content"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="20dp"
-            android:paddingEnd="20dp"
-            android:paddingTop="22dp"
-            android:paddingBottom="28dp">
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="20dp">
 
-            <!-- PAGE HEADER -->
+            <!-- HEADER -->
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="43dp"
+                    android:layout_height="43dp"
+                    android:gravity="center"
+                    android:text="Q"
+                    android:textColor="#FFFFFF"
+                    android:textSize="25sp"
+                    android:textStyle="bold"
+                    android:background="@drawable/bg_browse_logo"/>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:layout_marginStart="10dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="CampusFind"
+                        android:textColor="#092F70"
+                        android:textSize="20sp"
+                        android:textStyle="bold"
+                        android:fontFamily="sans-serif"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="FIND · REPORT · REUNITE"
+                        android:textColor="#536B91"
+                        android:textSize="9sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.04"/>
+
+                </LinearLayout>
+
+                <FrameLayout
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:background="@drawable/bg_browse_notification">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:text="♧"
+                        android:textColor="#073F91"
+                        android:textSize="27sp"/>
+
+                    <TextView
+                        android:layout_width="19dp"
+                        android:layout_height="19dp"
+                        android:layout_gravity="top|end"
+                        android:gravity="center"
+                        android:text="2"
+                        android:textColor="#FFFFFF"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:background="@drawable/bg_browse_badge"/>
+
+                </FrameLayout>
+
+            </LinearLayout>
+
+            <!-- PAGE TITLE -->
+
             <TextView
                 android:id="@+id/tv_browse_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Explore Items"
-                android:textColor="#123F7A"
-                android:textSize="29sp"
+                android:layout_marginTop="13dp"
+                android:text="Browse"
+                android:textColor="#073F91"
+                android:textSize="27sp"
                 android:fontFamily="sans-serif"
                 android:textStyle="bold"
-                android:letterSpacing="-0.02" />
+                android:letterSpacing="-0.02"/>
 
             <TextView
                 android:id="@+id/tv_browse_subtitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:visibility="visible"
-                android:text="Find what you lost or help someone find theirs."
-                android:textColor="#718096"
+                android:layout_marginTop="1dp"
+                android:text="Find lost or found items"
+                android:textColor="#17365F"
                 android:textSize="14sp"
-                android:fontFamily="sans-serif"
-                android:lineSpacingExtra="2dp" />
+                android:fontFamily="sans-serif-medium"/>
 
-            <!-- SEARCH BAR -->
+            <!-- SEARCH -->
+
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
-                android:layout_height="58dp"
-                android:layout_marginTop="22dp"
+                android:layout_height="47dp"
+                android:layout_marginTop="15dp"
                 app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="1dp"
-                app:strokeColor="#E2E8F0"
+                app:cardCornerRadius="25dp"
+                app:cardElevation="3dp"
+                app:strokeColor="#E2EAF5"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="14dp">
+                    android:gravity="center_vertical"
+                    android:paddingStart="13dp"
+                    android:paddingEnd="13dp">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="21dp"
+                        android:layout_height="21dp"
                         android:src="@drawable/ic_browse_search"
                         android:contentDescription="Search"
-                        app:tint="#123F7A" />
+                        app:tint="#073F91"/>
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/et_browse_search"
@@ -81,103 +156,131 @@
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:background="@null"
-                        android:hint="Search items, places or categories"
+                        android:hint="Search for items..."
                         android:singleLine="true"
                         android:inputType="text"
-                        android:textColor="#172B4D"
-                        android:textColorHint="#9AA8B8"
-                        android:textSize="14sp"
+                        android:textColor="#092F70"
+                        android:textColorHint="#8492A5"
+                        android:textSize="13sp"
                         android:fontFamily="sans-serif"
-                        android:paddingStart="13dp"
-                        android:paddingEnd="4dp" />
+                        android:paddingStart="11dp"
+                        android:paddingEnd="4dp"/>
+
+                    <TextView
+                        android:layout_width="32dp"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:text="☷"
+                        android:textColor="#073F91"
+                        android:textSize="25sp"
+                        android:textStyle="bold"
+                        android:contentDescription="Filters"/>
 
                 </LinearLayout>
+
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- STATUS FILTER HEADING -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="25dp"
-                android:text="Filter by status"
-                android:textColor="#172B4D"
-                android:textSize="16sp"
-                android:fontFamily="sans-serif"
-                android:textStyle="bold" />
-
             <!-- STATUS FILTERS -->
+
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/chip_group_status"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="19dp"
                 app:singleSelection="true"
                 app:selectionRequired="true"
-                app:chipSpacingHorizontal="9dp">
+                app:chipSpacingHorizontal="8dp">
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_all"
                     style="@style/Widget.MaterialComponents.Chip.Choice"
-                    android:layout_width="wrap_content"
-                    android:layout_height="44dp"
+                    android:layout_width="82dp"
+                    android:layout_height="46dp"
                     android:checked="true"
-                    android:text="All Items"
-                    android:textColor="#123F7A"
-                    android:textSize="13sp"
+                    android:gravity="center"
+                    android:text="All"
+                    android:textAlignment="center"
+                    android:textSize="15sp"
                     android:textStyle="bold"
-                    app:chipBackgroundColor="#EAF1F8"
-                    app:chipStrokeColor="#D7E3F1"
-                    app:chipStrokeWidth="1dp"
-                    app:chipCornerRadius="22dp" />
+                    android:textColor="@color/browse_status_text"
+                    app:chipBackgroundColor="@color/browse_status_bg"
+                    app:chipStrokeWidth="0dp"
+                    app:chipCornerRadius="25dp"
+                    app:chipMinHeight="46dp"
+                    app:ensureMinTouchTargetSize="false"
+                    app:chipStartPadding="0dp"
+                    app:chipEndPadding="0dp"
+                    app:textStartPadding="0dp"
+                    app:textEndPadding="0dp"
+                    app:checkedIconVisible="false"/>
+
+                <!-- LOST: CENTERED ICON + TEXT -->
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_lost"
                     style="@style/Widget.MaterialComponents.Chip.Choice"
-                    android:layout_width="wrap_content"
-                    android:layout_height="44dp"
+                    android:layout_width="105dp"
+                    android:layout_height="46dp"
+                    android:gravity="center"
                     android:text="Lost"
-                    android:textColor="#123F7A"
-                    android:textSize="13sp"
+                    android:textAlignment="center"
+                    android:textSize="15sp"
                     android:textStyle="bold"
-                    app:chipBackgroundColor="#EAF1F8"
-                    app:chipStrokeColor="#D7E3F1"
+                    android:textColor="@color/browse_status_text"
+                    app:chipBackgroundColor="@color/browse_status_bg"
+                    app:chipStrokeColor="#D8E5FA"
                     app:chipStrokeWidth="1dp"
-                    app:chipCornerRadius="22dp" />
+                    app:chipCornerRadius="25dp"
+                    app:chipMinHeight="46dp"
+                    app:ensureMinTouchTargetSize="false"
+                    app:chipIcon="@drawable/ic_filter_lost"
+                    app:chipIconVisible="true"
+                    app:chipIconSize="18dp"
+                    app:chipIconTint="@null"
+                    app:chipStartPadding="12dp"
+                    app:chipEndPadding="12dp"
+                    app:textStartPadding="4dp"
+                    app:textEndPadding="0dp"
+                    app:checkedIconVisible="false"/>
+
+                <!-- FOUND: CENTERED ICON + TEXT -->
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_found"
                     style="@style/Widget.MaterialComponents.Chip.Choice"
-                    android:layout_width="wrap_content"
-                    android:layout_height="44dp"
+                    android:layout_width="112dp"
+                    android:layout_height="46dp"
+                    android:gravity="center"
                     android:text="Found"
-                    android:textColor="#123F7A"
-                    android:textSize="13sp"
+                    android:textAlignment="center"
+                    android:textSize="15sp"
                     android:textStyle="bold"
-                    app:chipBackgroundColor="#EAF1F8"
-                    app:chipStrokeColor="#D7E3F1"
+                    android:textColor="@color/browse_status_text"
+                    app:chipBackgroundColor="@color/browse_status_bg"
+                    app:chipStrokeColor="#D8E5FA"
                     app:chipStrokeWidth="1dp"
-                    app:chipCornerRadius="22dp" />
+                    app:chipCornerRadius="25dp"
+                    app:chipMinHeight="46dp"
+                    app:ensureMinTouchTargetSize="false"
+                    app:chipIcon="@drawable/ic_filter_found"
+                    app:chipIconVisible="true"
+                    app:chipIconSize="18dp"
+                    app:chipIconTint="@null"
+                    app:chipStartPadding="12dp"
+                    app:chipEndPadding="12dp"
+                    app:textStartPadding="4dp"
+                    app:textEndPadding="0dp"
+                    app:checkedIconVisible="false"/>
 
             </com.google.android.material.chip.ChipGroup>
 
-            <!-- CATEGORY HEADING -->
-            <TextView
-                android:id="@+id/tv_browse_categories_heading"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="21dp"
-                android:text="Browse by category"
-                android:textColor="#172B4D"
-                android:textSize="16sp"
-                android:fontFamily="sans-serif"
-                android:textStyle="bold" />
-
             <!-- CATEGORY FILTERS -->
+
             <HorizontalScrollView
                 android:id="@+id/hsv_browse_categories"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="9dp"
+                android:layout_marginTop="12dp"
                 android:scrollbars="none"
                 android:overScrollMode="never">
 
@@ -187,103 +290,152 @@
                     android:layout_height="wrap_content"
                     app:singleSelection="true"
                     app:selectionRequired="false"
-                    app:chipSpacingHorizontal="8dp">
+                    app:chipSpacingHorizontal="7dp">
 
                     <com.google.android.material.chip.Chip
-                        android:id="@+id/chip_all_categories"
+                        android:id="@+id/chip_bags"
                         style="@style/Widget.MaterialComponents.Chip.Choice"
                         android:layout_width="wrap_content"
-                        android:layout_height="40dp"
-                        android:checked="true"
-                        android:text="All"
-                        android:textColor="#123F7A"
-                        android:textSize="12sp"
+                        android:layout_height="42dp"
+                        android:gravity="center"
+                        android:text="Bags"
+                        android:textColor="@color/browse_status_text"
+                        android:textSize="13sp"
                         android:textStyle="bold"
-                        app:chipBackgroundColor="#FFFFFF"
-                        app:chipStrokeColor="#DCE5F0"
+                        app:chipBackgroundColor="@color/browse_status_bg"
+                        app:chipStrokeColor="#D8E5FA"
                         app:chipStrokeWidth="1dp"
-                        app:chipCornerRadius="20dp" />
+                        app:chipCornerRadius="22dp"
+                        app:chipMinHeight="42dp"
+                        app:ensureMinTouchTargetSize="false"
+                        app:chipIcon="@drawable/ic_filter_bags"
+                        app:chipIconVisible="true"
+                        app:chipIconSize="18dp"
+                        app:chipIconTint="@null"
+                        app:textStartPadding="2dp"
+                        app:textEndPadding="10dp"
+                        app:checkedIconVisible="false"/>
 
                     <com.google.android.material.chip.Chip
-                        android:id="@+id/chip_electronics"
+                        android:id="@+id/chip_phones"
                         style="@style/Widget.MaterialComponents.Chip.Choice"
                         android:layout_width="wrap_content"
-                        android:layout_height="40dp"
-                        android:text="Electronics"
-                        android:textColor="#123F7A"
-                        android:textSize="12sp"
-                        app:chipBackgroundColor="#FFFFFF"
-                        app:chipStrokeColor="#DCE5F0"
+                        android:layout_height="42dp"
+                        android:gravity="center"
+                        android:text="Phones"
+                        android:textColor="@color/browse_status_text"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        app:chipBackgroundColor="@color/browse_status_bg"
+                        app:chipStrokeColor="#D8E5FA"
                         app:chipStrokeWidth="1dp"
-                        app:chipCornerRadius="20dp" />
+                        app:chipCornerRadius="22dp"
+                        app:chipMinHeight="42dp"
+                        app:ensureMinTouchTargetSize="false"
+                        app:chipIcon="@drawable/ic_filter_phones"
+                        app:chipIconVisible="true"
+                        app:chipIconSize="18dp"
+                        app:chipIconTint="@null"
+                        app:textStartPadding="2dp"
+                        app:textEndPadding="10dp"
+                        app:checkedIconVisible="false"/>
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_laptops"
+                        style="@style/Widget.MaterialComponents.Chip.Choice"
+                        android:layout_width="wrap_content"
+                        android:layout_height="42dp"
+                        android:gravity="center"
+                        android:text="Laptops"
+                        android:textColor="@color/browse_status_text"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        app:chipBackgroundColor="@color/browse_status_bg"
+                        app:chipStrokeColor="#D8E5FA"
+                        app:chipStrokeWidth="1dp"
+                        app:chipCornerRadius="22dp"
+                        app:chipMinHeight="42dp"
+                        app:ensureMinTouchTargetSize="false"
+                        app:chipIcon="@drawable/ic_filter_laptops"
+                        app:chipIconVisible="true"
+                        app:chipIconSize="18dp"
+                        app:chipIconTint="@null"
+                        app:textStartPadding="2dp"
+                        app:textEndPadding="10dp"
+                        app:checkedIconVisible="false"/>
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chip_books"
                         style="@style/Widget.MaterialComponents.Chip.Choice"
                         android:layout_width="wrap_content"
-                        android:layout_height="40dp"
+                        android:layout_height="42dp"
+                        android:gravity="center"
                         android:text="Books"
-                        android:textColor="#123F7A"
-                        android:textSize="12sp"
-                        app:chipBackgroundColor="#FFFFFF"
-                        app:chipStrokeColor="#DCE5F0"
+                        android:textColor="@color/browse_status_text"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        app:chipBackgroundColor="@color/browse_status_bg"
+                        app:chipStrokeColor="#D8E5FA"
                         app:chipStrokeWidth="1dp"
-                        app:chipCornerRadius="20dp" />
+                        app:chipCornerRadius="22dp"
+                        app:chipMinHeight="42dp"
+                        app:ensureMinTouchTargetSize="false"
+                        app:chipIcon="@drawable/ic_filter_books"
+                        app:chipIconVisible="true"
+                        app:chipIconSize="18dp"
+                        app:chipIconTint="@null"
+                        app:textStartPadding="2dp"
+                        app:textEndPadding="10dp"
+                        app:checkedIconVisible="false"/>
 
                     <com.google.android.material.chip.Chip
-                        android:id="@+id/chip_documents"
+                        android:id="@+id/chip_more"
                         style="@style/Widget.MaterialComponents.Chip.Choice"
                         android:layout_width="wrap_content"
-                        android:layout_height="40dp"
-                        android:text="Documents"
-                        android:textColor="#123F7A"
-                        android:textSize="12sp"
-                        app:chipBackgroundColor="#FFFFFF"
-                        app:chipStrokeColor="#DCE5F0"
+                        android:layout_height="42dp"
+                        android:gravity="center"
+                        android:text="•••  More"
+                        android:textColor="@color/browse_status_text"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        app:chipBackgroundColor="@color/browse_status_bg"
+                        app:chipStrokeColor="#D8E5FA"
                         app:chipStrokeWidth="1dp"
-                        app:chipCornerRadius="20dp" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chip_accessories"
-                        style="@style/Widget.MaterialComponents.Chip.Choice"
-                        android:layout_width="wrap_content"
-                        android:layout_height="40dp"
-                        android:text="Accessories"
-                        android:textColor="#123F7A"
-                        android:textSize="12sp"
-                        app:chipBackgroundColor="#FFFFFF"
-                        app:chipStrokeColor="#DCE5F0"
-                        app:chipStrokeWidth="1dp"
-                        app:chipCornerRadius="20dp" />
+                        app:chipCornerRadius="22dp"
+                        app:chipMinHeight="42dp"
+                        app:ensureMinTouchTargetSize="false"
+                        app:checkedIconVisible="false"/>
 
                 </com.google.android.material.chip.ChipGroup>
+
             </HorizontalScrollView>
 
-            <!-- RESULTS HEADER -->
+            <!-- RESULTS HEADING -->
+
             <LinearLayout
                 android:id="@+id/ll_browse_results_heading"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
+                android:layout_marginTop="19dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <View
                     android:layout_width="4dp"
-                    android:layout_height="25dp"
-                    android:background="#123F7A" />
+                    android:layout_height="21dp"
+                    android:background="#073F91"/>
 
                 <TextView
                     android:id="@+id/tv_browse_results_title"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginStart="10dp"
+                    android:layout_marginStart="9dp"
                     android:text="Recent Items"
-                    android:textColor="#123F7A"
-                    android:textSize="20sp"
+                    android:textColor="#073F91"
+                    android:textSize="17sp"
                     android:fontFamily="sans-serif"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"/>
 
                 <TextView
                     android:id="@+id/tv_browse_results_label"
@@ -291,17 +443,18 @@
                     android:layout_height="wrap_content"
                     android:text="Campus listings"
                     android:textColor="#8290A2"
-                    android:textSize="12sp"
-                    android:fontFamily="sans-serif" />
+                    android:textSize="10sp"
+                    android:fontFamily="sans-serif"/>
 
             </LinearLayout>
 
-            <!-- DYNAMIC ITEMS -->
+            <!-- ITEM LIST -->
+
             <LinearLayout
                 android:id="@+id/ll_browse_items"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="11dp"
                 android:orientation="vertical">
 
                 <TextView
@@ -309,26 +462,29 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center"
-                    android:padding="34dp"
+                    android:padding="30dp"
                     android:text="No items available yet."
-                    android:textColor="#718096"
+                    android:textColor="#536B91"
                     android:textSize="14sp"
                     android:fontFamily="sans-serif"
-                    android:background="#FFFFFF" />
+                    android:background="#FFFFFF"
+                    android:visibility="gone"/>
 
             </LinearLayout>
 
         </LinearLayout>
+
     </ScrollView>
 
     <!-- BOTTOM NAVIGATION -->
+
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="84dp"
         android:background="@drawable/bg_bottom_nav"
         android:elevation="10dp"
-        android:clipChildren="true"
-        android:clipToPadding="true">
+        android:clipChildren="false"
+        android:clipToPadding="false">
 
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/bottom_navigation"
@@ -345,22 +501,22 @@
             app:itemRippleColor="#EAF1F8"
             app:itemPaddingTop="5dp"
             app:itemPaddingBottom="5dp"
-            app:elevation="0dp" />
+            app:elevation="0dp"/>
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:id="@+id/btn_nav_report"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
+            android:layout_width="62dp"
+            android:layout_height="62dp"
             android:layout_gravity="top|center_horizontal"
-            android:layout_marginTop="5dp"
+            android:layout_marginTop="0dp"
             android:contentDescription="Create a report"
             app:fabSize="normal"
             app:srcCompat="@drawable/ic_add"
-            app:backgroundTint="#123F7A"
+            app:backgroundTint="#10418C"
             app:tint="#FFFFFF"
             app:elevation="7dp"
             app:borderWidth="0dp"
-            app:useCompatPadding="false" />
+            app:useCompatPadding="false"/>
 
     </FrameLayout>
 
