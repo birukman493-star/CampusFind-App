@@ -752,10 +752,13 @@ public class BrowseActivity extends AppCompatActivity {
     // REPORT BUTTON
 
     private void setupReportButton() {
-        btnNavReport.setOnClickListener(v -> showReportOptions());
+
+        if (btnNavReport != null) {
+            btnNavReport.setOnClickListener(v -> showReportOptions());
+        }
     }
 
-    // REPORT OPTIONS
+    // MODERN CREATE REPORT DIALOG
 
     private void showReportOptions() {
 
@@ -763,6 +766,7 @@ public class BrowseActivity extends AppCompatActivity {
 
         dialog.setContentView(R.layout.dialog_create_report);
         dialog.setCancelable(true);
+        dialog.setCanceledOnTouchOutside(true);
 
         LinearLayout btnLost =
                 dialog.findViewById(R.id.option_lost);
@@ -773,15 +777,30 @@ public class BrowseActivity extends AppCompatActivity {
         TextView btnCancel =
                 dialog.findViewById(R.id.btn_cancel_report);
 
+        if (btnLost == null || btnFound == null || btnCancel == null) {
+            Toast.makeText(
+                    this,
+                    "Unable to open report options.",
+                    Toast.LENGTH_SHORT
+            ).show();
+            return;
+        }
+
+        // LOST ITEM
+
         btnLost.setOnClickListener(v -> {
             dialog.dismiss();
             openReport("Lost");
         });
 
+        // FOUND ITEM
+
         btnFound.setOnClickListener(v -> {
             dialog.dismiss();
             openReport("Found");
         });
+
+        // CANCEL
 
         btnCancel.setOnClickListener(v -> dialog.dismiss());
 
@@ -792,6 +811,12 @@ public class BrowseActivity extends AppCompatActivity {
             dialog.getWindow().setBackgroundDrawableResource(
                     android.R.color.transparent
             );
+
+            dialog.getWindow().addFlags(
+                    android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND
+            );
+
+            dialog.getWindow().setDimAmount(0.65f);
 
             int width = (int) (
                     getResources().getDisplayMetrics().widthPixels * 0.90
