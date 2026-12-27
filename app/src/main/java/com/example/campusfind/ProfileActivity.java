@@ -1,13 +1,11 @@
 package com.example.campusfind;
 
-import android.app.Dialog;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.ViewGroup;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -114,7 +112,6 @@ public class ProfileActivity extends AppCompatActivity {
         String phone = user.optString("phone", "").trim();
         String role = user.optString("role", "USER");
 
-        // Profile banner information
         tvProfileName.setText(fullName);
         tvProfileEmail.setText(email);
 
@@ -125,7 +122,6 @@ public class ProfileActivity extends AppCompatActivity {
         tvProfileRole.setText(role.toUpperCase());
         tvProfileAvatar.setText(getInitials(fullName));
 
-        // Personal Information card
         tvEmailDetail.setText(email);
 
         tvPhoneDetail.setText(
@@ -167,10 +163,7 @@ public class ProfileActivity extends AppCompatActivity {
                 continue;
             }
 
-            String status = report.optString(
-                    "reportStatus",
-                    ""
-            );
+            String status = report.optString("reportStatus", "");
 
             if (status.equalsIgnoreCase("ACTIVE") ||
                     status.equalsIgnoreCase("PENDING")) {
@@ -238,18 +231,22 @@ public class ProfileActivity extends AppCompatActivity {
             }
 
             if (itemId == R.id.nav_home) {
+
                 openPage(HomeActivity.class);
                 return true;
 
             } else if (itemId == R.id.nav_browse) {
+
                 openPage(BrowseActivity.class);
                 return true;
 
             } else if (itemId == R.id.nav_my_reports) {
+
                 openPage(MyReportsActivity.class);
                 return true;
 
             } else if (itemId == R.id.nav_profile) {
+
                 return true;
             }
 
@@ -266,56 +263,34 @@ public class ProfileActivity extends AppCompatActivity {
         finish();
     }
 
+    // PLUS BUTTON
     private void setupReportButton() {
 
         btnNavReport.setOnClickListener(v -> showReportOptions());
     }
 
+    // LOST / FOUND OPTIONS - SAME AS OTHER PAGES
     private void showReportOptions() {
 
-        Dialog dialog = new Dialog(this);
+        new AlertDialog.Builder(ProfileActivity.this)
+                .setTitle("Create a Report")
+                .setItems(
+                        new String[]{
+                                "I Lost an Item",
+                                "I Found an Item"
+                        },
+                        (dialog, which) -> {
 
-        dialog.setContentView(R.layout.dialog_create_report);
-        dialog.setCancelable(true);
+                            if (which == 0) {
+                                openReport("Lost");
 
-        LinearLayout btnLost =
-                dialog.findViewById(R.id.option_lost);
-
-        LinearLayout btnFound =
-                dialog.findViewById(R.id.option_found);
-
-        TextView btnCancel =
-                dialog.findViewById(R.id.btn_cancel_report);
-
-        btnLost.setOnClickListener(v -> {
-            dialog.dismiss();
-            openReport("Lost");
-        });
-
-        btnFound.setOnClickListener(v -> {
-            dialog.dismiss();
-            openReport("Found");
-        });
-
-        btnCancel.setOnClickListener(v -> dialog.dismiss());
-
-        dialog.show();
-
-        if (dialog.getWindow() != null) {
-
-            dialog.getWindow().setBackgroundDrawableResource(
-                    android.R.color.transparent
-            );
-
-            int width = (int) (
-                    getResources().getDisplayMetrics().widthPixels * 0.90
-            );
-
-            dialog.getWindow().setLayout(
-                    width,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-            );
-        }
+                            } else if (which == 1) {
+                                openReport("Found");
+                            }
+                        }
+                )
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     private void openReport(String reportType) {
