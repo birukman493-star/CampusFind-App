@@ -128,7 +128,7 @@ public class MyReportsActivity extends AppCompatActivity {
         textView.setGravity(Gravity.CENTER);
     }
 
-    // FILTER CHIP COLORS
+    // FILTER CHIP COLORS AND SIZE
 
     private void setupChipColors() {
 
@@ -174,9 +174,9 @@ public class MyReportsActivity extends AppCompatActivity {
             );
 
             chip.setCheckedIconVisible(false);
-            chip.setTextSize(11);
+            chip.setTextSize(12);
             chip.setTypeface(null, Typeface.BOLD);
-            chip.setMinHeight(dp(42));
+            chip.setMinHeight(dp(44));
             chip.setEnsureMinTouchTargetSize(false);
         }
 
@@ -645,7 +645,7 @@ public class MyReportsActivity extends AppCompatActivity {
                         LinearLayout.LayoutParams.WRAP_CONTENT
                 );
 
-        rowParams.setMargins(0, dp(18), 0, dp(10));
+        rowParams.setMargins(0, dp(20), 0, dp(12));
         row.setLayoutParams(rowParams);
 
         View indicator = new View(this);
@@ -654,17 +654,17 @@ public class MyReportsActivity extends AppCompatActivity {
         ));
 
         LinearLayout.LayoutParams indicatorParams =
-                new LinearLayout.LayoutParams(dp(5), dp(30));
+                new LinearLayout.LayoutParams(dp(5), dp(32));
 
         indicator.setLayoutParams(indicatorParams);
         row.addView(indicator);
 
         TextView heading = new TextView(this);
         heading.setText(title);
-        heading.setTextSize(19);
+        heading.setTextSize(23);
         heading.setTextColor(NAVY);
         heading.setTypeface(null, Typeface.BOLD);
-        heading.setPadding(dp(11), 0, 0, 0);
+        heading.setPadding(dp(12), 0, 0, 0);
         heading.setGravity(Gravity.CENTER_VERTICAL);
         heading.setIncludeFontPadding(false);
 
@@ -679,15 +679,15 @@ public class MyReportsActivity extends AppCompatActivity {
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.HORIZONTAL);
         panel.setGravity(Gravity.CENTER_VERTICAL);
-        panel.setPadding(dp(13), dp(12), dp(13), dp(12));
+        panel.setPadding(dp(15), dp(14), dp(15), dp(14));
 
         panel.setBackground(createRoundedBackground(
-                LIGHT_BLUE, BORDER, 14
+                LIGHT_BLUE, BORDER, 16
         ));
 
         TextView icon = new TextView(this);
         icon.setText("i");
-        icon.setTextSize(16);
+        icon.setTextSize(18);
         icon.setTypeface(null, Typeface.BOLD);
         icon.setTextColor(NAVY);
         icon.setGravity(Gravity.CENTER);
@@ -696,14 +696,14 @@ public class MyReportsActivity extends AppCompatActivity {
         ));
 
         LinearLayout.LayoutParams iconParams =
-                new LinearLayout.LayoutParams(dp(30), dp(30));
+                new LinearLayout.LayoutParams(dp(34), dp(34));
 
-        iconParams.setMargins(0, 0, dp(10), 0);
+        iconParams.setMargins(0, 0, dp(12), 0);
         icon.setLayoutParams(iconParams);
 
         panel.addView(icon);
 
-        TextView text = createText(message, 13, false);
+        TextView text = createText(message, 14, false);
         text.setTextColor(TEXT_SECONDARY);
         text.setPadding(0, 0, 0, 0);
 
@@ -719,14 +719,13 @@ public class MyReportsActivity extends AppCompatActivity {
                         LinearLayout.LayoutParams.WRAP_CONTENT
                 );
 
-        params.setMargins(0, 0, 0, dp(12));
+        params.setMargins(0, 0, 0, dp(15));
         panel.setLayoutParams(params);
 
         llMyReports.addView(panel);
     }
 
-    // SLIGHTLY LARGER HORIZONTAL REPORT CARD
-    // LEFT PHOTO, MIDDLE DETAILS, RIGHT ACTIONS ALIGNMENT PRESERVED.
+    // LARGER HORIZONTAL REPORT CARD
 
     private void addReportCard(
             String reportId,
@@ -747,10 +746,10 @@ public class MyReportsActivity extends AppCompatActivity {
         content.setGravity(Gravity.CENTER_VERTICAL);
 
         content.setPadding(
-                dp(10),
-                dp(11),
-                dp(10),
-                dp(11)
+                dp(13),
+                dp(15),
+                dp(13),
+                dp(15)
         );
 
         // ITEM PHOTO ON THE LEFT
@@ -758,14 +757,14 @@ public class MyReportsActivity extends AppCompatActivity {
         ImageView imageView = new ImageView(this);
 
         LinearLayout.LayoutParams imageParams =
-                new LinearLayout.LayoutParams(dp(82), dp(82));
+                new LinearLayout.LayoutParams(dp(100), dp(100));
 
-        imageParams.setMargins(0, 0, dp(10), 0);
+        imageParams.setMargins(0, 0, dp(12), 0);
 
         imageView.setLayoutParams(imageParams);
         imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
         imageView.setBackground(createRoundedBackground(
-                LIGHT_BLUE, LIGHT_BLUE, 10
+                LIGHT_BLUE, LIGHT_BLUE, 12
         ));
         imageView.setClipToOutline(true);
 
@@ -795,7 +794,7 @@ public class MyReportsActivity extends AppCompatActivity {
         if (!imageLoaded) {
             imageView.setImageResource(R.drawable.ic_item_placeholder);
             imageView.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-            imageView.setPadding(dp(18), dp(18), dp(18), dp(18));
+            imageView.setPadding(dp(20), dp(20), dp(20), dp(20));
         }
 
         imageView.setContentDescription(itemName + " photo");
@@ -816,14 +815,14 @@ public class MyReportsActivity extends AppCompatActivity {
 
         details.setLayoutParams(detailsParams);
 
-        // ITEM TITLE: LARGER AND BOLD
+        // ITEM TITLE
 
-        TextView name = createText(itemName, 15, true);
+        TextView name = createText(itemName, 17, true);
         name.setTextColor(NAVY);
-        name.setMaxLines(1);
+        name.setMaxLines(2);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         name.setTypeface(null, Typeface.BOLD);
-        name.setPadding(0, 0, 0, dp(5));
+        name.setPadding(0, 0, 0, dp(6));
 
         details.addView(name);
 
@@ -852,11 +851,11 @@ public class MyReportsActivity extends AppCompatActivity {
 
         LinearLayout.LayoutParams actionsParams =
                 new LinearLayout.LayoutParams(
-                        dp(91),
+                        dp(96),
                         LinearLayout.LayoutParams.WRAP_CONTENT
                 );
 
-        actionsParams.setMargins(dp(7), 0, 0, 0);
+        actionsParams.setMargins(dp(8), 0, 0, 0);
         actions.setLayoutParams(actionsParams);
 
         TextView typeBadge = createTypeBadge(type);
@@ -864,7 +863,7 @@ public class MyReportsActivity extends AppCompatActivity {
         LinearLayout.LayoutParams typeParams =
                 new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
-                        dp(25)
+                        dp(28)
                 );
 
         typeBadge.setLayoutParams(typeParams);
@@ -875,10 +874,10 @@ public class MyReportsActivity extends AppCompatActivity {
         LinearLayout.LayoutParams statusParams =
                 new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
-                        dp(23)
+                        dp(26)
                 );
 
-        statusParams.setMargins(0, dp(6), 0, dp(8));
+        statusParams.setMargins(0, dp(7), 0, dp(9));
         statusBadge.setLayoutParams(statusParams);
         actions.addView(statusBadge);
 
@@ -887,7 +886,7 @@ public class MyReportsActivity extends AppCompatActivity {
         LinearLayout.LayoutParams viewParams =
                 new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
-                        dp(32)
+                        dp(44)
                 );
 
         btnViewDetails.setLayoutParams(viewParams);
@@ -942,7 +941,7 @@ public class MyReportsActivity extends AppCompatActivity {
             );
         }
 
-        badge.setTextSize(11);
+        badge.setTextSize(12);
         badge.setTypeface(null, Typeface.BOLD);
         badge.setPadding(dp(4), 0, dp(4), 0);
 
@@ -964,9 +963,9 @@ public class MyReportsActivity extends AppCompatActivity {
                 getStatusColor(status)
         );
 
-        badge.setTextSize(10);
+        badge.setTextSize(11);
         badge.setTypeface(null, Typeface.BOLD);
-        badge.setPadding(dp(2), 0, dp(2), 0);
+        badge.setPadding(dp(3), 0, dp(3), 0);
         badge.setMaxLines(1);
         badge.setEllipsize(android.text.TextUtils.TruncateAt.END);
 
@@ -987,10 +986,10 @@ public class MyReportsActivity extends AppCompatActivity {
         LinearLayout.LayoutParams rowParams =
                 new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
-                        dp(20)
+                        dp(23)
                 );
 
-        rowParams.setMargins(0, dp(1), 0, dp(1));
+        rowParams.setMargins(0, dp(2), 0, dp(2));
         row.setLayoutParams(rowParams);
 
         ImageView icon = new ImageView(this);
@@ -999,9 +998,9 @@ public class MyReportsActivity extends AppCompatActivity {
         icon.setColorFilter(TEXT_SECONDARY);
 
         LinearLayout.LayoutParams iconParams =
-                new LinearLayout.LayoutParams(dp(14), dp(14));
+                new LinearLayout.LayoutParams(dp(16), dp(16));
 
-        iconParams.setMargins(0, 0, dp(5), 0);
+        iconParams.setMargins(0, 0, dp(6), 0);
         icon.setLayoutParams(iconParams);
 
         row.addView(icon);
@@ -1010,7 +1009,7 @@ public class MyReportsActivity extends AppCompatActivity {
                 value == null || value.trim().isEmpty()
                         ? "Not provided"
                         : value,
-                11,
+                12,
                 false
         );
 
@@ -1042,7 +1041,7 @@ public class MyReportsActivity extends AppCompatActivity {
                         LinearLayout.LayoutParams.WRAP_CONTENT
                 );
 
-        rowParams.setMargins(0, dp(2), 0, dp(2));
+        rowParams.setMargins(0, dp(3), 0, dp(3));
         row.setLayoutParams(rowParams);
 
         ImageView icon = new ImageView(this);
@@ -1051,9 +1050,9 @@ public class MyReportsActivity extends AppCompatActivity {
         icon.setColorFilter(TEXT_SECONDARY);
 
         LinearLayout.LayoutParams iconParams =
-                new LinearLayout.LayoutParams(dp(15), dp(15));
+                new LinearLayout.LayoutParams(dp(17), dp(17));
 
-        iconParams.setMargins(0, 0, dp(7), 0);
+        iconParams.setMargins(0, 0, dp(8), 0);
         icon.setLayoutParams(iconParams);
 
         row.addView(icon);
@@ -1062,7 +1061,7 @@ public class MyReportsActivity extends AppCompatActivity {
                 value == null || value.trim().isEmpty()
                         ? "Not provided"
                         : value,
-                12,
+                13,
                 false
         );
 
@@ -1189,10 +1188,10 @@ public class MyReportsActivity extends AppCompatActivity {
                 LinearLayout.LayoutParams imageParams =
                         new LinearLayout.LayoutParams(
                                 LinearLayout.LayoutParams.MATCH_PARENT,
-                                dp(190)
+                                dp(210)
                         );
 
-                imageParams.setMargins(0, dp(11), 0, dp(13));
+                imageParams.setMargins(0, dp(13), 0, dp(15));
 
                 evidenceImage.setLayoutParams(imageParams);
                 evidenceImage.setContentDescription(
@@ -1217,8 +1216,8 @@ public class MyReportsActivity extends AppCompatActivity {
         );
 
         statusBadge.setGravity(Gravity.CENTER);
-        statusBadge.setTextSize(13);
-        statusBadge.setPadding(dp(12), dp(10), dp(12), dp(10));
+        statusBadge.setTextSize(14);
+        statusBadge.setPadding(dp(14), dp(11), dp(14), dp(11));
 
         content.addView(statusBadge);
 
@@ -1240,7 +1239,7 @@ public class MyReportsActivity extends AppCompatActivity {
                             LinearLayout.LayoutParams.WRAP_CONTENT
                     );
 
-            rowParams.setMargins(0, dp(12), 0, 0);
+            rowParams.setMargins(0, dp(14), 0, 0);
             buttonRow.setLayoutParams(rowParams);
 
             Button btnAccept = createActionButton(
@@ -1256,7 +1255,7 @@ public class MyReportsActivity extends AppCompatActivity {
             LinearLayout.LayoutParams acceptParams =
                     new LinearLayout.LayoutParams(
                             0,
-                            dp(42),
+                            dp(48),
                             1
                     );
 
@@ -1266,7 +1265,7 @@ public class MyReportsActivity extends AppCompatActivity {
             LinearLayout.LayoutParams rejectParams =
                     new LinearLayout.LayoutParams(
                             0,
-                            dp(42),
+                            dp(48),
                             1
                     );
 
@@ -1301,13 +1300,13 @@ public class MyReportsActivity extends AppCompatActivity {
 
         LinearLayout block = new LinearLayout(this);
         block.setOrientation(LinearLayout.VERTICAL);
-        block.setPadding(dp(13), dp(12), dp(13), dp(12));
+        block.setPadding(dp(15), dp(14), dp(15), dp(14));
 
         block.setBackground(createRoundedBackground(
-                BACKGROUND, BORDER, 13
+                BACKGROUND, BORDER, 15
         ));
 
-        TextView title = createText(heading, 14, true);
+        TextView title = createText(heading, 15, true);
         title.setTextColor(NAVY);
         block.addView(title);
 
@@ -1320,7 +1319,7 @@ public class MyReportsActivity extends AppCompatActivity {
         );
 
         value.setTextColor(TEXT_SECONDARY);
-        value.setPadding(0, dp(4), 0, 0);
+        value.setPadding(0, dp(5), 0, 0);
         block.addView(value);
 
         LinearLayout.LayoutParams params =
@@ -1329,7 +1328,7 @@ public class MyReportsActivity extends AppCompatActivity {
                         LinearLayout.LayoutParams.WRAP_CONTENT
                 );
 
-        params.setMargins(0, dp(8), 0, dp(6));
+        params.setMargins(0, dp(10), 0, dp(8));
         block.setLayoutParams(params);
 
         parent.addView(block);
@@ -1441,11 +1440,11 @@ public class MyReportsActivity extends AppCompatActivity {
                         LinearLayout.LayoutParams.WRAP_CONTENT
                 );
 
-        cardParams.setMargins(0, 0, 0, dp(10));
+        cardParams.setMargins(0, 0, 0, dp(15));
 
         card.setLayoutParams(cardParams);
-        card.setRadius(dp(14));
-        card.setCardElevation(dp(2));
+        card.setRadius(dp(20));
+        card.setCardElevation(dp(3));
         card.setCardBackgroundColor(Color.WHITE);
         card.setUseCompatPadding(false);
 
@@ -1461,10 +1460,10 @@ public class MyReportsActivity extends AppCompatActivity {
         content.setOrientation(LinearLayout.VERTICAL);
 
         content.setPadding(
-                dp(12),
-                dp(12),
-                dp(12),
-                dp(12)
+                dp(15),
+                dp(15),
+                dp(15),
+                dp(15)
         );
 
         return content;
@@ -1481,7 +1480,7 @@ public class MyReportsActivity extends AppCompatActivity {
         TextView textView = new TextView(this);
 
         textView.setText(value == null ? "" : value);
-        textView.setTextSize(size);
+        textView.setTextSize(size + 1);
         textView.setTextColor(TEXT_PRIMARY);
         textView.setIncludeFontPadding(false);
         textView.setLineSpacing(dp(2), 1.0f);
@@ -1490,7 +1489,7 @@ public class MyReportsActivity extends AppCompatActivity {
             textView.setTypeface(null, Typeface.BOLD);
         }
 
-        textView.setPadding(0, 0, 0, dp(4));
+        textView.setPadding(0, 0, 0, dp(5));
 
         return textView;
     }
@@ -1515,12 +1514,12 @@ public class MyReportsActivity extends AppCompatActivity {
         TextView badge = new TextView(this);
 
         badge.setText(value);
-        badge.setTextSize(12);
+        badge.setTextSize(13);
         badge.setTextColor(textColor);
         badge.setTypeface(null, Typeface.BOLD);
         badge.setGravity(Gravity.CENTER);
         badge.setIncludeFontPadding(false);
-        badge.setPadding(dp(9), dp(6), dp(9), dp(6));
+        badge.setPadding(dp(10), dp(7), dp(10), dp(7));
 
         badge.setBackground(createRoundedBackground(
                 backgroundColor,
@@ -1532,7 +1531,6 @@ public class MyReportsActivity extends AppCompatActivity {
     }
 
     // STATUS COLORS
-    // GREEN IS RESERVED FOR FOUND TYPE AND ACTIVE STATUS.
 
     private int getStatusColor(String status) {
 
@@ -1560,18 +1558,18 @@ public class MyReportsActivity extends AppCompatActivity {
         return LIGHT_BLUE;
     }
 
-    // SMALL OUTLINED BLUE BUTTON
+    // LARGER OUTLINED BLUE BUTTON
 
     private Button createSmallOutlineButton(String title) {
 
         Button button = new Button(this);
 
         button.setText(title);
-        button.setTextSize(11);
+        button.setTextSize(13);
         button.setAllCaps(false);
         button.setTypeface(null, Typeface.BOLD);
         button.setGravity(Gravity.CENTER);
-        button.setPadding(dp(2), 0, dp(2), 0);
+        button.setPadding(dp(3), 0, dp(3), 0);
         button.setMinHeight(0);
         button.setMinimumHeight(0);
         button.setStateListAnimator(null);
@@ -1599,7 +1597,7 @@ public class MyReportsActivity extends AppCompatActivity {
         Button button = new Button(this);
 
         button.setText(title);
-        button.setTextSize(13);
+        button.setTextSize(14);
         button.setAllCaps(false);
         button.setTypeface(null, Typeface.BOLD);
         button.setGravity(Gravity.CENTER);
@@ -1611,7 +1609,7 @@ public class MyReportsActivity extends AppCompatActivity {
         button.setElevation(0);
 
         GradientDrawable background = new GradientDrawable();
-        background.setCornerRadius(dp(10));
+        background.setCornerRadius(dp(12));
 
         if (primary) {
             button.setTextColor(Color.WHITE);

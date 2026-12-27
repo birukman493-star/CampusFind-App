@@ -5,12 +5,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F3F6FF">
+    android:background="#F1F5FF">
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:layout_marginTop="-5dp"
         android:fillViewport="true"
         android:clipToPadding="false"
         android:scrollbars="none">
@@ -19,25 +20,17 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="15dp"
-            android:paddingEnd="15dp"
-            android:paddingTop="12dp"
-            android:paddingBottom="20dp">
+            android:paddingStart="19dp"
+            android:paddingEnd="19dp"
+
+            android:paddingBottom="22dp">
 
             <!-- HEADER -->
 
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="150dp">
+                android:layout_height="205dp">
 
-                <ImageView
-                    android:layout_width="175dp"
-                    android:layout_height="match_parent"
-                    android:layout_gravity="end|center_vertical"
-                    android:src="@drawable/img"
-                    android:scaleType="centerCrop"
-                    android:alpha="0.30"
-                    android:contentDescription="Campus background"/>
 
                 <View
                     android:layout_width="match_parent"
@@ -49,7 +42,7 @@
                     android:layout_height="match_parent"
                     android:orientation="vertical"
                     android:gravity="center_vertical"
-                    android:paddingEnd="45dp">
+                    android:paddingEnd="35dp">
 
                     <LinearLayout
                         android:layout_width="wrap_content"
@@ -58,11 +51,11 @@
                         android:gravity="center_vertical">
 
                         <TextView
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
+                            android:layout_width="46dp"
+                            android:layout_height="46dp"
                             android:gravity="center"
                             android:text="CF"
-                            android:textSize="14sp"
+                            android:textSize="16sp"
                             android:textStyle="bold"
                             android:textColor="#FFFFFF"
                             android:background="@drawable/bg_campusfind_logo"/>
@@ -71,13 +64,13 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
-                            android:layout_marginStart="8dp">
+                            android:layout_marginStart="10dp">
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="CampusFind"
-                                android:textSize="18sp"
+                                android:textSize="20sp"
                                 android:textStyle="bold"
                                 android:textColor="#123F7A"/>
 
@@ -85,7 +78,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="FIND · REPORT · REUNITE"
-                                android:textSize="9sp"
+                                android:textSize="10sp"
                                 android:textStyle="bold"
                                 android:textColor="#66758A"/>
 
@@ -95,9 +88,9 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
+                        android:layout_marginTop="19dp"
                         android:text="My Reports"
-                        android:textSize="28sp"
+                        android:textSize="30sp"
                         android:textStyle="bold"
                         android:textColor="#123F7A"
                         android:includeFontPadding="false"
@@ -106,9 +99,9 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
+                        android:layout_marginTop="7dp"
                         android:text="Track your lost and found reports"
-                        android:textSize="12sp"
+                        android:textSize="14sp"
                         android:textColor="#536B91"
                         android:maxLines="2"/>
 
@@ -119,12 +112,12 @@
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="140dp"
+                android:layout_height="130dp"
                 android:orientation="horizontal"
                 android:gravity="center"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="14dp"
                 android:background="@drawable/bg_empty_reports"
-                android:padding="8dp">
+                android:padding="10dp">
 
                 <!-- TOTAL REPORTS -->
 
@@ -136,9 +129,9 @@
                     android:gravity="center">
 
                     <ImageView
-                        android:layout_width="42dp"
-                        android:layout_height="42dp"
-                        android:padding="8dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:padding="9dp"
                         android:src="@drawable/ic_report_total"
                         android:background="@drawable/bg_report_icon_blue"
                         android:contentDescription="Total reports"/>
@@ -165,7 +158,7 @@
 
                 <View
                     android:layout_width="1dp"
-                    android:layout_height="85dp"
+                    android:layout_height="90dp"
                     android:background="#D8E2F0"/>
 
                 <!-- ACTIVE ITEMS -->
@@ -178,9 +171,9 @@
                     android:gravity="center">
 
                     <ImageView
-                        android:layout_width="42dp"
-                        android:layout_height="42dp"
-                        android:padding="8dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:padding="9dp"
                         android:src="@drawable/ic_report_active"
                         android:background="@drawable/bg_report_icon_green"
                         android:contentDescription="Active reports"/>
@@ -207,7 +200,7 @@
 
                 <View
                     android:layout_width="1dp"
-                    android:layout_height="85dp"
+                    android:layout_height="90dp"
                     android:background="#D8E2F0"/>
 
                 <!-- MY CLAIMS -->
@@ -220,9 +213,9 @@
                     android:gravity="center">
 
                     <ImageView
-                        android:layout_width="42dp"
-                        android:layout_height="42dp"
-                        android:padding="8dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:padding="9dp"
                         android:src="@drawable/ic_report_claims"
                         android:background="@drawable/bg_report_icon_purple"
                         android:contentDescription="My claims"/>
@@ -254,22 +247,22 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Your Reports"
-                android:textSize="20sp"
+                android:textSize="23sp"
                 android:textStyle="bold"
                 android:textColor="#123F7A"
-                android:layout_marginTop="23dp"
+                android:layout_marginTop="25dp"
                 android:includeFontPadding="false"/>
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Track your reports, responses and claims."
-                android:textSize="12sp"
+                android:textSize="14sp"
                 android:textColor="#718096"
-                android:layout_marginTop="4dp"
-                android:layout_marginBottom="10dp"/>
+                android:layout_marginTop="5dp"
+                android:layout_marginBottom="13dp"/>
 
-            <!-- FILTERS: HORIZONTAL SINGLE ROW -->
+            <!-- FILTERS -->
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/chip_group_report_filter"
@@ -278,15 +271,15 @@
                 app:singleSelection="true"
                 app:selectionRequired="true"
                 app:singleLine="true"
-                app:chipSpacingHorizontal="4dp">
+                app:chipSpacingHorizontal="5dp">
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_filter_all"
                     style="@style/Widget.MaterialComponents.Chip.Choice"
                     android:layout_width="wrap_content"
-                    android:layout_height="42dp"
+                    android:layout_height="44dp"
                     android:text="My Reports"
-                    android:textSize="10sp"
+                    android:textSize="12sp"
                     android:textStyle="bold"
                     android:textColor="@color/report_filter_text"
                     android:checked="true"
@@ -294,17 +287,17 @@
                     app:chipStrokeWidth="0dp"
                     app:checkedIconVisible="false"
                     app:ensureMinTouchTargetSize="false"
-                    app:chipStartPadding="7dp"
-                    app:chipEndPadding="7dp"
+                    app:chipStartPadding="9dp"
+                    app:chipEndPadding="9dp"
                     app:rippleColor="#DCE8FA"/>
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_filter_lost"
                     style="@style/Widget.MaterialComponents.Chip.Choice"
                     android:layout_width="wrap_content"
-                    android:layout_height="42dp"
+                    android:layout_height="44dp"
                     android:text="Lost Items"
-                    android:textSize="10sp"
+                    android:textSize="12sp"
                     android:textStyle="bold"
                     android:textColor="@color/report_filter_text"
                     app:chipBackgroundColor="@color/report_filter_background"
@@ -312,10 +305,10 @@
                     app:chipStrokeWidth="1dp"
                     app:chipIcon="@drawable/ic_report_lost"
                     app:chipIconVisible="true"
-                    app:chipIconSize="14dp"
+                    app:chipIconSize="16dp"
                     app:chipIconTint="@null"
-                    app:textStartPadding="2dp"
-                    app:textEndPadding="5dp"
+                    app:textStartPadding="3dp"
+                    app:textEndPadding="7dp"
                     app:checkedIconVisible="false"
                     app:ensureMinTouchTargetSize="false"
                     app:rippleColor="#DCE8FA"/>
@@ -324,9 +317,9 @@
                     android:id="@+id/chip_filter_found"
                     style="@style/Widget.MaterialComponents.Chip.Choice"
                     android:layout_width="wrap_content"
-                    android:layout_height="42dp"
+                    android:layout_height="44dp"
                     android:text="Found Items"
-                    android:textSize="10sp"
+                    android:textSize="12sp"
                     android:textStyle="bold"
                     android:textColor="@color/report_filter_text"
                     app:chipBackgroundColor="@color/report_filter_background"
@@ -334,10 +327,10 @@
                     app:chipStrokeWidth="1dp"
                     app:chipIcon="@drawable/ic_report_found"
                     app:chipIconVisible="true"
-                    app:chipIconSize="14dp"
+                    app:chipIconSize="16dp"
                     app:chipIconTint="@null"
-                    app:textStartPadding="2dp"
-                    app:textEndPadding="5dp"
+                    app:textStartPadding="3dp"
+                    app:textEndPadding="7dp"
                     app:checkedIconVisible="false"
                     app:ensureMinTouchTargetSize="false"
                     app:rippleColor="#DCE8FA"/>
@@ -351,17 +344,17 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:layout_marginTop="10dp">
+                android:layout_marginTop="13dp">
 
                 <TextView
                     android:id="@+id/tv_no_reports"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="You haven't submitted any reports yet."
-                    android:textSize="13sp"
+                    android:textSize="15sp"
                     android:textColor="#718096"
                     android:gravity="center"
-                    android:padding="30dp"
+                    android:padding="35dp"
                     android:background="@drawable/bg_empty_reports"/>
 
             </LinearLayout>
