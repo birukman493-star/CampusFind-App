@@ -2,6 +2,7 @@ package com.example.campusfind;
 
 import android.app.Dialog;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -39,6 +40,7 @@ public class MyReportsActivity extends AppCompatActivity {
 
     private TextView tvTotalReports;
     private TextView tvActiveReports;
+    private TextView tvClaimsCount;
     private TextView tvNoReports;
 
     private LinearLayout llMyReports;
@@ -79,12 +81,22 @@ public class MyReportsActivity extends AppCompatActivity {
         loadMyReports();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        if (llMyReports != null) {
+            loadMyReports();
+        }
+    }
+
     // INITIALIZE VIEWS
 
     private void initializeViews() {
 
         tvTotalReports = findViewById(R.id.tv_total_reports);
         tvActiveReports = findViewById(R.id.tv_active_reports);
+        tvClaimsCount = findViewById(R.id.tv_claims_count);
         tvNoReports = findViewById(R.id.tv_no_reports);
 
         llMyReports = findViewById(R.id.ll_my_reports);
@@ -101,17 +113,9 @@ public class MyReportsActivity extends AppCompatActivity {
 
         styleSummaryCard(tvTotalReports, NAVY);
         styleSummaryCard(tvActiveReports, GREEN);
+        styleSummaryCard(tvClaimsCount, NAVY);
 
         setupChipColors();
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-
-        if (llMyReports != null) {
-            loadMyReports();
-        }
     }
 
     // SUMMARY NUMBERS
@@ -119,7 +123,7 @@ public class MyReportsActivity extends AppCompatActivity {
     private void styleSummaryCard(TextView textView, int color) {
 
         textView.setTextColor(color);
-        textView.setTextSize(31);
+        textView.setTextSize(32);
         textView.setTypeface(null, Typeface.BOLD);
         textView.setGravity(Gravity.CENTER);
     }
@@ -163,16 +167,17 @@ public class MyReportsActivity extends AppCompatActivity {
 
             chip.setChipBackgroundColor(chipBackground);
             chip.setTextColor(chipText);
-            chip.setChipStrokeWidth(dp(1));
 
+            chip.setChipStrokeWidth(dp(1));
             chip.setChipStrokeColor(
                     android.content.res.ColorStateList.valueOf(BORDER)
             );
 
             chip.setCheckedIconVisible(false);
-            chip.setTextSize(14);
+            chip.setTextSize(11);
             chip.setTypeface(null, Typeface.BOLD);
-            chip.setMinHeight(dp(44));
+            chip.setMinHeight(dp(42));
+            chip.setEnsureMinTouchTargetSize(false);
         }
 
         chipFilterAll.setChecked(true);
@@ -327,7 +332,7 @@ public class MyReportsActivity extends AppCompatActivity {
         JSONArray reports = ReportStorage.getReports(this);
         JSONArray claims = ClaimStorage.getClaims(this);
 
-        android.content.SharedPreferences preferences =
+        SharedPreferences preferences =
                 getSharedPreferences(
                         "CampusFindResponses",
                         MODE_PRIVATE
@@ -345,7 +350,7 @@ public class MyReportsActivity extends AppCompatActivity {
             responses = new JSONArray();
         }
 
-        int totalReports = reports.length() + claims.length();
+        int totalReports = reports.length();
         int activeReports = 0;
         int displayedItems = 0;
 
@@ -354,7 +359,7 @@ public class MyReportsActivity extends AppCompatActivity {
 
         boolean hasVisibleReports = false;
 
-        // SECTION 1: MY LOST AND FOUND REPORTS
+        // MY LOST AND FOUND REPORTS
 
         for (int i = 0; i < reports.length(); i++) {
 
@@ -368,7 +373,12 @@ public class MyReportsActivity extends AppCompatActivity {
                 String type = report.optString("reportType");
                 String location = report.optString("itemLocation");
                 String date = report.optString("itemDate");
-                String photoPath = report.optString("photoPath", "");
+
+                String description =
+                        report.optString("description", "");
+
+                String photoPath =
+                        report.optString("photoPath", "");
 
                 String status = report.optString(
                         "reportStatus",
@@ -413,18 +423,20 @@ public class MyReportsActivity extends AppCompatActivity {
                 }
 
                 addReportCard(
+                        reportId,
                         itemName,
                         category,
                         type,
                         location,
                         date,
                         status,
+                        description,
                         photoPath
                 );
 
                 displayedItems++;
 
-                // SECTION 2: FOUND RESPONSES
+                // FOUND RESPONSES FOR LOST REPORTS
 
                 if ("Lost".equalsIgnoreCase(type)) {
 
@@ -454,7 +466,7 @@ public class MyReportsActivity extends AppCompatActivity {
                                 String foundDate =
                                         response.optString("foundDate");
 
-                                String description =
+                                String responseDescription =
                                         response.optString("description");
 
                                 String responseStatus =
@@ -467,7 +479,7 @@ public class MyReportsActivity extends AppCompatActivity {
                                         itemName,
                                         foundLocation,
                                         foundDate,
-                                        description,
+                                        responseDescription,
                                         responseStatus,
                                         submittedAt
                                 );
@@ -488,7 +500,7 @@ public class MyReportsActivity extends AppCompatActivity {
                     }
                 }
 
-                // SECTION 3: INCOMING OWNERSHIP CLAIMS
+                // INCOMING OWNERSHIP CLAIMS
 
                 if ("Found".equalsIgnoreCase(type)
                         && incomingClaims.length() > 0) {
@@ -507,7 +519,7 @@ public class MyReportsActivity extends AppCompatActivity {
                             String claimId =
                                     claim.optString("claimId");
 
-                            String description =
+                            String claimDescription =
                                     claim.optString("description");
 
                             String uniqueDetails =
@@ -528,7 +540,7 @@ public class MyReportsActivity extends AppCompatActivity {
                             addIncomingClaimCard(
                                     itemName,
                                     claimId,
-                                    description,
+                                    claimDescription,
                                     uniqueDetails,
                                     imageUri,
                                     claimStatus,
@@ -548,9 +560,11 @@ public class MyReportsActivity extends AppCompatActivity {
             }
         }
 
-        // SECTION 4: MY OWNERSHIP CLAIMS
+        // MY OWNERSHIP CLAIMS
 
-        if (claims.length() > 0) {
+        if (claims.length() > 0
+                && ("All".equalsIgnoreCase(reportFilter)
+                || "Found".equalsIgnoreCase(reportFilter))) {
 
             addSectionTitle("My Ownership Claims");
 
@@ -563,7 +577,9 @@ public class MyReportsActivity extends AppCompatActivity {
                     String itemName = claim.optString("itemName");
                     String category = claim.optString("itemCategory");
                     String location = claim.optString("itemLocation");
-                    String description = claim.optString("description");
+
+                    String claimDescription =
+                            claim.optString("description");
 
                     String status = claim.optString(
                             "claimStatus",
@@ -580,7 +596,7 @@ public class MyReportsActivity extends AppCompatActivity {
                             itemName,
                             category,
                             location,
-                            description,
+                            claimDescription,
                             status,
                             submittedAt
                     );
@@ -593,8 +609,11 @@ public class MyReportsActivity extends AppCompatActivity {
             }
         }
 
+        // SUMMARY COUNTS
+
         tvTotalReports.setText(String.valueOf(totalReports));
         tvActiveReports.setText(String.valueOf(activeReports));
+        tvClaimsCount.setText(String.valueOf(claims.length()));
 
         tvNoReports.setVisibility(
                 displayedItems == 0 ? View.VISIBLE : View.GONE
@@ -626,7 +645,7 @@ public class MyReportsActivity extends AppCompatActivity {
                         LinearLayout.LayoutParams.WRAP_CONTENT
                 );
 
-        rowParams.setMargins(0, dp(22), 0, dp(13));
+        rowParams.setMargins(0, dp(18), 0, dp(10));
         row.setLayoutParams(rowParams);
 
         View indicator = new View(this);
@@ -635,7 +654,7 @@ public class MyReportsActivity extends AppCompatActivity {
         ));
 
         LinearLayout.LayoutParams indicatorParams =
-                new LinearLayout.LayoutParams(dp(5), dp(28));
+                new LinearLayout.LayoutParams(dp(5), dp(30));
 
         indicator.setLayoutParams(indicatorParams);
         row.addView(indicator);
@@ -647,6 +666,7 @@ public class MyReportsActivity extends AppCompatActivity {
         heading.setTypeface(null, Typeface.BOLD);
         heading.setPadding(dp(11), 0, 0, 0);
         heading.setGravity(Gravity.CENTER_VERTICAL);
+        heading.setIncludeFontPadding(false);
 
         row.addView(heading);
         llMyReports.addView(row);
@@ -659,7 +679,7 @@ public class MyReportsActivity extends AppCompatActivity {
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.HORIZONTAL);
         panel.setGravity(Gravity.CENTER_VERTICAL);
-        panel.setPadding(dp(15), dp(15), dp(15), dp(15));
+        panel.setPadding(dp(13), dp(12), dp(13), dp(12));
 
         panel.setBackground(createRoundedBackground(
                 LIGHT_BLUE, BORDER, 14
@@ -678,12 +698,12 @@ public class MyReportsActivity extends AppCompatActivity {
         LinearLayout.LayoutParams iconParams =
                 new LinearLayout.LayoutParams(dp(30), dp(30));
 
-        iconParams.setMargins(0, 0, dp(11), 0);
+        iconParams.setMargins(0, 0, dp(10), 0);
         icon.setLayoutParams(iconParams);
 
         panel.addView(icon);
 
-        TextView text = createText(message, 14, false);
+        TextView text = createText(message, 13, false);
         text.setTextColor(TEXT_SECONDARY);
         text.setPadding(0, 0, 0, 0);
 
@@ -699,44 +719,53 @@ public class MyReportsActivity extends AppCompatActivity {
                         LinearLayout.LayoutParams.WRAP_CONTENT
                 );
 
-        params.setMargins(0, 0, 0, dp(14));
+        params.setMargins(0, 0, 0, dp(12));
         panel.setLayoutParams(params);
 
         llMyReports.addView(panel);
     }
 
-    // MY REPORT CARD
+    // SLIGHTLY LARGER HORIZONTAL REPORT CARD
+    // LEFT PHOTO, MIDDLE DETAILS, RIGHT ACTIONS ALIGNMENT PRESERVED.
 
     private void addReportCard(
+            String reportId,
             String itemName,
             String category,
             String type,
             String location,
             String date,
             String status,
+            String description,
             String photoPath
     ) {
 
         CardView card = createCard();
-        LinearLayout content = createCardContent();
 
-        LinearLayout topRow = new LinearLayout(this);
-        topRow.setOrientation(LinearLayout.HORIZONTAL);
-        topRow.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.HORIZONTAL);
+        content.setGravity(Gravity.CENTER_VERTICAL);
 
-        // ITEM PHOTO
+        content.setPadding(
+                dp(10),
+                dp(11),
+                dp(10),
+                dp(11)
+        );
+
+        // ITEM PHOTO ON THE LEFT
 
         ImageView imageView = new ImageView(this);
 
         LinearLayout.LayoutParams imageParams =
-                new LinearLayout.LayoutParams(dp(120), dp(120));
+                new LinearLayout.LayoutParams(dp(82), dp(82));
 
-        imageParams.setMargins(0, 0, dp(14), 0);
+        imageParams.setMargins(0, 0, dp(10), 0);
 
         imageView.setLayoutParams(imageParams);
         imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
         imageView.setBackground(createRoundedBackground(
-                LIGHT_BLUE, LIGHT_BLUE, 15
+                LIGHT_BLUE, LIGHT_BLUE, 10
         ));
         imageView.setClipToOutline(true);
 
@@ -744,32 +773,39 @@ public class MyReportsActivity extends AppCompatActivity {
 
         if (photoPath != null && !photoPath.isEmpty()) {
 
-            File photoFile = new File(photoPath);
+            try {
 
-            if (photoFile.exists()) {
+                File photoFile = new File(photoPath);
 
-                Bitmap bitmap = BitmapFactory.decodeFile(photoPath);
+                if (photoFile.exists()) {
 
-                if (bitmap != null) {
-                    imageView.setImageBitmap(bitmap);
-                    imageLoaded = true;
+                    Bitmap bitmap = BitmapFactory.decodeFile(photoPath);
+
+                    if (bitmap != null) {
+                        imageView.setImageBitmap(bitmap);
+                        imageLoaded = true;
+                    }
                 }
+
+            } catch (Exception e) {
+                e.printStackTrace();
             }
         }
 
         if (!imageLoaded) {
             imageView.setImageResource(R.drawable.ic_item_placeholder);
             imageView.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-            imageView.setPadding(dp(25), dp(25), dp(25), dp(25));
+            imageView.setPadding(dp(18), dp(18), dp(18), dp(18));
         }
 
         imageView.setContentDescription(itemName + " photo");
-        topRow.addView(imageView);
+        content.addView(imageView);
 
-        // ITEM DETAILS
+        // ITEM DETAILS IN THE MIDDLE
 
         LinearLayout details = new LinearLayout(this);
         details.setOrientation(LinearLayout.VERTICAL);
+        details.setGravity(Gravity.CENTER_VERTICAL);
 
         LinearLayout.LayoutParams detailsParams =
                 new LinearLayout.LayoutParams(
@@ -780,76 +816,218 @@ public class MyReportsActivity extends AppCompatActivity {
 
         details.setLayoutParams(detailsParams);
 
-        TextView name = createText(itemName, 18, true);
+        // ITEM TITLE: LARGER AND BOLD
+
+        TextView name = createText(itemName, 15, true);
         name.setTextColor(NAVY);
-        name.setMaxLines(2);
+        name.setMaxLines(1);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        name.setTypeface(null, Typeface.BOLD);
+        name.setPadding(0, 0, 0, dp(5));
+
         details.addView(name);
 
-        TextView typeBadge = createBadge(
-                type,
-                "Lost".equalsIgnoreCase(type)
-                        ? Color.rgb(218, 235, 255)
-                        : Color.rgb(220, 246, 231),
-                "Lost".equalsIgnoreCase(type) ? NAVY : GREEN
-        );
-
-        LinearLayout.LayoutParams badgeParams =
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.WRAP_CONTENT,
-                        dp(29)
-                );
-
-        badgeParams.setMargins(0, dp(5), 0, dp(7));
-        typeBadge.setLayoutParams(badgeParams);
-
-        details.addView(typeBadge);
-
-        details.addView(createMetadataRow(
-                R.drawable.ic_detail_category,
-                category
-        ));
-
-        details.addView(createMetadataRow(
+        details.addView(createCompactMetadataRow(
                 R.drawable.ic_detail_location,
                 location
         ));
 
-        details.addView(createMetadataRow(
+        details.addView(createCompactMetadataRow(
                 R.drawable.ic_detail_calendar,
                 date
         ));
 
-        topRow.addView(details);
-        content.addView(topRow);
+        details.addView(createCompactMetadataRow(
+                R.drawable.ic_detail_category,
+                category
+        ));
 
-        // STATUS BADGE
+        content.addView(details);
 
-        TextView statusBadge = createBadge(
-                status.replace("_", " ").toUpperCase(Locale.getDefault()),
-                getStatusBackground(status),
-                getStatusColor(status)
-        );
+        // RIGHT SIDE: TYPE BADGE, STATUS AND VIEW BUTTON
 
-        statusBadge.setGravity(Gravity.CENTER);
-        statusBadge.setTextSize(13);
-        statusBadge.setPadding(dp(12), dp(10), dp(12), dp(10));
+        LinearLayout actions = new LinearLayout(this);
+        actions.setOrientation(LinearLayout.VERTICAL);
+        actions.setGravity(Gravity.CENTER_HORIZONTAL);
+
+        LinearLayout.LayoutParams actionsParams =
+                new LinearLayout.LayoutParams(
+                        dp(91),
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                );
+
+        actionsParams.setMargins(dp(7), 0, 0, 0);
+        actions.setLayoutParams(actionsParams);
+
+        TextView typeBadge = createTypeBadge(type);
+
+        LinearLayout.LayoutParams typeParams =
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        dp(25)
+                );
+
+        typeBadge.setLayoutParams(typeParams);
+        actions.addView(typeBadge);
+
+        TextView statusBadge = createCompactStatusBadge(status);
 
         LinearLayout.LayoutParams statusParams =
                 new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        dp(43)
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        dp(23)
                 );
 
-        statusParams.setMargins(0, dp(14), 0, 0);
+        statusParams.setMargins(0, dp(6), 0, dp(8));
         statusBadge.setLayoutParams(statusParams);
+        actions.addView(statusBadge);
 
-        content.addView(statusBadge);
+        Button btnViewDetails = createSmallOutlineButton("View Details");
+
+        LinearLayout.LayoutParams viewParams =
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        dp(32)
+                );
+
+        btnViewDetails.setLayoutParams(viewParams);
+        actions.addView(btnViewDetails);
+
+        content.addView(actions);
+
+        btnViewDetails.setOnClickListener(v -> {
+
+            Intent intent = new Intent(
+                    MyReportsActivity.this,
+                    ItemDetailsActivity.class
+            );
+
+            intent.putExtra("item_name", itemName);
+            intent.putExtra("item_category", category);
+            intent.putExtra("item_status", status);
+            intent.putExtra("item_location", location);
+            intent.putExtra("item_date", date);
+            intent.putExtra("item_description", description);
+            intent.putExtra("report_id", reportId);
+            intent.putExtra("photo_path", photoPath);
+
+            startActivity(intent);
+        });
 
         card.addView(content);
         llMyReports.addView(card);
     }
 
-    // METADATA ROW WITH ICON
+    // TYPE BADGE: LOST RED, FOUND GREEN
+
+    private TextView createTypeBadge(String type) {
+
+        TextView badge;
+
+        if ("Lost".equalsIgnoreCase(type)) {
+
+            badge = createBadge(
+                    "Lost",
+                    Color.rgb(255, 232, 232),
+                    RED
+            );
+
+        } else {
+
+            badge = createBadge(
+                    "Found",
+                    Color.rgb(220, 246, 231),
+                    GREEN
+            );
+        }
+
+        badge.setTextSize(11);
+        badge.setTypeface(null, Typeface.BOLD);
+        badge.setPadding(dp(4), 0, dp(4), 0);
+
+        return badge;
+    }
+
+    // COMPACT STATUS BADGE
+
+    private TextView createCompactStatusBadge(String status) {
+
+        String displayStatus =
+                status == null || status.trim().isEmpty()
+                        ? "PENDING"
+                        : status.replace("_", " ").toUpperCase(Locale.getDefault());
+
+        TextView badge = createBadge(
+                displayStatus,
+                getStatusBackground(status),
+                getStatusColor(status)
+        );
+
+        badge.setTextSize(10);
+        badge.setTypeface(null, Typeface.BOLD);
+        badge.setPadding(dp(2), 0, dp(2), 0);
+        badge.setMaxLines(1);
+        badge.setEllipsize(android.text.TextUtils.TruncateAt.END);
+
+        return badge;
+    }
+
+    // COMPACT METADATA ROW
+
+    private LinearLayout createCompactMetadataRow(
+            int iconResource,
+            String value
+    ) {
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+
+        LinearLayout.LayoutParams rowParams =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        dp(20)
+                );
+
+        rowParams.setMargins(0, dp(1), 0, dp(1));
+        row.setLayoutParams(rowParams);
+
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(iconResource);
+        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        icon.setColorFilter(TEXT_SECONDARY);
+
+        LinearLayout.LayoutParams iconParams =
+                new LinearLayout.LayoutParams(dp(14), dp(14));
+
+        iconParams.setMargins(0, 0, dp(5), 0);
+        icon.setLayoutParams(iconParams);
+
+        row.addView(icon);
+
+        TextView text = createText(
+                value == null || value.trim().isEmpty()
+                        ? "Not provided"
+                        : value,
+                11,
+                false
+        );
+
+        text.setTextColor(TEXT_SECONDARY);
+        text.setMaxLines(1);
+        text.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        text.setPadding(0, 0, 0, 0);
+
+        row.addView(text, new LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                1
+        ));
+
+        return row;
+    }
+
+    // ORIGINAL METADATA ROW FOR CLAIMS AND RESPONSES
 
     private LinearLayout createMetadataRow(int iconResource, String value) {
 
@@ -863,7 +1041,7 @@ public class MyReportsActivity extends AppCompatActivity {
                         LinearLayout.LayoutParams.WRAP_CONTENT
                 );
 
-        rowParams.setMargins(0, dp(4), 0, dp(4));
+        rowParams.setMargins(0, dp(2), 0, dp(2));
         row.setLayoutParams(rowParams);
 
         ImageView icon = new ImageView(this);
@@ -872,9 +1050,9 @@ public class MyReportsActivity extends AppCompatActivity {
         icon.setColorFilter(TEXT_SECONDARY);
 
         LinearLayout.LayoutParams iconParams =
-                new LinearLayout.LayoutParams(dp(17), dp(17));
+                new LinearLayout.LayoutParams(dp(15), dp(15));
 
-        iconParams.setMargins(0, 0, dp(8), 0);
+        iconParams.setMargins(0, 0, dp(7), 0);
         icon.setLayoutParams(iconParams);
 
         row.addView(icon);
@@ -883,12 +1061,12 @@ public class MyReportsActivity extends AppCompatActivity {
                 value == null || value.trim().isEmpty()
                         ? "Not provided"
                         : value,
-                13,
+                12,
                 false
         );
 
         text.setTextColor(TEXT_SECONDARY);
-        text.setMaxLines(1);
+        text.setMaxLines(2);
         text.setEllipsize(android.text.TextUtils.TruncateAt.END);
         text.setPadding(0, 0, 0, 0);
 
@@ -994,8 +1172,6 @@ public class MyReportsActivity extends AppCompatActivity {
                         : uniqueDetails
         );
 
-        // CLAIMANT EVIDENCE PHOTO
-
         if (imageUri != null && !imageUri.isEmpty()) {
 
             try {
@@ -1063,7 +1239,7 @@ public class MyReportsActivity extends AppCompatActivity {
                             LinearLayout.LayoutParams.WRAP_CONTENT
                     );
 
-            rowParams.setMargins(0, dp(14), 0, 0);
+            rowParams.setMargins(0, dp(12), 0, 0);
             buttonRow.setLayoutParams(rowParams);
 
             Button btnAccept = createActionButton(
@@ -1079,7 +1255,7 @@ public class MyReportsActivity extends AppCompatActivity {
             LinearLayout.LayoutParams acceptParams =
                     new LinearLayout.LayoutParams(
                             0,
-                            dp(54),
+                            dp(42),
                             1
                     );
 
@@ -1089,7 +1265,7 @@ public class MyReportsActivity extends AppCompatActivity {
             LinearLayout.LayoutParams rejectParams =
                     new LinearLayout.LayoutParams(
                             0,
-                            dp(54),
+                            dp(42),
                             1
                     );
 
@@ -1264,11 +1440,11 @@ public class MyReportsActivity extends AppCompatActivity {
                         LinearLayout.LayoutParams.WRAP_CONTENT
                 );
 
-        cardParams.setMargins(0, 0, 0, dp(17));
+        cardParams.setMargins(0, 0, 0, dp(10));
 
         card.setLayoutParams(cardParams);
-        card.setRadius(dp(21));
-        card.setCardElevation(dp(3));
+        card.setRadius(dp(14));
+        card.setCardElevation(dp(2));
         card.setCardBackgroundColor(Color.WHITE);
         card.setUseCompatPadding(false);
 
@@ -1284,10 +1460,10 @@ public class MyReportsActivity extends AppCompatActivity {
         content.setOrientation(LinearLayout.VERTICAL);
 
         content.setPadding(
-                dp(16),
-                dp(16),
-                dp(16),
-                dp(16)
+                dp(12),
+                dp(12),
+                dp(12),
+                dp(12)
         );
 
         return content;
@@ -1307,20 +1483,20 @@ public class MyReportsActivity extends AppCompatActivity {
         textView.setTextSize(size);
         textView.setTextColor(TEXT_PRIMARY);
         textView.setIncludeFontPadding(false);
-        textView.setLineSpacing(dp(3), 1.0f);
+        textView.setLineSpacing(dp(2), 1.0f);
 
         if (bold) {
             textView.setTypeface(null, Typeface.BOLD);
         }
 
-        textView.setPadding(0, 0, 0, dp(7));
+        textView.setPadding(0, 0, 0, dp(4));
 
         return textView;
     }
 
     private TextView createSmallText(String value) {
 
-        TextView textView = createText(value, 14, false);
+        TextView textView = createText(value, 13, false);
         textView.setTextColor(TEXT_SECONDARY);
         textView.setMaxLines(3);
 
@@ -1338,12 +1514,12 @@ public class MyReportsActivity extends AppCompatActivity {
         TextView badge = new TextView(this);
 
         badge.setText(value);
-        badge.setTextSize(13);
+        badge.setTextSize(12);
         badge.setTextColor(textColor);
         badge.setTypeface(null, Typeface.BOLD);
         badge.setGravity(Gravity.CENTER);
         badge.setIncludeFontPadding(false);
-        badge.setPadding(dp(13), dp(9), dp(13), dp(9));
+        badge.setPadding(dp(9), dp(6), dp(9), dp(6));
 
         badge.setBackground(createRoundedBackground(
                 backgroundColor,
@@ -1355,13 +1531,11 @@ public class MyReportsActivity extends AppCompatActivity {
     }
 
     // STATUS COLORS
+    // GREEN IS RESERVED FOR FOUND TYPE AND ACTIVE STATUS.
 
     private int getStatusColor(String status) {
 
-        if ("ACTIVE".equalsIgnoreCase(status)
-                || "Accepted".equalsIgnoreCase(status)
-                || "Approved".equalsIgnoreCase(status)
-                || "Verified".equalsIgnoreCase(status)) {
+        if ("ACTIVE".equalsIgnoreCase(status)) {
             return GREEN;
         }
 
@@ -1369,15 +1543,12 @@ public class MyReportsActivity extends AppCompatActivity {
             return RED;
         }
 
-        return ORANGE;
+        return NAVY;
     }
 
     private int getStatusBackground(String status) {
 
-        if ("ACTIVE".equalsIgnoreCase(status)
-                || "Accepted".equalsIgnoreCase(status)
-                || "Approved".equalsIgnoreCase(status)
-                || "Verified".equalsIgnoreCase(status)) {
+        if ("ACTIVE".equalsIgnoreCase(status)) {
             return Color.rgb(230, 246, 238);
         }
 
@@ -1385,10 +1556,39 @@ public class MyReportsActivity extends AppCompatActivity {
             return Color.rgb(255, 239, 237);
         }
 
-        return Color.rgb(255, 247, 229);
+        return LIGHT_BLUE;
     }
 
-    // ACCEPT / REJECT BUTTONS
+    // SMALL OUTLINED BLUE BUTTON
+
+    private Button createSmallOutlineButton(String title) {
+
+        Button button = new Button(this);
+
+        button.setText(title);
+        button.setTextSize(11);
+        button.setAllCaps(false);
+        button.setTypeface(null, Typeface.BOLD);
+        button.setGravity(Gravity.CENTER);
+        button.setPadding(dp(2), 0, dp(2), 0);
+        button.setMinHeight(0);
+        button.setMinimumHeight(0);
+        button.setStateListAnimator(null);
+        button.setIncludeFontPadding(false);
+        button.setElevation(0);
+
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(Color.WHITE);
+        background.setCornerRadius(dp(16));
+        background.setStroke(dp(1), BLUE);
+
+        button.setTextColor(BLUE);
+        button.setBackground(background);
+
+        return button;
+    }
+
+    // ACTION BUTTONS FOR CLAIMS
 
     private Button createActionButton(
             String title,
@@ -1398,7 +1598,7 @@ public class MyReportsActivity extends AppCompatActivity {
         Button button = new Button(this);
 
         button.setText(title);
-        button.setTextSize(15);
+        button.setTextSize(13);
         button.setAllCaps(false);
         button.setTypeface(null, Typeface.BOLD);
         button.setGravity(Gravity.CENTER);
@@ -1410,12 +1610,12 @@ public class MyReportsActivity extends AppCompatActivity {
         button.setElevation(0);
 
         GradientDrawable background = new GradientDrawable();
-        background.setCornerRadius(dp(15));
+        background.setCornerRadius(dp(10));
 
         if (primary) {
             button.setTextColor(Color.WHITE);
-            background.setColor(GREEN);
-            background.setStroke(dp(1), GREEN);
+            background.setColor(NAVY);
+            background.setStroke(dp(1), NAVY);
         } else {
             button.setTextColor(RED);
             background.setColor(Color.WHITE);
