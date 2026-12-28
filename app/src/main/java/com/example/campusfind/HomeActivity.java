@@ -54,10 +54,13 @@ public class HomeActivity extends AppCompatActivity {
     // Home screen click listeners
     private void setupClickListeners() {
 
+        // Open Lost Report form
         btnReportLost.setOnClickListener(v -> openReport("Lost"));
 
+        // Open Found Report form
         btnReportFound.setOnClickListener(v -> openReport("Found"));
 
+        // View all reports
         tvViewAll.setOnClickListener(v -> {
             startActivity(new Intent(
                     HomeActivity.this,
@@ -78,7 +81,9 @@ public class HomeActivity extends AppCompatActivity {
             }
 
             if (itemId == R.id.nav_home) {
+
                 return true;
+
             } else if (itemId == R.id.nav_browse) {
 
                 startActivity(new Intent(
@@ -132,16 +137,19 @@ public class HomeActivity extends AppCompatActivity {
 
         TextView btnCancel = dialog.findViewById(R.id.btn_cancel_report);
 
+        // Select Lost
         btnLost.setOnClickListener(v -> {
             dialog.dismiss();
             openReport("Lost");
         });
 
+        // Select Found
         btnFound.setOnClickListener(v -> {
             dialog.dismiss();
             openReport("Found");
         });
 
+        // Cancel popup
         btnCancel.setOnClickListener(v -> dialog.dismiss());
 
         dialog.show();
@@ -171,6 +179,7 @@ public class HomeActivity extends AppCompatActivity {
                 ReportItemActivity.class
         );
 
+        // Pass the selected report type
         intent.putExtra("report_type", reportType);
 
         startActivity(intent);

@@ -16,6 +16,7 @@ import org.json.JSONObject;
 public class AdminDashboardActivity extends AppCompatActivity {
 
     private TextView tvAdminName;
+
     private TextView tvTotalStudents;
     private TextView tvTotalReports;
     private TextView tvPendingReports;
@@ -33,27 +34,14 @@ public class AdminDashboardActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_admin_dashboard);
 
-        // Protect the dashboard from non-admin accounts
+        // Protect dashboard from non-admin accounts.
         JSONObject currentUser = UserStorage.getCurrentUser(this);
 
         if (currentUser == null ||
                 !"ADMIN".equalsIgnoreCase(
                         currentUser.optString("role", "USER"))) {
 
-            UserStorage.logout(this);
-
-            Toast.makeText(
-                    this,
-                    "Administrator access required.",
-                    Toast.LENGTH_LONG
-            ).show();
-
-            startActivity(new Intent(
-                    this,
-                    LoginActivity.class
-            ));
-
-            finish();
+            redirectToLogin();
             return;
         }
 
@@ -61,12 +49,16 @@ public class AdminDashboardActivity extends AppCompatActivity {
 
         tvAdminName.setText(
                 "Welcome back,\n" +
-                        currentUser.optString("fullName", "Administrator") + "!"
+                        currentUser.optString(
+                                "fullName", "Administrator"
+                        ) + "!"
         );
 
         loadDashboardStatistics();
         setupClickListeners();
     }
+
+    // INITIALIZE VIEWS
 
     private void initializeViews() {
 
@@ -85,25 +77,34 @@ public class AdminDashboardActivity extends AppCompatActivity {
         btnLogout = findViewById(R.id.btn_admin_logout);
     }
 
+    // LOAD DASHBOARD STATISTICS
+
     private void loadDashboardStatistics() {
 
-        // Registered users
+        // Registered students
+
         SharedPreferences userPrefs =
-                getSharedPreferences("CampusFindUsers", MODE_PRIVATE);
+                getSharedPreferences(
+                        "CampusFindUsers",
+                        MODE_PRIVATE
+                );
 
         int totalStudents = 0;
 
         try {
+
             JSONArray users = new JSONArray(
                     userPrefs.getString("users", "[]")
             );
 
             for (int i = 0; i < users.length(); i++) {
+
                 JSONObject user = users.optJSONObject(i);
 
                 if (user != null &&
                         "USER".equalsIgnoreCase(
                                 user.optString("role", "USER"))) {
+
                     totalStudents++;
                 }
             }
@@ -113,6 +114,7 @@ public class AdminDashboardActivity extends AppCompatActivity {
         }
 
         // Reports
+
         JSONArray reports = ReportStorage.getReports(this);
 
         int totalReports = reports.length();
@@ -125,19 +127,24 @@ public class AdminDashboardActivity extends AppCompatActivity {
             if (report != null &&
                     "PENDING".equalsIgnoreCase(
                             report.optString("reportStatus", ""))) {
+
                 pendingReports++;
             }
         }
 
         // Claims
-        SharedPreferences claimPrefs =
-                getSharedPreferences("CampusFindClaims", MODE_PRIVATE);
 
-        JSONArray claims = new JSONArray();
+        SharedPreferences claimPrefs =
+                getSharedPreferences(
+                        "CampusFindClaims",
+                        MODE_PRIVATE
+                );
+
         int pendingClaims = 0;
 
         try {
-            claims = new JSONArray(
+
+            JSONArray claims = new JSONArray(
                     claimPrefs.getString("claims", "[]")
             );
 
@@ -163,7 +170,8 @@ public class AdminDashboardActivity extends AppCompatActivity {
             e.printStackTrace();
         }
 
-        // Responses to Lost reports
+        // Found responses
+
         SharedPreferences responsePrefs =
                 getSharedPreferences(
                         "CampusFindResponses",
@@ -173,6 +181,7 @@ public class AdminDashboardActivity extends AppCompatActivity {
         int totalResponses = 0;
 
         try {
+
             JSONArray responses = new JSONArray(
                     responsePrefs.getString("responses", "[]")
             );
@@ -184,6 +193,7 @@ public class AdminDashboardActivity extends AppCompatActivity {
         }
 
         // Display statistics
+
         tvTotalStudents.setText(String.valueOf(totalStudents));
         tvTotalReports.setText(String.valueOf(totalReports));
         tvPendingReports.setText(String.valueOf(pendingReports));
@@ -191,23 +201,41 @@ public class AdminDashboardActivity extends AppCompatActivity {
         tvFoundResponses.setText(String.valueOf(totalResponses));
     }
 
+    // BUTTON LISTENERS
+
     private void setupClickListeners() {
 
-        btnManageReports.setOnClickListener(v ->
-                showComingSoon("Manage Reports")
-        );
+        // MANAGE REPORTS
+
+        btnManageReports.setOnClickListener(v -> {
+
+            Intent intent = new Intent(
+                    AdminDashboardActivity.this,
+                    AdminReportsActivity.class
+            );
+
+            startActivity(intent);
+        });
+
+        // MANAGE CLAIMS - NEXT IMPLEMENTATION
 
         btnManageClaims.setOnClickListener(v ->
                 showComingSoon("Manage Claims")
         );
 
+        // FOUND RESPONSES - NEXT IMPLEMENTATION
+
         btnFoundResponses.setOnClickListener(v ->
                 showComingSoon("Found Responses")
         );
 
+        // MANAGE STUDENTS - NEXT IMPLEMENTATION
+
         btnManageStudents.setOnClickListener(v ->
                 showComingSoon("Manage Students")
         );
+
+        // LOGOUT
 
         btnLogout.setOnClickListener(v -> {
 
@@ -227,6 +255,34 @@ public class AdminDashboardActivity extends AppCompatActivity {
             finish();
         });
     }
+
+    // REDIRECT TO LOGIN
+
+    private void redirectToLogin() {
+
+        UserStorage.logout(this);
+
+        Toast.makeText(
+                this,
+                "Administrator access required.",
+                Toast.LENGTH_LONG
+        ).show();
+
+        Intent intent = new Intent(
+                AdminDashboardActivity.this,
+                LoginActivity.class
+        );
+
+        intent.setFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK |
+                        Intent.FLAG_ACTIVITY_CLEAR_TASK
+        );
+
+        startActivity(intent);
+        finish();
+    }
+
+    // TEMPORARY PLACEHOLDER FOR OTHER SECTIONS
 
     private void showComingSoon(String section) {
 

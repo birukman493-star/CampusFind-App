@@ -295,7 +295,6 @@ public class ReportStorage {
                     return false;
                 }
 
-                // Update report information
                 report.put("itemName", itemName);
                 report.put("itemCategory", itemCategory);
                 report.put("itemLocation", itemLocation);
@@ -308,15 +307,6 @@ public class ReportStorage {
 
                     report.put("photoPath", photoPath);
                 }
-
-                // Preserve:
-                // reportId
-                // userId
-                // userName
-                // userEmail
-                // reportType
-                // reportStatus
-                // submittedAt
 
                 SharedPreferences preferences =
                         context.getSharedPreferences(
@@ -337,18 +327,30 @@ public class ReportStorage {
         }
     }
 
-    // Update report status
+    // Update a pending Found report status
     public static boolean updateReportStatus(
             Context context,
             String reportId,
             String newStatus) {
 
         try {
-            if (reportId == null || reportId.trim().isEmpty()) {
+            if (context == null ||
+                    reportId == null ||
+                    reportId.trim().isEmpty() ||
+                    newStatus == null) {
+                return false;
+            }
+
+            String status = newStatus.trim().toUpperCase();
+
+            if (!status.equals("APPROVED") &&
+                    !status.equals("REJECTED")) {
                 return false;
             }
 
             JSONArray reports = getReports(context);
+
+            boolean reportFound = false;
 
             for (int i = 0; i < reports.length(); i++) {
 
@@ -358,20 +360,72 @@ public class ReportStorage {
                     continue;
                 }
 
-                if (reportId.equals(
-                        report.optString("reportId", ""))) {
+                String savedReportId =
+                        report.optString("reportId", "").trim();
 
-                    report.put("reportStatus", newStatus);
+                if (!reportId.trim().equals(savedReportId)) {
+                    continue;
+                }
 
-                    SharedPreferences preferences =
-                            context.getSharedPreferences(
-                                    PREF_NAME,
-                                    Context.MODE_PRIVATE
-                            );
+                // Only Found reports can be approved or rejected
+                String reportType =
+                        report.optString("reportType", "").trim();
 
-                    return preferences.edit()
-                            .putString(REPORTS_KEY, reports.toString())
-                            .commit();
+                if (!"Found".equalsIgnoreCase(reportType)) {
+                    return false;
+                }
+
+                // Only pending reports can be reviewed
+                String currentStatus =
+                        report.optString("reportStatus", "").trim();
+
+                if (!"PENDING".equalsIgnoreCase(currentStatus)) {
+                    return false;
+                }
+
+                report.put("reportStatus", status);
+
+                reportFound = true;
+                break;
+            }
+
+            if (!reportFound) {
+                return false;
+            }
+
+            SharedPreferences preferences =
+                    context.getSharedPreferences(
+                            PREF_NAME,
+                            Context.MODE_PRIVATE
+                    );
+
+            // Save synchronously
+            boolean saved = preferences.edit()
+                    .putString(REPORTS_KEY, reports.toString())
+                    .commit();
+
+            if (!saved) {
+                return false;
+            }
+
+            // Verify saved status
+            JSONArray savedReports = getReports(context);
+
+            for (int i = 0; i < savedReports.length(); i++) {
+
+                JSONObject savedReport =
+                        savedReports.optJSONObject(i);
+
+                if (savedReport == null) {
+                    continue;
+                }
+
+                if (reportId.trim().equals(
+                        savedReport.optString("reportId", "").trim())) {
+
+                    return status.equalsIgnoreCase(
+                            savedReport.optString("reportStatus", "")
+                    );
                 }
             }
 

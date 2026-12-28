@@ -329,7 +329,6 @@ public class MyReportsActivity extends AppCompatActivity {
 
         if (llMyReports == null) return;
 
-        // Get the currently logged-in user.
         JSONObject currentUser = UserStorage.getCurrentUser(this);
 
         if (currentUser == null) {
@@ -371,17 +370,14 @@ public class MyReportsActivity extends AppCompatActivity {
             return;
         }
 
-        // IMPORTANT:
-        // Only reports belonging to this account.
         JSONArray reports =
                 ReportStorage.getReportsForCurrentUser(this);
 
-        // Only ownership claims submitted by this account.
         JSONArray claims =
                 ClaimStorage.getClaimsForCurrentUser(this);
 
-        // All responses are loaded, but displayed only under
-        // Lost reports owned by the current user.
+        // LOAD FOUND RESPONSES
+
         SharedPreferences preferences =
                 getSharedPreferences(
                         "CampusFindResponses",
@@ -417,15 +413,14 @@ public class MyReportsActivity extends AppCompatActivity {
 
                 JSONObject report = reports.getJSONObject(i);
 
-                // Extra ownership verification.
                 String reportOwnerId =
-                        report.optString("userId", "");
+                        report.optString("userId", "").trim();
 
                 if (!currentUserId.equals(reportOwnerId)) {
                     continue;
                 }
 
-                String reportId = report.optString("reportId");
+                String reportId = report.optString("reportId", "").trim();
                 String itemName = report.optString("itemName");
                 String category = report.optString("itemCategory");
                 String type = report.optString("reportType");
@@ -441,18 +436,18 @@ public class MyReportsActivity extends AppCompatActivity {
                 String status = report.optString(
                         "reportStatus",
                         "PENDING"
-                );
+                ).trim();
 
                 if ("ACTIVE".equalsIgnoreCase(status)
                         || "PENDING".equalsIgnoreCase(status)) {
                     activeReports++;
                 }
 
-                // Get all claims submitted for this user's Found report.
+                // INCOMING CLAIMS FOR THIS USER'S FOUND REPORT
+
                 JSONArray incomingClaims =
                         ClaimStorage.getClaimsForReport(this, reportId);
 
-                // Count pending incoming claims.
                 if ("Found".equalsIgnoreCase(type)) {
 
                     for (int j = 0; j < incomingClaims.length(); j++) {
@@ -465,7 +460,7 @@ public class MyReportsActivity extends AppCompatActivity {
                                 incoming.optString(
                                         "claimStatus",
                                         "Pending"
-                                ))) {
+                                ).trim())) {
                             activeReports++;
                         }
                     }
@@ -510,16 +505,34 @@ public class MyReportsActivity extends AppCompatActivity {
                                     responses.getJSONObject(j);
 
                             String responseReportId =
-                                    response.optString("reportId");
+                                    response.optString("reportId", "").trim();
 
-                            // Only show responses linked to this user's report.
-                            if (reportId.equals(responseReportId)) {
+                            String responseOwnerId =
+                                    response.optString("reportOwnerId", "").trim();
+
+                            if (reportId.equals(responseReportId)
+                                    && currentUserId.equals(responseOwnerId)) {
 
                                 if (matchingResponses == 0) {
                                     addSectionTitle(
                                             "Found Responses for " + itemName
                                     );
                                 }
+
+                                String responseId =
+                                        response.optString("responseId", "").trim();
+
+                                String finderName =
+                                        response.optString(
+                                                "finderName",
+                                                "Unknown finder"
+                                        );
+
+                                String finderEmail =
+                                        response.optString(
+                                                "finderEmail",
+                                                ""
+                                        );
 
                                 String foundLocation =
                                         response.optString("foundLocation");
@@ -531,12 +544,18 @@ public class MyReportsActivity extends AppCompatActivity {
                                         response.optString("description");
 
                                 String responseStatus =
-                                        response.optString("status", "PENDING");
+                                        response.optString(
+                                                "status",
+                                                "PENDING"
+                                        ).trim();
 
                                 long submittedAt =
                                         response.optLong("submittedAt");
 
                                 addResponseCard(
+                                        responseId,
+                                        finderName,
+                                        finderEmail,
                                         itemName,
                                         foundLocation,
                                         foundDate,
@@ -561,14 +580,12 @@ public class MyReportsActivity extends AppCompatActivity {
                     }
                 }
 
-                // INCOMING OWNERSHIP CLAIMS FOR THIS USER'S FOUND REPORTS
+                // INCOMING OWNERSHIP CLAIMS FOR FOUND REPORTS
 
                 if ("Found".equalsIgnoreCase(type)
                         && incomingClaims.length() > 0) {
 
-                    addSectionTitle(
-                            "Incoming Claims for " + itemName
-                    );
+                    int matchingClaims = 0;
 
                     for (int j = 0; j < incomingClaims.length(); j++) {
 
@@ -577,8 +594,21 @@ public class MyReportsActivity extends AppCompatActivity {
                             JSONObject claim =
                                     incomingClaims.getJSONObject(j);
 
+                            String claimReportId =
+                                    claim.optString("reportId", "").trim();
+
+                            if (!reportId.equals(claimReportId)) {
+                                continue;
+                            }
+
+                            if (matchingClaims == 0) {
+                                addSectionTitle(
+                                        "Incoming Claims for " + itemName
+                                );
+                            }
+
                             String claimId =
-                                    claim.optString("claimId");
+                                    claim.optString("claimId", "").trim();
 
                             String claimDescription =
                                     claim.optString("description");
@@ -593,7 +623,7 @@ public class MyReportsActivity extends AppCompatActivity {
                                     claim.optString(
                                             "claimStatus",
                                             "Pending"
-                                    );
+                                    ).trim();
 
                             long submittedAt =
                                     claim.optLong("submittedAt");
@@ -608,6 +638,7 @@ public class MyReportsActivity extends AppCompatActivity {
                                     submittedAt
                             );
 
+                            matchingClaims++;
                             displayedItems++;
 
                         } catch (Exception e) {
@@ -622,13 +653,12 @@ public class MyReportsActivity extends AppCompatActivity {
         }
 
         // MY OWNERSHIP CLAIMS
-        // These are claims submitted by the currently logged-in user.
 
         if (claims.length() > 0
                 && ("All".equalsIgnoreCase(reportFilter)
                 || "Found".equalsIgnoreCase(reportFilter))) {
 
-            addSectionTitle("My Ownership Claims");
+            boolean hasMyClaims = false;
 
             for (int i = 0; i < claims.length(); i++) {
 
@@ -636,12 +666,16 @@ public class MyReportsActivity extends AppCompatActivity {
 
                     JSONObject claim = claims.getJSONObject(i);
 
-                    // Extra ownership verification.
                     String claimantId =
-                            claim.optString("claimantId", "");
+                            claim.optString("claimantId", "").trim();
 
                     if (!currentUserId.equals(claimantId)) {
                         continue;
+                    }
+
+                    if (!hasMyClaims) {
+                        addSectionTitle("My Ownership Claims");
+                        hasMyClaims = true;
                     }
 
                     String itemName = claim.optString("itemName");
@@ -654,7 +688,7 @@ public class MyReportsActivity extends AppCompatActivity {
                     String status = claim.optString(
                             "claimStatus",
                             "Pending"
-                    );
+                    ).trim();
 
                     long submittedAt = claim.optLong("submittedAt");
 
@@ -701,7 +735,6 @@ public class MyReportsActivity extends AppCompatActivity {
             tvNoReports.setText(
                     "You haven't submitted any reports yet."
             );
-
         }
     }
 
@@ -799,7 +832,7 @@ public class MyReportsActivity extends AppCompatActivity {
         llMyReports.addView(panel);
     }
 
-    // LARGER HORIZONTAL REPORT CARD
+    // REPORT CARD
 
     private void addReportCard(
             String reportId,
@@ -825,8 +858,6 @@ public class MyReportsActivity extends AppCompatActivity {
                 dp(13),
                 dp(15)
         );
-
-        // ITEM PHOTO ON THE LEFT
 
         ImageView imageView = new ImageView(this);
 
@@ -874,8 +905,6 @@ public class MyReportsActivity extends AppCompatActivity {
         imageView.setContentDescription(itemName + " photo");
         content.addView(imageView);
 
-        // ITEM DETAILS IN THE MIDDLE
-
         LinearLayout details = new LinearLayout(this);
         details.setOrientation(LinearLayout.VERTICAL);
         details.setGravity(Gravity.CENTER_VERTICAL);
@@ -888,8 +917,6 @@ public class MyReportsActivity extends AppCompatActivity {
                 );
 
         details.setLayoutParams(detailsParams);
-
-        // ITEM TITLE
 
         TextView name = createText(itemName, 17, true);
         name.setTextColor(NAVY);
@@ -916,8 +943,6 @@ public class MyReportsActivity extends AppCompatActivity {
         ));
 
         content.addView(details);
-
-        // RIGHT SIDE: TYPE BADGE, STATUS AND VIEW BUTTON
 
         LinearLayout actions = new LinearLayout(this);
         actions.setOrientation(LinearLayout.VERTICAL);
@@ -992,7 +1017,7 @@ public class MyReportsActivity extends AppCompatActivity {
         llMyReports.addView(card);
     }
 
-    // TYPE BADGE: LOST RED, FOUND GREEN
+    // TYPE BADGE
 
     private TextView createTypeBadge(String type) {
 
@@ -1029,7 +1054,8 @@ public class MyReportsActivity extends AppCompatActivity {
         String displayStatus =
                 status == null || status.trim().isEmpty()
                         ? "PENDING"
-                        : status.replace("_", " ").toUpperCase(Locale.getDefault());
+                        : status.trim().replace("_", " ")
+                        .toUpperCase(Locale.getDefault());
 
         TextView badge = createBadge(
                 displayStatus,
@@ -1101,7 +1127,7 @@ public class MyReportsActivity extends AppCompatActivity {
         return row;
     }
 
-    // ORIGINAL METADATA ROW FOR CLAIMS AND RESPONSES
+    // METADATA ROW
 
     private LinearLayout createMetadataRow(int iconResource, String value) {
 
@@ -1153,9 +1179,12 @@ public class MyReportsActivity extends AppCompatActivity {
         return row;
     }
 
-    // FOUND RESPONSE CARD
+    // FOUND RESPONSE CARD WITH ACCEPT AND REJECT BUTTONS
 
     private void addResponseCard(
+            String responseId,
+            String finderName,
+            String finderEmail,
             String itemName,
             String location,
             String date,
@@ -1168,14 +1197,24 @@ public class MyReportsActivity extends AppCompatActivity {
         LinearLayout content = createCardContent();
 
         content.addView(createText(
-                "Finder response",
+                "Found Response",
                 18,
                 true
         ));
 
         content.addView(createSmallText(
-                "A person has reported finding: " + itemName
+                "A student has reported finding: " + itemName
         ));
+
+        content.addView(createText(
+                "Finder: " + finderName,
+                15,
+                true
+        ));
+
+        if (finderEmail != null && !finderEmail.trim().isEmpty()) {
+            content.addView(createSmallText(finderEmail));
+        }
 
         content.addView(createMetadataRow(
                 R.drawable.ic_detail_location,
@@ -1193,18 +1232,232 @@ public class MyReportsActivity extends AppCompatActivity {
                 description
         );
 
-        content.addView(createBadge(
-                "RESPONSE: " + status.toUpperCase(Locale.getDefault()),
-                getStatusBackground(status),
-                getStatusColor(status)
-        ));
+        String normalizedStatus = normalizeStatus(status);
+
+        TextView statusBadge = createBadge(
+                "RESPONSE: " + normalizedStatus,
+                getStatusBackground(normalizedStatus),
+                getStatusColor(normalizedStatus)
+        );
+
+        statusBadge.setGravity(Gravity.CENTER);
+        content.addView(statusBadge);
 
         content.addView(createSmallText(
                 "Submitted: " + formatDate(submittedAt)
         ));
 
+        // ONLY THE ORIGINAL REPORT OWNER CAN REVIEW THIS RESPONSE.
+
+        if ("PENDING".equalsIgnoreCase(normalizedStatus)
+                && responseId != null
+                && !responseId.trim().isEmpty()) {
+
+            LinearLayout buttonRow = new LinearLayout(this);
+            buttonRow.setOrientation(LinearLayout.HORIZONTAL);
+            buttonRow.setGravity(Gravity.CENTER_VERTICAL);
+
+            LinearLayout.LayoutParams rowParams =
+                    new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                    );
+
+            rowParams.setMargins(0, dp(14), 0, 0);
+            buttonRow.setLayoutParams(rowParams);
+
+            Button btnAccept = createActionButton(
+                    "✓  Accept",
+                    true
+            );
+
+            Button btnReject = createActionButton(
+                    "✕  Reject",
+                    false
+            );
+
+            LinearLayout.LayoutParams acceptParams =
+                    new LinearLayout.LayoutParams(0, dp(48), 1);
+
+            acceptParams.setMargins(0, 0, dp(7), 0);
+            btnAccept.setLayoutParams(acceptParams);
+
+            LinearLayout.LayoutParams rejectParams =
+                    new LinearLayout.LayoutParams(0, dp(48), 1);
+
+            rejectParams.setMargins(dp(7), 0, 0, 0);
+            btnReject.setLayoutParams(rejectParams);
+
+            buttonRow.addView(btnAccept);
+            buttonRow.addView(btnReject);
+
+            content.addView(buttonRow);
+
+            btnAccept.setOnClickListener(v ->
+                    confirmResponseDecision(responseId.trim(), "ACCEPTED")
+            );
+
+            btnReject.setOnClickListener(v ->
+                    confirmResponseDecision(responseId.trim(), "REJECTED")
+            );
+        }
+
         card.addView(content);
         llMyReports.addView(card);
+    }
+
+    // CONFIRM FOUND RESPONSE DECISION
+
+    private void confirmResponseDecision(
+            String responseId,
+            String decision
+    ) {
+
+        String message = "ACCEPTED".equalsIgnoreCase(decision)
+                ? "Do you want to accept this found-item response?"
+                : "Do you want to reject this found-item response?";
+
+        new AlertDialog.Builder(this)
+                .setTitle("Review Found Response")
+                .setMessage(message)
+                .setPositiveButton("Confirm", (dialog, which) -> {
+
+                    boolean updated = updateFoundResponseStatus(
+                            responseId,
+                            decision
+                    );
+
+                    if (updated) {
+
+                        Toast.makeText(
+                                this,
+                                "Response " +
+                                        decision.toLowerCase(Locale.getDefault()) +
+                                        " successfully.",
+                                Toast.LENGTH_SHORT
+                        ).show();
+
+                        loadMyReports();
+
+                    } else {
+
+                        Toast.makeText(
+                                this,
+                                "Unable to update response. Please try again.",
+                                Toast.LENGTH_SHORT
+                        ).show();
+                    }
+                })
+                .setNegativeButton("Cancel", (dialog, which) ->
+                        dialog.dismiss())
+                .show();
+    }
+
+    // UPDATE FOUND RESPONSE STATUS
+
+    private boolean updateFoundResponseStatus(
+            String responseId,
+            String newStatus
+    ) {
+
+        try {
+
+            JSONObject currentUser =
+                    UserStorage.getCurrentUser(this);
+
+            if (currentUser == null) {
+                return false;
+            }
+
+            String currentUserId =
+                    currentUser.optString("userId", "").trim();
+
+            if (currentUserId.isEmpty()) {
+                return false;
+            }
+
+            SharedPreferences preferences =
+                    getSharedPreferences(
+                            "CampusFindResponses",
+                            MODE_PRIVATE
+                    );
+
+            JSONArray responses = new JSONArray(
+                    preferences.getString("responses", "[]")
+            );
+
+            for (int i = 0; i < responses.length(); i++) {
+
+                JSONObject response =
+                        responses.optJSONObject(i);
+
+                if (response == null) {
+                    continue;
+                }
+
+                String savedResponseId =
+                        response.optString("responseId", "").trim();
+
+                if (!responseId.trim().equals(savedResponseId)) {
+                    continue;
+                }
+
+                String reportOwnerId =
+                        response.optString("reportOwnerId", "").trim();
+
+                if (!currentUserId.equals(reportOwnerId)) {
+                    return false;
+                }
+
+                String reportId =
+                        response.optString("reportId", "").trim();
+
+                JSONObject ownedReport =
+                        ReportStorage.getReportById(this, reportId);
+
+                if (ownedReport == null) {
+                    return false;
+                }
+
+                String actualOwnerId =
+                        ownedReport.optString("userId", "").trim();
+
+                String actualType =
+                        ownedReport.optString("reportType", "").trim();
+
+                if (!currentUserId.equals(actualOwnerId)
+                        || !"Lost".equalsIgnoreCase(actualType)) {
+                    return false;
+                }
+
+                String currentStatus = normalizeStatus(
+                        response.optString("status", "PENDING")
+                );
+
+                if (!"PENDING".equalsIgnoreCase(currentStatus)) {
+                    return false;
+                }
+
+                String decision = newStatus.trim().toUpperCase(Locale.ROOT);
+
+                if (!"ACCEPTED".equals(decision)
+                        && !"REJECTED".equals(decision)) {
+                    return false;
+                }
+
+                response.put("status", decision);
+                response.put("reviewedAt", System.currentTimeMillis());
+
+                return preferences.edit()
+                        .putString("responses", responses.toString())
+                        .commit();
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return false;
     }
 
     // INCOMING OWNERSHIP CLAIM CARD
@@ -1246,7 +1499,7 @@ public class MyReportsActivity extends AppCompatActivity {
                         : uniqueDetails
         );
 
-        if (imageUri != null && !imageUri.isEmpty()) {
+        if (imageUri != null && !imageUri.trim().isEmpty()) {
 
             try {
 
@@ -1283,10 +1536,12 @@ public class MyReportsActivity extends AppCompatActivity {
             }
         }
 
+        String normalizedStatus = normalizeStatus(status);
+
         TextView statusBadge = createBadge(
-                "CLAIM: " + status.toUpperCase(Locale.getDefault()),
-                getStatusBackground(status),
-                getStatusColor(status)
+                "CLAIM: " + normalizedStatus,
+                getStatusBackground(normalizedStatus),
+                getStatusColor(normalizedStatus)
         );
 
         statusBadge.setGravity(Gravity.CENTER);
@@ -1299,9 +1554,11 @@ public class MyReportsActivity extends AppCompatActivity {
                 "Submitted: " + formatDate(submittedAt)
         ));
 
-        // ACCEPT AND REJECT BUTTONS
+        // ACCEPT AND REJECT BUTTONS FOR PENDING CLAIMS.
 
-        if ("Pending".equalsIgnoreCase(status)) {
+        if ("PENDING".equalsIgnoreCase(normalizedStatus)
+                && claimId != null
+                && !claimId.trim().isEmpty()) {
 
             LinearLayout buttonRow = new LinearLayout(this);
             buttonRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -1327,21 +1584,13 @@ public class MyReportsActivity extends AppCompatActivity {
             );
 
             LinearLayout.LayoutParams acceptParams =
-                    new LinearLayout.LayoutParams(
-                            0,
-                            dp(48),
-                            1
-                    );
+                    new LinearLayout.LayoutParams(0, dp(48), 1);
 
             acceptParams.setMargins(0, 0, dp(7), 0);
             btnAccept.setLayoutParams(acceptParams);
 
             LinearLayout.LayoutParams rejectParams =
-                    new LinearLayout.LayoutParams(
-                            0,
-                            dp(48),
-                            1
-                    );
+                    new LinearLayout.LayoutParams(0, dp(48), 1);
 
             rejectParams.setMargins(dp(7), 0, 0, 0);
             btnReject.setLayoutParams(rejectParams);
@@ -1352,11 +1601,11 @@ public class MyReportsActivity extends AppCompatActivity {
             content.addView(buttonRow);
 
             btnAccept.setOnClickListener(v ->
-                    confirmClaimDecision(claimId, "Accepted")
+                    confirmClaimDecision(claimId.trim(), "Accepted")
             );
 
             btnReject.setOnClickListener(v ->
-                    confirmClaimDecision(claimId, "Rejected")
+                    confirmClaimDecision(claimId.trim(), "Rejected")
             );
         }
 
@@ -1415,7 +1664,7 @@ public class MyReportsActivity extends AppCompatActivity {
             String decision
     ) {
 
-        String message = decision.equals("Accepted")
+        String message = decision.equalsIgnoreCase("Accepted")
                 ? "Are you sure you want to accept this ownership claim?"
                 : "Are you sure you want to reject this ownership claim?";
 
@@ -1425,17 +1674,14 @@ public class MyReportsActivity extends AppCompatActivity {
                 .setPositiveButton("Confirm", (dialog, which) -> {
 
                     boolean updated =
-                            ClaimStorage.updateClaimStatus(
-                                    this,
-                                    claimId,
-                                    decision
-                            );
+                            updateIncomingClaimStatus(claimId, decision);
 
                     if (updated) {
 
                         Toast.makeText(
                                 this,
-                                "Claim " + decision.toLowerCase() +
+                                "Claim " +
+                                        decision.toLowerCase(Locale.getDefault()) +
                                         " successfully.",
                                 Toast.LENGTH_SHORT
                         ).show();
@@ -1446,14 +1692,184 @@ public class MyReportsActivity extends AppCompatActivity {
 
                         Toast.makeText(
                                 this,
-                                "Unable to update claim status.",
-                                Toast.LENGTH_SHORT
+                                "Unable to update claim. Check that you own the Found report and the claim is still pending.",
+                                Toast.LENGTH_LONG
                         ).show();
                     }
                 })
                 .setNegativeButton("Cancel", (dialog, which) ->
                         dialog.dismiss())
                 .show();
+    }
+
+    // UPDATE INCOMING CLAIM STATUS
+    // ONLY THE OWNER OF THE ORIGINAL FOUND REPORT CAN DECIDE.
+
+    private boolean updateIncomingClaimStatus(
+            String claimId,
+            String newStatus
+    ) {
+
+        try {
+
+            if (claimId == null || claimId.trim().isEmpty()
+                    || newStatus == null) {
+                return false;
+            }
+
+            String decision = newStatus.trim();
+
+            if (!"Accepted".equalsIgnoreCase(decision)
+                    && !"Rejected".equalsIgnoreCase(decision)) {
+                return false;
+            }
+
+            JSONObject currentUser =
+                    UserStorage.getCurrentUser(this);
+
+            if (currentUser == null) {
+                return false;
+            }
+
+            String currentUserId =
+                    currentUser.optString("userId", "").trim();
+
+            if (currentUserId.isEmpty()) {
+                return false;
+            }
+
+            SharedPreferences preferences =
+                    getSharedPreferences(
+                            "CampusFindClaims",
+                            MODE_PRIVATE
+                    );
+
+            JSONArray savedClaims = new JSONArray(
+                    preferences.getString("claims", "[]")
+            );
+
+            for (int i = 0; i < savedClaims.length(); i++) {
+
+                JSONObject claim = savedClaims.optJSONObject(i);
+
+                if (claim == null) {
+                    continue;
+                }
+
+                String savedClaimId =
+                        claim.optString("claimId", "").trim();
+
+                if (!claimId.trim().equals(savedClaimId)) {
+                    continue;
+                }
+
+                // GET THE ORIGINAL REPORT IDENTIFIED BY THIS CLAIM.
+
+                String reportId =
+                        claim.optString("reportId", "").trim();
+
+                if (reportId.isEmpty()) {
+                    return false;
+                }
+
+                JSONObject originalReport =
+                        ReportStorage.getReportById(this, reportId);
+
+                if (originalReport == null) {
+                    return false;
+                }
+
+                // VERIFY THE ORIGINAL REPORT IS A FOUND REPORT.
+
+                String reportType =
+                        originalReport.optString("reportType", "").trim();
+
+                if (!"Found".equalsIgnoreCase(reportType)) {
+                    return false;
+                }
+
+                // VERIFY THE CURRENT USER OWNS THE FOUND REPORT.
+
+                String reportOwnerId =
+                        originalReport.optString("userId", "").trim();
+
+                if (!currentUserId.equals(reportOwnerId)) {
+                    return false;
+                }
+
+                // VERIFY THAT THIS CLAIM BELONGS TO THE FOUND REPORT.
+
+                String claimantId =
+                        claim.optString("claimantId", "").trim();
+
+                if (claimantId.isEmpty()
+                        || claimantId.equals(currentUserId)) {
+                    return false;
+                }
+
+                // ONLY PENDING CLAIMS CAN BE REVIEWED.
+
+                String currentStatus =
+                        claim.optString("claimStatus", "Pending").trim();
+
+                if (!"Pending".equalsIgnoreCase(currentStatus)) {
+                    return false;
+                }
+
+                claim.put(
+                        "claimStatus",
+                        "Accepted".equalsIgnoreCase(decision)
+                                ? "Accepted"
+                                : "Rejected"
+                );
+
+                claim.put(
+                        "reviewedAt",
+                        System.currentTimeMillis()
+                );
+
+                // SAVE THE UPDATED CLAIM.
+
+                boolean saved = preferences.edit()
+                        .putString("claims", savedClaims.toString())
+                        .commit();
+
+                if (!saved) {
+                    return false;
+                }
+
+                // VERIFY THE UPDATED STATUS WAS SAVED.
+
+                JSONArray verifyClaims = new JSONArray(
+                        preferences.getString("claims", "[]")
+                );
+
+                for (int j = 0; j < verifyClaims.length(); j++) {
+
+                    JSONObject verifyClaim =
+                            verifyClaims.optJSONObject(j);
+
+                    if (verifyClaim == null) {
+                        continue;
+                    }
+
+                    if (claimId.trim().equals(
+                            verifyClaim.optString("claimId", "").trim())) {
+
+                        return decision.equalsIgnoreCase(
+                                verifyClaim.optString("claimStatus", "")
+                        );
+                    }
+                }
+
+                return false;
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return false;
     }
 
     // MY OWNERSHIP CLAIM CARD
@@ -1488,10 +1904,12 @@ public class MyReportsActivity extends AppCompatActivity {
                 description
         );
 
+        String normalizedStatus = normalizeStatus(status);
+
         content.addView(createBadge(
-                "CLAIM: " + status.toUpperCase(Locale.getDefault()),
-                getStatusBackground(status),
-                getStatusColor(status)
+                "CLAIM: " + normalizedStatus,
+                getStatusBackground(normalizedStatus),
+                getStatusColor(normalizedStatus)
         ));
 
         content.addView(createSmallText(
@@ -1604,18 +2022,35 @@ public class MyReportsActivity extends AppCompatActivity {
         return badge;
     }
 
+    // NORMALIZE STATUS TEXT
+
+    private String normalizeStatus(String status) {
+
+        if (status == null || status.trim().isEmpty()) {
+            return "PENDING";
+        }
+
+        return status.trim().toUpperCase(Locale.ROOT);
+    }
+
     // STATUS COLORS
 
     private int getStatusColor(String status) {
 
-        if ("ACTIVE".equalsIgnoreCase(status)
-                || "APPROVED".equalsIgnoreCase(status)
-                || "Accepted".equalsIgnoreCase(status)) {
+        String normalized = normalizeStatus(status);
+
+        if ("ACTIVE".equals(normalized)
+                || "APPROVED".equals(normalized)
+                || "ACCEPTED".equals(normalized)) {
             return GREEN;
         }
 
-        if ("Rejected".equalsIgnoreCase(status)) {
+        if ("REJECTED".equals(normalized)) {
             return RED;
+        }
+
+        if ("PENDING".equals(normalized)) {
+            return ORANGE;
         }
 
         return NAVY;
@@ -1623,20 +2058,26 @@ public class MyReportsActivity extends AppCompatActivity {
 
     private int getStatusBackground(String status) {
 
-        if ("ACTIVE".equalsIgnoreCase(status)
-                || "APPROVED".equalsIgnoreCase(status)
-                || "Accepted".equalsIgnoreCase(status)) {
+        String normalized = normalizeStatus(status);
+
+        if ("ACTIVE".equals(normalized)
+                || "APPROVED".equals(normalized)
+                || "ACCEPTED".equals(normalized)) {
             return Color.rgb(230, 246, 238);
         }
 
-        if ("Rejected".equalsIgnoreCase(status)) {
+        if ("REJECTED".equals(normalized)) {
             return Color.rgb(255, 239, 237);
+        }
+
+        if ("PENDING".equals(normalized)) {
+            return Color.rgb(255, 246, 226);
         }
 
         return LIGHT_BLUE;
     }
 
-    // LARGER OUTLINED BLUE BUTTON
+    // OUTLINED BLUE BUTTON
 
     private Button createSmallOutlineButton(String title) {
 
@@ -1665,7 +2106,7 @@ public class MyReportsActivity extends AppCompatActivity {
         return button;
     }
 
-    // ACTION BUTTONS FOR CLAIMS
+    // ACTION BUTTONS FOR CLAIMS AND RESPONSES
 
     private Button createActionButton(
             String title,

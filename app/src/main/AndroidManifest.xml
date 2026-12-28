@@ -19,37 +19,54 @@
         <activity
             android:name=".LoginActivity"
             android:exported="false" />
+
         <activity
             android:name=".HomeActivity"
             android:exported="false" />
+
         <activity
             android:name=".BrowseActivity"
             android:exported="false" />
+
         <activity
             android:name=".ItemDetailsActivity"
             android:exported="false" />
+
         <activity
             android:name=".MyReportsActivity"
             android:exported="false" />
+
         <activity
             android:name=".SubmitClaimActivity"
             android:exported="false" />
+
         <activity
             android:name=".ReportItemActivity"
             android:exported="false" />
+
         <activity
             android:name=".FoundResponseActivity"
             android:exported="false" />
+
         <activity
             android:name=".ProfileActivity"
             android:exported="false" />
+
         <activity
             android:name=".EditProfileActivity"
             android:exported="false" />
+
+        <!-- Admin Dashboard -->
         <activity
             android:name=".AdminDashboardActivity"
             android:exported="false" />
 
+        <!-- Admin Reports -->
+        <activity
+            android:name=".AdminReportsActivity"
+            android:exported="false" />
+
+        <!-- Launcher -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -57,6 +74,7 @@
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
