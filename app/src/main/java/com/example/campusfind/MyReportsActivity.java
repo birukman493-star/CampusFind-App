@@ -534,6 +534,31 @@ public class MyReportsActivity extends AppCompatActivity {
                                                 ""
                                         );
 
+                                // GET FINDER PHONE FROM RESPONSE
+
+                                String finderPhone =
+                                        response.optString(
+                                                "finderPhone",
+                                                ""
+                                        ).trim();
+
+                                // FALLBACK: GET PHONE FROM FINDER PROFILE
+
+                                String finderId =
+                                        response.optString(
+                                                "finderId",
+                                                ""
+                                        ).trim();
+
+                                if (finderPhone.isEmpty()
+                                        && !finderId.isEmpty()) {
+
+                                    finderPhone =
+                                            getFinderPhoneFromUserStorage(
+                                                    finderId
+                                            );
+                                }
+
                                 String foundLocation =
                                         response.optString("foundLocation");
 
@@ -556,6 +581,7 @@ public class MyReportsActivity extends AppCompatActivity {
                                         responseId,
                                         finderName,
                                         finderEmail,
+                                        finderPhone,
                                         itemName,
                                         foundLocation,
                                         foundDate,
@@ -736,6 +762,54 @@ public class MyReportsActivity extends AppCompatActivity {
                     "You haven't submitted any reports yet."
             );
         }
+    }
+
+    // GET FINDER PHONE FROM SAVED USER PROFILE
+
+    private String getFinderPhoneFromUserStorage(String finderId) {
+
+        if (finderId == null || finderId.trim().isEmpty()) {
+            return "";
+        }
+
+        try {
+
+            SharedPreferences userPreferences =
+                    getSharedPreferences(
+                            "CampusFindUsers",
+                            MODE_PRIVATE
+                    );
+
+            String savedUsers =
+                    userPreferences.getString("users", "[]");
+
+            JSONArray users = new JSONArray(savedUsers);
+
+            for (int i = 0; i < users.length(); i++) {
+
+                JSONObject user = users.optJSONObject(i);
+
+                if (user == null) {
+                    continue;
+                }
+
+                String userId =
+                        user.optString("userId", "").trim();
+
+                if (finderId.trim().equals(userId)) {
+
+                    return user.optString(
+                            "phone",
+                            ""
+                    ).trim();
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return "";
     }
 
     // SECTION TITLE
@@ -1185,6 +1259,7 @@ public class MyReportsActivity extends AppCompatActivity {
             String responseId,
             String finderName,
             String finderEmail,
+            String finderPhone,
             String itemName,
             String location,
             String date,
@@ -1213,8 +1288,19 @@ public class MyReportsActivity extends AppCompatActivity {
         ));
 
         if (finderEmail != null && !finderEmail.trim().isEmpty()) {
-            content.addView(createSmallText(finderEmail));
+            content.addView(createSmallText(
+                    "Email: " + finderEmail
+            ));
         }
+
+        // DISPLAY FINDER PHONE NUMBER
+
+        content.addView(createSmallText(
+                "Phone: " +
+                        (finderPhone == null || finderPhone.trim().isEmpty()
+                                ? "Not provided"
+                                : finderPhone.trim())
+        ));
 
         content.addView(createMetadataRow(
                 R.drawable.ic_detail_location,
@@ -1314,7 +1400,7 @@ public class MyReportsActivity extends AppCompatActivity {
     ) {
 
         String message = "ACCEPTED".equalsIgnoreCase(decision)
-                ? "Do you want to accept this found-item response?"
+                ? "Do you want to accept this found-item response? The Lost report will be marked as claimed and removed from Home and Browse."
                 : "Do you want to reject this found-item response?";
 
         new AlertDialog.Builder(this)
@@ -1343,8 +1429,8 @@ public class MyReportsActivity extends AppCompatActivity {
 
                         Toast.makeText(
                                 this,
-                                "Unable to update response. Please try again.",
-                                Toast.LENGTH_SHORT
+                                "Unable to update response. Make sure the Lost report is approved and the response is still pending.",
+                                Toast.LENGTH_LONG
                         ).show();
                     }
                 })
@@ -1361,6 +1447,18 @@ public class MyReportsActivity extends AppCompatActivity {
     ) {
 
         try {
+
+            if (responseId == null || responseId.trim().isEmpty()
+                    || newStatus == null) {
+                return false;
+            }
+
+            String decision = newStatus.trim().toUpperCase(Locale.ROOT);
+
+            if (!"ACCEPTED".equals(decision)
+                    && !"REJECTED".equals(decision)) {
+                return false;
+            }
 
             JSONObject currentUser =
                     UserStorage.getCurrentUser(this);
@@ -1402,6 +1500,8 @@ public class MyReportsActivity extends AppCompatActivity {
                     continue;
                 }
 
+                // VERIFY RESPONSE OWNER
+
                 String reportOwnerId =
                         response.optString("reportOwnerId", "").trim();
 
@@ -1409,8 +1509,14 @@ public class MyReportsActivity extends AppCompatActivity {
                     return false;
                 }
 
+                // GET ORIGINAL LOST REPORT
+
                 String reportId =
                         response.optString("reportId", "").trim();
+
+                if (reportId.isEmpty()) {
+                    return false;
+                }
 
                 JSONObject ownedReport =
                         ReportStorage.getReportById(this, reportId);
@@ -1418,6 +1524,8 @@ public class MyReportsActivity extends AppCompatActivity {
                 if (ownedReport == null) {
                     return false;
                 }
+
+                // VERIFY ORIGINAL REPORT OWNER AND TYPE
 
                 String actualOwnerId =
                         ownedReport.optString("userId", "").trim();
@@ -1430,6 +1538,8 @@ public class MyReportsActivity extends AppCompatActivity {
                     return false;
                 }
 
+                // ONLY PENDING RESPONSES CAN BE REVIEWED
+
                 String currentStatus = normalizeStatus(
                         response.optString("status", "PENDING")
                 );
@@ -1438,12 +1548,23 @@ public class MyReportsActivity extends AppCompatActivity {
                     return false;
                 }
 
-                String decision = newStatus.trim().toUpperCase(Locale.ROOT);
+                // ACCEPTING REQUIRES THE ORIGINAL LOST REPORT
+                // TO BE APPROVED AND SUCCESSFULLY MARKED CLAIMED.
 
-                if (!"ACCEPTED".equals(decision)
-                        && !"REJECTED".equals(decision)) {
-                    return false;
+                if ("ACCEPTED".equals(decision)) {
+
+                    boolean reportClaimed =
+                            ReportStorage.markLostReportClaimed(
+                                    this,
+                                    reportId
+                            );
+
+                    if (!reportClaimed) {
+                        return false;
+                    }
                 }
+
+                // REJECTING DOES NOT CHANGE THE ORIGINAL REPORT STATUS.
 
                 response.put("status", decision);
                 response.put("reviewedAt", System.currentTimeMillis());
@@ -1665,7 +1786,7 @@ public class MyReportsActivity extends AppCompatActivity {
     ) {
 
         String message = decision.equalsIgnoreCase("Accepted")
-                ? "Are you sure you want to accept this ownership claim?"
+                ? "Are you sure you want to accept this ownership claim? The Found report will be marked as claimed and removed from Home and Browse."
                 : "Are you sure you want to reject this ownership claim?";
 
         new AlertDialog.Builder(this)
@@ -1692,7 +1813,7 @@ public class MyReportsActivity extends AppCompatActivity {
 
                         Toast.makeText(
                                 this,
-                                "Unable to update claim. Check that you own the Found report and the claim is still pending.",
+                                "Unable to update claim. Check that you own the Found report, the report is approved, and the claim is still pending.",
                                 Toast.LENGTH_LONG
                         ).show();
                     }
@@ -1815,6 +1936,23 @@ public class MyReportsActivity extends AppCompatActivity {
                 if (!"Pending".equalsIgnoreCase(currentStatus)) {
                     return false;
                 }
+
+                // WHEN ACCEPTED, MARK THE ORIGINAL FOUND REPORT CLAIMED.
+
+                if ("Accepted".equalsIgnoreCase(decision)) {
+
+                    boolean reportClaimed =
+                            ReportStorage.markFoundReportClaimed(
+                                    this,
+                                    reportId
+                            );
+
+                    if (!reportClaimed) {
+                        return false;
+                    }
+                }
+
+                // UPDATE THE CLAIM STATUS.
 
                 claim.put(
                         "claimStatus",

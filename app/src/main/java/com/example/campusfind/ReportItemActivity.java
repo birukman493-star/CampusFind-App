@@ -102,7 +102,6 @@ public class ReportItemActivity extends AppCompatActivity {
 
         ivPhotoPreview = findViewById(R.id.iv_item_photo_preview);
 
-        // Add this ID to the title TextView in activity_report_item.xml.
         tvReportTitle = findViewById(R.id.tv_report_title);
     }
 

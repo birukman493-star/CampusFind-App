@@ -198,10 +198,7 @@
                 </LinearLayout>
             </FrameLayout>
 
-            <!-- ================================= -->
-            <!-- REPORT LOST / REPORT FOUND        -->
-            <!-- ================================= -->
-
+            <!-- REPORT LOST / REPORT FOUND -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -230,7 +227,6 @@
                         android:padding="12dp"
                         android:gravity="center_vertical">
 
-                        <!-- LOST ICON AND TEXT -->
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -283,7 +279,6 @@
 
                         </LinearLayout>
 
-                        <!-- LOST BUTTON -->
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_report_lost"
                             android:layout_width="match_parent"
@@ -325,7 +320,6 @@
                         android:padding="12dp"
                         android:gravity="center_vertical">
 
-                        <!-- FOUND ICON AND TEXT -->
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -378,7 +372,6 @@
 
                         </LinearLayout>
 
-                        <!-- FOUND BUTTON -->
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_report_found"
                             android:layout_width="match_parent"
@@ -441,8 +434,17 @@
 
             </LinearLayout>
 
-            <!-- RECENT ITEMS EMPTY STATE -->
+            <!-- DYNAMIC RECENT REPORTS -->
+            <LinearLayout
+                android:id="@+id/layout_recent_reports"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="2dp"/>
+
+            <!-- EMPTY STATE -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/tv_home_empty"
                 android:layout_width="match_parent"
                 android:layout_height="105dp"
                 android:layout_marginStart="20dp"
@@ -472,7 +474,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:layout_marginStart="13dp"
-                        android:text="Recently reported items will appear here."
+                        android:text="No approved reports available yet."
                         android:textColor="#718096"
                         android:textSize="13sp"/>
 
@@ -515,9 +517,10 @@
                             android:contentDescription="Total reports"/>
 
                         <TextView
+                            android:id="@+id/tv_home_total_reports"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="24"
+                            android:text="0"
                             android:textColor="#103879"
                             android:textSize="22sp"
                             android:textStyle="bold"/>
@@ -536,7 +539,7 @@
                         android:layout_height="65dp"
                         android:background="#DCE5F2"/>
 
-                    <!-- ACTIVE REPORTS -->
+                    <!-- APPROVED LOST -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -548,12 +551,13 @@
                             android:layout_width="34dp"
                             android:layout_height="34dp"
                             android:src="@drawable/ic_found_item"
-                            android:contentDescription="Active reports"/>
+                            android:contentDescription="Approved lost reports"/>
 
                         <TextView
+                            android:id="@+id/tv_home_active_lost"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="8"
+                            android:text="0"
                             android:textColor="#103879"
                             android:textSize="22sp"
                             android:textStyle="bold"/>
@@ -561,7 +565,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Active Reports"
+                            android:text="Approved Lost"
                             android:textColor="#526582"
                             android:textSize="10sp"/>
 
@@ -572,7 +576,7 @@
                         android:layout_height="65dp"
                         android:background="#DCE5F2"/>
 
-                    <!-- COMMUNITY -->
+                    <!-- APPROVED FOUND -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -584,12 +588,13 @@
                             android:layout_width="34dp"
                             android:layout_height="34dp"
                             android:src="@drawable/ic_community"
-                            android:contentDescription="Community help"/>
+                            android:contentDescription="Approved found reports"/>
 
                         <TextView
+                            android:id="@+id/tv_home_approved_found"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="1.2K+"
+                            android:text="0"
                             android:textColor="#103879"
                             android:textSize="22sp"
                             android:textStyle="bold"/>
@@ -597,7 +602,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Community Help"
+                            android:text="Approved Found"
                             android:textColor="#526582"
                             android:textSize="10sp"/>
 

@@ -217,19 +217,19 @@ public class AdminDashboardActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
-        // MANAGE CLAIMS - NEXT IMPLEMENTATION
+        // MANAGE CLAIMS
 
         btnManageClaims.setOnClickListener(v ->
                 showComingSoon("Manage Claims")
         );
 
-        // FOUND RESPONSES - NEXT IMPLEMENTATION
+        // FOUND RESPONSES
 
         btnFoundResponses.setOnClickListener(v ->
                 showComingSoon("Found Responses")
         );
 
-        // MANAGE STUDENTS - NEXT IMPLEMENTATION
+        // MANAGE STUDENTS
 
         btnManageStudents.setOnClickListener(v ->
                 showComingSoon("Manage Students")

@@ -19,11 +19,11 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.textfield.TextInputEditText;
 
@@ -32,20 +32,33 @@ import org.json.JSONObject;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
 public class BrowseActivity extends AppCompatActivity {
 
     private TextInputEditText etBrowseSearch;
-    private ChipGroup chipGroupStatus;
-    private ChipGroup chipGroupCategories;
+    private com.google.android.material.chip.ChipGroup chipGroupStatus;
+    private com.google.android.material.chip.ChipGroup chipGroupCategories;
     private LinearLayout llBrowseItems;
     private TextView tvBrowseEmpty;
+    private TextView tvBrowseResultsLabel;
     private BottomNavigationView bottomNavigation;
     private FloatingActionButton btnNavReport;
+    private com.google.android.material.chip.Chip chipMore;
 
     private final List<Item> allItems = new ArrayList<>();
+
+    private String selectedMoreCategory = "";
+    private boolean moreDialogShowing = false;
+
+    private final String[] moreCategories = {
+            "Documents",
+            "Accessories",
+            "Clothing",
+            "Other"
+    };
 
     private final int navy = 0xFF073F91;
     private final int blue = 0xFF1260C5;
@@ -81,18 +94,22 @@ public class BrowseActivity extends AppCompatActivity {
     // INITIALIZE VIEWS
 
     private void initializeViews() {
+
         etBrowseSearch = findViewById(R.id.et_browse_search);
         chipGroupStatus = findViewById(R.id.chip_group_status);
         chipGroupCategories = findViewById(R.id.chip_group_categories);
         llBrowseItems = findViewById(R.id.ll_browse_items);
         tvBrowseEmpty = findViewById(R.id.tv_browse_empty);
+        tvBrowseResultsLabel = findViewById(R.id.tv_browse_results_label);
         bottomNavigation = findViewById(R.id.bottom_navigation);
         btnNavReport = findViewById(R.id.btn_nav_report);
+        chipMore = findViewById(R.id.chip_more);
     }
 
     // LOAD REPORTS
 
     private void refreshItems() {
+
         allItems.clear();
         loadSavedReports();
         filterItems();
@@ -109,6 +126,7 @@ public class BrowseActivity extends AppCompatActivity {
         for (int i = 0; i < reports.length(); i++) {
 
             try {
+
                 JSONObject report = reports.getJSONObject(i);
 
                 String name = report.optString("itemName", "");
@@ -134,35 +152,49 @@ public class BrowseActivity extends AppCompatActivity {
                 String photoPath =
                         report.optString("photoPath", "");
 
-                boolean isLost =
-                        type.equalsIgnoreCase("Lost")
-                                && reportStatus.equalsIgnoreCase("ACTIVE");
+                long submittedAt = report.optLong("submittedAt", 0L);
 
-                boolean isApprovedFound =
-                        type.equalsIgnoreCase("Found")
-                                && reportStatus.equalsIgnoreCase("APPROVED");
+                // EXCLUDE CLAIMED REPORTS.
 
-                if (reportId.isEmpty()) {
+                if ("CLAIMED".equalsIgnoreCase(reportStatus)) {
                     continue;
                 }
 
-                if (isLost || isApprovedFound) {
-                    allItems.add(new Item(
-                            name,
-                            category,
-                            type,
-                            location,
-                            date,
-                            description,
-                            reportId,
-                            photoPath
-                    ));
+                // ONLY APPROVED LOST AND FOUND REPORTS.
+
+                boolean isApprovedReport =
+                        (type.equalsIgnoreCase("Lost")
+                                || type.equalsIgnoreCase("Found"))
+                                && reportStatus.equalsIgnoreCase("APPROVED");
+
+                if (!isApprovedReport || reportId.isEmpty()) {
+                    continue;
                 }
+
+                allItems.add(new Item(
+                        name,
+                        category,
+                        type,
+                        location,
+                        date,
+                        description,
+                        reportId,
+                        photoPath,
+                        submittedAt
+                ));
 
             } catch (Exception e) {
                 e.printStackTrace();
             }
         }
+
+        // NEWEST REPORTS FIRST.
+
+        Collections.sort(
+                allItems,
+                (first, second) ->
+                        Long.compare(second.submittedAt, first.submittedAt)
+        );
     }
 
     // SEARCH
@@ -197,9 +229,66 @@ public class BrowseActivity extends AppCompatActivity {
         );
 
         chipGroupCategories.setOnCheckedStateChangeListener(
-                (group, checkedIds) -> filterItems()
+                (group, checkedIds) -> {
+
+                    int selectedCategory =
+                            chipGroupCategories.getCheckedChipId();
+
+                    if (selectedCategory == R.id.chip_more) {
+
+                        if (!moreDialogShowing) {
+                            showMoreCategories();
+                        }
+
+                    } else {
+
+                        selectedMoreCategory = "";
+                        filterItems();
+                    }
+                }
         );
     }
+
+    // MORE CATEGORY DIALOG
+
+    private void showMoreCategories() {
+
+        if (moreDialogShowing || chipMore == null) {
+            return;
+        }
+
+        moreDialogShowing = true;
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Select Category")
+                .setItems(moreCategories, (dialogInterface, which) -> {
+
+                    selectedMoreCategory = moreCategories[which];
+
+                    filterItems();
+                })
+                .setOnCancelListener(dialogInterface -> {
+
+                    selectedMoreCategory = "";
+
+                    if (chipGroupCategories.getCheckedChipId()
+                            == R.id.chip_more) {
+
+                        chipGroupCategories.clearCheck();
+                    }
+
+                    filterItems();
+                })
+                .create();
+
+        dialog.setOnDismissListener(dialogInterface ->
+                moreDialogShowing = false
+        );
+
+        dialog.show();
+    }
+
+    // APPLY SEARCH AND FILTERS
 
     private void filterItems() {
 
@@ -222,22 +311,32 @@ public class BrowseActivity extends AppCompatActivity {
         String statusFilter = "";
 
         if (selectedStatus == R.id.chip_lost) {
+
             statusFilter = "Lost";
+
         } else if (selectedStatus == R.id.chip_found) {
+
             statusFilter = "Found";
         }
 
         String categoryFilter = "";
 
         if (selectedCategory == R.id.chip_bags) {
+
             categoryFilter = "Accessories";
 
         } else if (selectedCategory == R.id.chip_phones
                 || selectedCategory == R.id.chip_laptops) {
+
             categoryFilter = "Electronics";
 
         } else if (selectedCategory == R.id.chip_books) {
+
             categoryFilter = "Books";
+
+        } else if (selectedCategory == R.id.chip_more) {
+
+            categoryFilter = selectedMoreCategory;
         }
 
         for (Item item : allItems) {
@@ -270,6 +369,17 @@ public class BrowseActivity extends AppCompatActivity {
     private void displayItems(List<Item> items) {
 
         llBrowseItems.removeAllViews();
+
+        if (tvBrowseResultsLabel != null) {
+
+            int count = items.size();
+
+            tvBrowseResultsLabel.setText(
+                    count == 1
+                            ? "1 item found"
+                            : count + " items found"
+            );
+        }
 
         if (items.isEmpty()) {
 
@@ -360,8 +470,11 @@ public class BrowseActivity extends AppCompatActivity {
         Bitmap bitmap = decodeItemPhoto(item.photoPath);
 
         if (bitmap != null) {
+
             photo.setImageBitmap(bitmap);
+
         } else {
+
             photo.setImageResource(R.drawable.ic_item_placeholder);
             photo.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
             photo.setPadding(dp(24), dp(24), dp(24), dp(24));
@@ -758,7 +871,7 @@ public class BrowseActivity extends AppCompatActivity {
         }
     }
 
-    // MODERN CREATE REPORT DIALOG
+    // CREATE REPORT DIALOG
 
     private void showReportOptions() {
 
@@ -778,29 +891,25 @@ public class BrowseActivity extends AppCompatActivity {
                 dialog.findViewById(R.id.btn_cancel_report);
 
         if (btnLost == null || btnFound == null || btnCancel == null) {
+
             Toast.makeText(
                     this,
                     "Unable to open report options.",
                     Toast.LENGTH_SHORT
             ).show();
+
             return;
         }
-
-        // LOST ITEM
 
         btnLost.setOnClickListener(v -> {
             dialog.dismiss();
             openReport("Lost");
         });
 
-        // FOUND ITEM
-
         btnFound.setOnClickListener(v -> {
             dialog.dismiss();
             openReport("Found");
         });
-
-        // CANCEL
 
         btnCancel.setOnClickListener(v -> dialog.dismiss());
 
@@ -863,6 +972,7 @@ public class BrowseActivity extends AppCompatActivity {
         String description;
         String reportId;
         String photoPath;
+        long submittedAt;
 
         Item(
                 String name,
@@ -872,7 +982,8 @@ public class BrowseActivity extends AppCompatActivity {
                 String date,
                 String description,
                 String reportId,
-                String photoPath
+                String photoPath,
+                long submittedAt
         ) {
 
             this.name = name == null ? "" : name;
@@ -883,6 +994,7 @@ public class BrowseActivity extends AppCompatActivity {
             this.description = description == null ? "" : description;
             this.reportId = reportId == null ? "" : reportId;
             this.photoPath = photoPath == null ? "" : photoPath;
+            this.submittedAt = submittedAt;
         }
     }
 }

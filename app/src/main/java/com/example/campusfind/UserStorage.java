@@ -2,12 +2,14 @@ package com.example.campusfind;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.util.Base64;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.util.Base64;
+import java.util.Locale;
 import java.util.UUID;
 
 import javax.crypto.SecretKeyFactory;
@@ -19,64 +21,152 @@ public class UserStorage {
     private static final String USERS_KEY = "users";
 
     private static final String SESSION_PREFS = "CampusFindSession";
-    private static final String SESSION_EMAIL = "current_user_email";
+    private static final String SESSION_KEY = "current_user_email";
+
+    private static final String ADMIN_REPAIR_PREFS = "CampusFindAdminRepair";
+    private static final String ADMIN_REPAIR_KEY = "credentials_repaired";
 
     private static final int ITERATIONS = 100000;
     private static final int KEY_LENGTH = 256;
+    private static final int SALT_LENGTH = 16;
 
-    // Create the initial administrator account once.
+    // Create the initial administrator if it does not exist.
     public static boolean createInitialAdmin(Context context) {
 
-        String adminEmail = "admin@gmail.com";
-        String adminPassword = "admin123";
+        if (context == null) {
+            return false;
+        }
 
         try {
-            SharedPreferences prefs = context.getSharedPreferences(
-                    USER_PREFS, Context.MODE_PRIVATE);
+            JSONArray users = getUsers(context);
 
-            JSONArray users = new JSONArray(
-                    prefs.getString(USERS_KEY, "[]"));
-
-            // Check whether this admin account already exists.
             for (int i = 0; i < users.length(); i++) {
-                JSONObject user = users.getJSONObject(i);
 
-                if (adminEmail.equalsIgnoreCase(
-                        user.optString("email"))) {
+                JSONObject user = users.optJSONObject(i);
 
-                    // Never promote an existing student account.
-                    return "ADMIN".equalsIgnoreCase(
-                            user.optString("role", "USER"));
+                if (user == null) {
+                    continue;
                 }
 
-                // Do not create another admin if one already exists.
-                if ("ADMIN".equalsIgnoreCase(
-                        user.optString("role", "USER"))) {
-                    return false;
+                if ("admin@gmail.com".equalsIgnoreCase(
+                        user.optString("email", "").trim())) {
+
+                    return "ADMIN".equalsIgnoreCase(
+                            user.optString("role", "")
+                    );
                 }
             }
 
-            byte[] salt = new byte[16];
-            new SecureRandom().nextBytes(salt);
+            // Do not create a second administrator.
+            for (int i = 0; i < users.length(); i++) {
 
-            byte[] passwordHash = hashPassword(adminPassword, salt);
+                JSONObject user = users.optJSONObject(i);
+
+                if (user != null &&
+                        "ADMIN".equalsIgnoreCase(
+                                user.optString("role", ""))) {
+                    return true;
+                }
+            }
+
+            String salt = generateSalt();
+            String hashedPassword = hashPassword("admin123", salt);
 
             JSONObject admin = new JSONObject();
 
             admin.put("userId", UUID.randomUUID().toString());
             admin.put("fullName", "CampusFind Administrator");
-            admin.put("email", adminEmail);
+            admin.put("email", "admin@gmail.com");
             admin.put("phone", "");
-            admin.put("passwordSalt",
-                    Base64.encodeToString(salt, Base64.NO_WRAP));
-            admin.put("passwordHash",
-                    Base64.encodeToString(passwordHash, Base64.NO_WRAP));
+            admin.put("password", hashedPassword);
+            admin.put("salt", salt);
             admin.put("role", "ADMIN");
 
             users.put(admin);
 
-            return prefs.edit()
-                    .putString(USERS_KEY, users.toString())
+            return saveUsers(context, users);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    // Repair the initial administrator credentials once.
+    // Development recovery method.
+    public static boolean repairInitialAdminCredentialsOnce(Context context) {
+
+        if (context == null) {
+            return false;
+        }
+
+        SharedPreferences repairPreferences =
+                context.getSharedPreferences(
+                        ADMIN_REPAIR_PREFS,
+                        Context.MODE_PRIVATE
+                );
+
+        if (repairPreferences.getBoolean(ADMIN_REPAIR_KEY, false)) {
+            return true;
+        }
+
+        try {
+            JSONArray users = getUsers(context);
+
+            JSONObject admin = null;
+
+            for (int i = 0; i < users.length(); i++) {
+
+                JSONObject user = users.optJSONObject(i);
+
+                if (user != null &&
+                        "admin@gmail.com".equalsIgnoreCase(
+                                user.optString("email", "").trim())) {
+
+                    admin = user;
+                    break;
+                }
+            }
+
+            if (admin == null) {
+
+                admin = new JSONObject();
+
+                admin.put(
+                        "userId",
+                        UUID.randomUUID().toString()
+                );
+
+                admin.put(
+                        "fullName",
+                        "CampusFind Administrator"
+                );
+
+                admin.put("email", "admin@gmail.com");
+                admin.put("phone", "");
+
+                users.put(admin);
+            }
+
+            String salt = generateSalt();
+            String hashedPassword = hashPassword("admin123", salt);
+
+            admin.put("password", hashedPassword);
+            admin.put("salt", salt);
+            admin.put("role", "ADMIN");
+
+            if (admin.optString("userId", "").trim().isEmpty()) {
+                admin.put("userId", UUID.randomUUID().toString());
+            }
+
+            boolean saved = saveUsers(context, users);
+
+            if (!saved) {
+                return false;
+            }
+
+            return repairPreferences.edit()
+                    .putBoolean(ADMIN_REPAIR_KEY, true)
                     .commit();
 
         } catch (Exception e) {
@@ -93,50 +183,58 @@ public class UserStorage {
             String phone,
             String password) {
 
+        if (context == null ||
+                fullName == null ||
+                email == null ||
+                phone == null ||
+                password == null) {
+            return false;
+        }
+
         try {
-            email = email.trim().toLowerCase();
+            fullName = fullName.trim();
+            email = email.trim().toLowerCase(Locale.ROOT);
+            phone = phone.trim();
 
-            SharedPreferences prefs = context.getSharedPreferences(
-                    USER_PREFS, Context.MODE_PRIVATE);
+            if (fullName.isEmpty() ||
+                    email.isEmpty() ||
+                    password.isEmpty()) {
+                return false;
+            }
 
-            JSONArray users = new JSONArray(
-                    prefs.getString(USERS_KEY, "[]"));
+            JSONArray users = getUsers(context);
 
             // Prevent duplicate email registration.
             for (int i = 0; i < users.length(); i++) {
-                JSONObject user = users.getJSONObject(i);
 
-                if (email.equalsIgnoreCase(user.optString("email"))) {
+                JSONObject existingUser = users.optJSONObject(i);
+
+                if (existingUser == null) {
+                    continue;
+                }
+
+                if (email.equalsIgnoreCase(
+                        existingUser.optString("email", "").trim())) {
                     return false;
                 }
             }
 
-            byte[] salt = new byte[16];
-            new SecureRandom().nextBytes(salt);
+            String salt = generateSalt();
+            String hashedPassword = hashPassword(password, salt);
 
-            byte[] passwordHash = hashPassword(password, salt);
+            JSONObject user = new JSONObject();
 
-            JSONObject newUser = new JSONObject();
+            user.put("userId", UUID.randomUUID().toString());
+            user.put("fullName", fullName);
+            user.put("email", email);
+            user.put("phone", phone);
+            user.put("password", hashedPassword);
+            user.put("salt", salt);
+            user.put("role", "USER");
 
-            newUser.put("userId", UUID.randomUUID().toString());
-            newUser.put("fullName", fullName.trim());
-            newUser.put("email", email);
-            newUser.put("phone", phone.trim());
+            users.put(user);
 
-            newUser.put("passwordSalt",
-                    Base64.encodeToString(salt, Base64.NO_WRAP));
-
-            newUser.put("passwordHash",
-                    Base64.encodeToString(passwordHash, Base64.NO_WRAP));
-
-            // Public registration always creates a student account.
-            newUser.put("role", "USER");
-
-            users.put(newUser);
-
-            return prefs.edit()
-                    .putString(USERS_KEY, users.toString())
-                    .commit();
+            return saveUsers(context, users);
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -144,52 +242,70 @@ public class UserStorage {
         }
     }
 
-    // Verify login credentials and save the session.
+    // Login using email and password.
     public static boolean loginUser(
             Context context,
             String email,
             String password) {
 
+        if (context == null ||
+                email == null ||
+                password == null) {
+            return false;
+        }
+
         try {
-            email = email.trim().toLowerCase();
+            email = email.trim().toLowerCase(Locale.ROOT);
 
-            SharedPreferences prefs = context.getSharedPreferences(
-                    USER_PREFS, Context.MODE_PRIVATE);
-
-            JSONArray users = new JSONArray(
-                    prefs.getString(USERS_KEY, "[]"));
+            JSONArray users = getUsers(context);
 
             for (int i = 0; i < users.length(); i++) {
 
-                JSONObject user = users.getJSONObject(i);
+                JSONObject user = users.optJSONObject(i);
 
-                if (email.equalsIgnoreCase(user.optString("email"))) {
+                if (user == null) {
+                    continue;
+                }
 
-                    byte[] salt = Base64.decode(
-                            user.getString("passwordSalt"),
-                            Base64.NO_WRAP);
+                String savedEmail =
+                        user.optString("email", "").trim();
 
-                    byte[] storedHash = Base64.decode(
-                            user.getString("passwordHash"),
-                            Base64.NO_WRAP);
+                if (!email.equalsIgnoreCase(savedEmail)) {
+                    continue;
+                }
 
-                    byte[] enteredHash = hashPassword(password, salt);
+                String savedSalt = user.optString("salt", "");
+                String savedPassword = user.optString("password", "");
 
-                    if (java.security.MessageDigest.isEqual(
-                            storedHash, enteredHash)) {
+                // Skip invalid records and continue checking.
+                if (savedSalt.isEmpty() || savedPassword.isEmpty()) {
+                    continue;
+                }
 
-                        SharedPreferences session = context
-                                .getSharedPreferences(
+                try {
+                    String enteredPassword =
+                            hashPassword(password, savedSalt);
+
+                    if (constantTimeEquals(
+                            enteredPassword,
+                            savedPassword)) {
+
+                        SharedPreferences session =
+                                context.getSharedPreferences(
                                         SESSION_PREFS,
-                                        Context.MODE_PRIVATE);
+                                        Context.MODE_PRIVATE
+                                );
 
                         return session.edit()
-                                .putString(SESSION_EMAIL, email)
+                                .putString(SESSION_KEY, savedEmail)
                                 .commit();
                     }
 
-                    return false;
+                } catch (Exception passwordError) {
+                    passwordError.printStackTrace();
                 }
+
+                // Do not stop here. Check any other matching records.
             }
 
         } catch (Exception e) {
@@ -202,27 +318,37 @@ public class UserStorage {
     // Get the currently logged-in user.
     public static JSONObject getCurrentUser(Context context) {
 
+        if (context == null) {
+            return null;
+        }
+
         try {
-            SharedPreferences session = context.getSharedPreferences(
-                    SESSION_PREFS, Context.MODE_PRIVATE);
+            SharedPreferences session =
+                    context.getSharedPreferences(
+                            SESSION_PREFS,
+                            Context.MODE_PRIVATE
+                    );
 
-            String email = session.getString(SESSION_EMAIL, null);
+            String currentEmail =
+                    session.getString(SESSION_KEY, "");
 
-            if (email == null) {
+            if (currentEmail == null ||
+                    currentEmail.trim().isEmpty()) {
                 return null;
             }
 
-            SharedPreferences prefs = context.getSharedPreferences(
-                    USER_PREFS, Context.MODE_PRIVATE);
-
-            JSONArray users = new JSONArray(
-                    prefs.getString(USERS_KEY, "[]"));
+            JSONArray users = getUsers(context);
 
             for (int i = 0; i < users.length(); i++) {
 
-                JSONObject user = users.getJSONObject(i);
+                JSONObject user = users.optJSONObject(i);
 
-                if (email.equalsIgnoreCase(user.optString("email"))) {
+                if (user == null) {
+                    continue;
+                }
+
+                if (currentEmail.equalsIgnoreCase(
+                        user.optString("email", "").trim())) {
                     return user;
                 }
             }
@@ -234,6 +360,43 @@ public class UserStorage {
         return null;
     }
 
+    // Check whether a report belongs to an existing registered user.
+    public static boolean userExistsById(
+            Context context,
+            String userId) {
+
+        if (context == null ||
+                userId == null ||
+                userId.trim().isEmpty()) {
+            return false;
+        }
+
+        try {
+            JSONArray users = getUsers(context);
+
+            for (int i = 0; i < users.length(); i++) {
+
+                JSONObject user = users.optJSONObject(i);
+
+                if (user == null) {
+                    continue;
+                }
+
+                String savedUserId =
+                        user.optString("userId", "").trim();
+
+                if (userId.trim().equals(savedUserId)) {
+                    return true;
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
     // Update the currently logged-in user's profile.
     public static boolean updateCurrentUser(
             Context context,
@@ -241,89 +404,169 @@ public class UserStorage {
             String email,
             String phone) {
 
+        if (context == null ||
+                fullName == null ||
+                email == null ||
+                phone == null) {
+            return false;
+        }
+
         try {
+            JSONObject currentUser = getCurrentUser(context);
+
+            if (currentUser == null) {
+                return false;
+            }
+
             fullName = fullName.trim();
-            email = email.trim().toLowerCase();
+            email = email.trim().toLowerCase(Locale.ROOT);
             phone = phone.trim();
 
             if (fullName.isEmpty() || email.isEmpty()) {
                 return false;
             }
 
-            SharedPreferences session = context.getSharedPreferences(
-                    SESSION_PREFS, Context.MODE_PRIVATE);
+            String currentUserId =
+                    currentUser.optString("userId", "");
 
-            String currentEmail = session.getString(SESSION_EMAIL, null);
-
-            if (currentEmail == null) {
+            if (currentUserId.isEmpty()) {
                 return false;
             }
 
-            SharedPreferences prefs = context.getSharedPreferences(
-                    USER_PREFS, Context.MODE_PRIVATE);
+            JSONArray users = getUsers(context);
 
-            JSONArray users = new JSONArray(
-                    prefs.getString(USERS_KEY, "[]"));
-
-            int currentUserIndex = -1;
-
+            // Prevent another account from using this email.
             for (int i = 0; i < users.length(); i++) {
 
-                JSONObject user = users.getJSONObject(i);
+                JSONObject user = users.optJSONObject(i);
 
-                if (currentEmail.equalsIgnoreCase(
-                        user.optString("email"))) {
-                    currentUserIndex = i;
+                if (user == null) {
+                    continue;
                 }
 
-                if (email.equalsIgnoreCase(user.optString("email"))
-                        && !currentEmail.equalsIgnoreCase(
-                        user.optString("email"))) {
+                String savedUserId = user.optString("userId", "");
+                String savedEmail = user.optString("email", "");
+
+                if (!currentUserId.equals(savedUserId) &&
+                        email.equalsIgnoreCase(savedEmail)) {
                     return false;
                 }
             }
 
-            if (currentUserIndex == -1) {
-                return false;
+            // Find and update the current account.
+            for (int i = 0; i < users.length(); i++) {
+
+                JSONObject user = users.optJSONObject(i);
+
+                if (user == null) {
+                    continue;
+                }
+
+                if (currentUserId.equals(
+                        user.optString("userId", ""))) {
+
+                    user.put("fullName", fullName);
+                    user.put("email", email);
+                    user.put("phone", phone);
+
+                    boolean saved = saveUsers(context, users);
+
+                    if (!saved) {
+                        return false;
+                    }
+
+                    SharedPreferences session =
+                            context.getSharedPreferences(
+                                    SESSION_PREFS,
+                                    Context.MODE_PRIVATE
+                            );
+
+                    return session.edit()
+                            .putString(SESSION_KEY, email)
+                            .commit();
+                }
             }
-
-            JSONObject currentUser =
-                    users.getJSONObject(currentUserIndex);
-
-            currentUser.put("fullName", fullName);
-            currentUser.put("email", email);
-            currentUser.put("phone", phone);
-
-            boolean saved = prefs.edit()
-                    .putString(USERS_KEY, users.toString())
-                    .commit();
-
-            if (!saved) {
-                return false;
-            }
-
-            return session.edit()
-                    .putString(SESSION_EMAIL, email)
-                    .commit();
 
         } catch (Exception e) {
             e.printStackTrace();
-            return false;
         }
+
+        return false;
     }
 
-    // Log out the current user.
+    // Logout the current user.
     public static void logout(Context context) {
 
-        SharedPreferences session = context.getSharedPreferences(
-                SESSION_PREFS, Context.MODE_PRIVATE);
+        if (context == null) {
+            return;
+        }
+
+        SharedPreferences session =
+                context.getSharedPreferences(
+                        SESSION_PREFS,
+                        Context.MODE_PRIVATE
+                );
 
         session.edit().clear().apply();
     }
 
-    // Securely hash a password using PBKDF2.
-    private static byte[] hashPassword(
-            String password, byte[] salt) throws Exception {
+    // Get all registered users.
+    private static JSONArray getUsers(Context context) {
+
+        try {
+            SharedPreferences preferences =
+                    context.getSharedPreferences(
+                            USER_PREFS,
+                            Context.MODE_PRIVATE
+                    );
+
+            String json = preferences.getString(USERS_KEY, "[]");
+
+            return new JSONArray(json);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new JSONArray();
+        }
+    }
+
+    // Save users to SharedPreferences.
+    private static boolean saveUsers(
+            Context context,
+            JSONArray users) {
+
+        if (context == null || users == null) {
+            return false;
+        }
+
+        SharedPreferences preferences =
+                context.getSharedPreferences(
+                        USER_PREFS,
+                        Context.MODE_PRIVATE
+                );
+
+        return preferences.edit()
+                .putString(USERS_KEY, users.toString())
+                .commit();
+    }
+
+    // Generate a random password salt.
+    private static String generateSalt() {
+
+        byte[] salt = new byte[SALT_LENGTH];
+
+        SecureRandom random = new SecureRandom();
+        random.nextBytes(salt);
+
+        return Base64.getEncoder().encodeToString(salt);
+    }
+
+    // Hash password using PBKDF2WithHmacSHA256.
+    private static String hashPassword(
+            String password,
+            String saltString) throws Exception {
+
+        byte[] salt = Base64.getDecoder().decode(saltString);
 
         PBEKeySpec spec = new PBEKeySpec(
                 password.toCharArray(),
@@ -333,13 +576,33 @@ public class UserStorage {
         );
 
         try {
-            SecretKeyFactory factory = SecretKeyFactory.getInstance(
-                    "PBKDF2WithHmacSHA256");
+            SecretKeyFactory factory =
+                    SecretKeyFactory.getInstance(
+                            "PBKDF2WithHmacSHA256"
+                    );
 
-            return factory.generateSecret(spec).getEncoded();
+            byte[] hash =
+                    factory.generateSecret(spec).getEncoded();
+
+            return Base64.getEncoder().encodeToString(hash);
 
         } finally {
             spec.clearPassword();
         }
+    }
+
+    // Compare password hashes without early exit.
+    private static boolean constantTimeEquals(
+            String first,
+            String second) {
+
+        if (first == null || second == null) {
+            return false;
+        }
+
+        return MessageDigest.isEqual(
+                first.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                second.getBytes(java.nio.charset.StandardCharsets.UTF_8)
+        );
     }
 }

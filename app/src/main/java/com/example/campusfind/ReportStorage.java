@@ -6,6 +6,9 @@ import android.content.SharedPreferences;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 public class ReportStorage {
@@ -13,7 +16,7 @@ public class ReportStorage {
     private static final String PREF_NAME = "CampusFindReports";
     private static final String REPORTS_KEY = "reports";
 
-    // Save a new report without a photo
+    // Save a new report without a photo.
     public static boolean saveReport(
             Context context,
             String itemName,
@@ -35,7 +38,7 @@ public class ReportStorage {
         );
     }
 
-    // Save a new report with a photo
+    // Save a new report with a photo.
     public static boolean saveReport(
             Context context,
             String itemName,
@@ -47,8 +50,11 @@ public class ReportStorage {
             String photoPath) {
 
         try {
-            JSONObject currentUser =
-                    UserStorage.getCurrentUser(context);
+            if (context == null) {
+                return false;
+            }
+
+            JSONObject currentUser = UserStorage.getCurrentUser(context);
 
             if (currentUser == null) {
                 return false;
@@ -61,20 +67,12 @@ public class ReportStorage {
             }
 
             JSONArray reports = getReports(context);
-
             JSONObject report = new JSONObject();
 
             report.put("reportId", UUID.randomUUID().toString());
-
             report.put("userId", userId);
-            report.put(
-                    "userName",
-                    currentUser.optString("fullName", "")
-            );
-            report.put(
-                    "userEmail",
-                    currentUser.optString("email", "")
-            );
+            report.put("userName", currentUser.optString("fullName", ""));
+            report.put("userEmail", currentUser.optString("email", ""));
 
             report.put("itemName", itemName);
             report.put("itemCategory", itemCategory);
@@ -82,27 +80,18 @@ public class ReportStorage {
             report.put("itemLocation", itemLocation);
             report.put("itemDate", itemDate);
             report.put("description", description);
-            report.put(
-                    "photoPath",
-                    photoPath == null ? "" : photoPath
-            );
+            report.put("photoPath", photoPath == null ? "" : photoPath);
 
-            report.put(
-                    "reportStatus",
-                    "Found".equalsIgnoreCase(reportType)
-                            ? "PENDING"
-                            : "ACTIVE"
-            );
-
+            // Both Lost and Found reports require admin approval.
+            report.put("reportStatus", "PENDING");
             report.put("submittedAt", System.currentTimeMillis());
 
             reports.put(report);
 
-            SharedPreferences preferences =
-                    context.getSharedPreferences(
-                            PREF_NAME,
-                            Context.MODE_PRIVATE
-                    );
+            SharedPreferences preferences = context.getSharedPreferences(
+                    PREF_NAME,
+                    Context.MODE_PRIVATE
+            );
 
             return preferences.edit()
                     .putString(REPORTS_KEY, reports.toString())
@@ -114,26 +103,24 @@ public class ReportStorage {
         }
     }
 
-    // Get all reports
+    // Get all reports and repair missing IDs / migrate old Lost statuses.
     public static JSONArray getReports(Context context) {
 
         JSONArray reports = new JSONArray();
 
-        try {
-            SharedPreferences preferences =
-                    context.getSharedPreferences(
-                            PREF_NAME,
-                            Context.MODE_PRIVATE
-                    );
+        if (context == null) {
+            return reports;
+        }
 
-            String json = preferences.getString(
-                    REPORTS_KEY,
-                    "[]"
+        try {
+            SharedPreferences preferences = context.getSharedPreferences(
+                    PREF_NAME,
+                    Context.MODE_PRIVATE
             );
 
+            String json = preferences.getString(REPORTS_KEY, "[]");
             reports = new JSONArray(json);
 
-            // Repair missing report IDs
             boolean changed = false;
 
             for (int i = 0; i < reports.length(); i++) {
@@ -144,15 +131,25 @@ public class ReportStorage {
                     continue;
                 }
 
-                String reportId =
-                        report.optString("reportId", "");
+                String reportId = report.optString("reportId", "");
 
-                if (reportId.isEmpty()) {
-                    report.put(
-                            "reportId",
-                            UUID.randomUUID().toString()
-                    );
+                if (reportId.trim().isEmpty()) {
+                    report.put("reportId", UUID.randomUUID().toString());
+                    changed = true;
+                }
 
+                String reportType =
+                        report.optString("reportType", "").trim();
+
+                String reportStatus =
+                        report.optString("reportStatus", "").trim();
+
+                // Preserve the existing migration rule.
+                // Do not change CLAIMED reports.
+                if ("Lost".equalsIgnoreCase(reportType)
+                        && "ACTIVE".equalsIgnoreCase(reportStatus)) {
+
+                    report.put("reportStatus", "PENDING");
                     changed = true;
                 }
             }
@@ -170,7 +167,76 @@ public class ReportStorage {
         return reports;
     }
 
-    // Get reports belonging to a particular user
+    // Delete reports matching specific item names.
+    // Matching is case-insensitive and ignores surrounding spaces.
+    public static boolean deleteReportsByItemNames(
+            Context context,
+            String... itemNames) {
+
+        if (context == null || itemNames == null || itemNames.length == 0) {
+            return false;
+        }
+
+        try {
+            Set<String> namesToDelete = new HashSet<>();
+
+            for (String name : itemNames) {
+                if (name != null && !name.trim().isEmpty()) {
+                    namesToDelete.add(
+                            name.trim().toLowerCase(Locale.ROOT)
+                    );
+                }
+            }
+
+            if (namesToDelete.isEmpty()) {
+                return false;
+            }
+
+            JSONArray existingReports = getReports(context);
+            JSONArray remainingReports = new JSONArray();
+
+            boolean deletedAny = false;
+
+            for (int i = 0; i < existingReports.length(); i++) {
+
+                JSONObject report = existingReports.optJSONObject(i);
+
+                if (report == null) {
+                    remainingReports.put(existingReports.opt(i));
+                    continue;
+                }
+
+                String itemName = report.optString(
+                        "itemName", ""
+                ).trim().toLowerCase(Locale.ROOT);
+
+                if (namesToDelete.contains(itemName)) {
+                    deletedAny = true;
+                } else {
+                    remainingReports.put(report);
+                }
+            }
+
+            if (!deletedAny) {
+                return true;
+            }
+
+            SharedPreferences preferences = context.getSharedPreferences(
+                    PREF_NAME,
+                    Context.MODE_PRIVATE
+            );
+
+            return preferences.edit()
+                    .putString(REPORTS_KEY, remainingReports.toString())
+                    .commit();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    // Get reports belonging to a particular user.
     public static JSONArray getReportsByUserId(
             Context context,
             String userId) {
@@ -199,12 +265,10 @@ public class ReportStorage {
         return userReports;
     }
 
-    // Get reports belonging to the currently logged-in user
-    public static JSONArray getReportsForCurrentUser(
-            Context context) {
+    // Get reports belonging to the currently logged-in user.
+    public static JSONArray getReportsForCurrentUser(Context context) {
 
-        JSONObject currentUser =
-                UserStorage.getCurrentUser(context);
+        JSONObject currentUser = UserStorage.getCurrentUser(context);
 
         if (currentUser == null) {
             return new JSONArray();
@@ -215,7 +279,7 @@ public class ReportStorage {
         return getReportsByUserId(context, userId);
     }
 
-    // Get one report using its unique report ID
+    // Get one report using its unique report ID.
     public static JSONObject getReportById(
             Context context,
             String reportId) {
@@ -234,9 +298,7 @@ public class ReportStorage {
                 continue;
             }
 
-            if (reportId.equals(
-                    report.optString("reportId", ""))) {
-
+            if (reportId.equals(report.optString("reportId", ""))) {
                 return report;
             }
         }
@@ -244,7 +306,7 @@ public class ReportStorage {
         return null;
     }
 
-    // Update an existing report
+    // Update an existing report.
     public static boolean updateReport(
             Context context,
             String reportId,
@@ -256,19 +318,19 @@ public class ReportStorage {
             String photoPath) {
 
         try {
-            if (reportId == null || reportId.trim().isEmpty()) {
+            if (context == null
+                    || reportId == null
+                    || reportId.trim().isEmpty()) {
                 return false;
             }
 
-            JSONObject currentUser =
-                    UserStorage.getCurrentUser(context);
+            JSONObject currentUser = UserStorage.getCurrentUser(context);
 
             if (currentUser == null) {
                 return false;
             }
 
-            String currentUserId =
-                    currentUser.optString("userId", "");
+            String currentUserId = currentUser.optString("userId", "");
 
             if (currentUserId.isEmpty()) {
                 return false;
@@ -284,14 +346,12 @@ public class ReportStorage {
                     continue;
                 }
 
-                if (!reportId.equals(
-                        report.optString("reportId", ""))) {
+                if (!reportId.equals(report.optString("reportId", ""))) {
                     continue;
                 }
 
-                // Only the report owner can edit the report
-                if (!currentUserId.equals(
-                        report.optString("userId", ""))) {
+                // Only the report owner can edit the report.
+                if (!currentUserId.equals(report.optString("userId", ""))) {
                     return false;
                 }
 
@@ -301,18 +361,15 @@ public class ReportStorage {
                 report.put("itemDate", itemDate);
                 report.put("description", description);
 
-                // Preserve existing photo if no new photo is selected
-                if (photoPath != null
-                        && !photoPath.trim().isEmpty()) {
-
+                // Preserve existing photo if no new photo is selected.
+                if (photoPath != null && !photoPath.trim().isEmpty()) {
                     report.put("photoPath", photoPath);
                 }
 
-                SharedPreferences preferences =
-                        context.getSharedPreferences(
-                                PREF_NAME,
-                                Context.MODE_PRIVATE
-                        );
+                SharedPreferences preferences = context.getSharedPreferences(
+                        PREF_NAME,
+                        Context.MODE_PRIVATE
+                );
 
                 return preferences.edit()
                         .putString(REPORTS_KEY, reports.toString())
@@ -327,29 +384,37 @@ public class ReportStorage {
         }
     }
 
-    // Update a pending Found report status
+    // Update a pending Lost or Found report status.
+    // Only an authenticated administrator can approve or reject.
     public static boolean updateReportStatus(
             Context context,
             String reportId,
             String newStatus) {
 
         try {
-            if (context == null ||
-                    reportId == null ||
-                    reportId.trim().isEmpty() ||
-                    newStatus == null) {
+            if (context == null
+                    || reportId == null
+                    || reportId.trim().isEmpty()
+                    || newStatus == null) {
                 return false;
             }
 
-            String status = newStatus.trim().toUpperCase();
+            JSONObject currentUser = UserStorage.getCurrentUser(context);
 
-            if (!status.equals("APPROVED") &&
-                    !status.equals("REJECTED")) {
+            if (currentUser == null
+                    || !"ADMIN".equalsIgnoreCase(
+                    currentUser.optString("role", ""))) {
+                return false;
+            }
+
+            String status = newStatus.trim().toUpperCase(Locale.ROOT);
+
+            if (!status.equals("APPROVED")
+                    && !status.equals("REJECTED")) {
                 return false;
             }
 
             JSONArray reports = getReports(context);
-
             boolean reportFound = false;
 
             for (int i = 0; i < reports.length(); i++) {
@@ -367,15 +432,14 @@ public class ReportStorage {
                     continue;
                 }
 
-                // Only Found reports can be approved or rejected
                 String reportType =
                         report.optString("reportType", "").trim();
 
-                if (!"Found".equalsIgnoreCase(reportType)) {
+                if (!"Lost".equalsIgnoreCase(reportType)
+                        && !"Found".equalsIgnoreCase(reportType)) {
                     return false;
                 }
 
-                // Only pending reports can be reviewed
                 String currentStatus =
                         report.optString("reportStatus", "").trim();
 
@@ -384,7 +448,6 @@ public class ReportStorage {
                 }
 
                 report.put("reportStatus", status);
-
                 reportFound = true;
                 break;
             }
@@ -393,13 +456,11 @@ public class ReportStorage {
                 return false;
             }
 
-            SharedPreferences preferences =
-                    context.getSharedPreferences(
-                            PREF_NAME,
-                            Context.MODE_PRIVATE
-                    );
+            SharedPreferences preferences = context.getSharedPreferences(
+                    PREF_NAME,
+                    Context.MODE_PRIVATE
+            );
 
-            // Save synchronously
             boolean saved = preferences.edit()
                     .putString(REPORTS_KEY, reports.toString())
                     .commit();
@@ -408,25 +469,132 @@ public class ReportStorage {
                 return false;
             }
 
-            // Verify saved status
-            JSONArray savedReports = getReports(context);
+            JSONObject savedReport = getReportById(context, reportId.trim());
 
-            for (int i = 0; i < savedReports.length(); i++) {
+            return savedReport != null
+                    && status.equalsIgnoreCase(
+                    savedReport.optString("reportStatus", "")
+            );
 
-                JSONObject savedReport =
-                        savedReports.optJSONObject(i);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
 
-                if (savedReport == null) {
+    // Mark an approved Lost report as CLAIMED after its owner accepts
+    // a finder's response. Only the owner of that Lost report can do this.
+    public static boolean markLostReportClaimed(
+            Context context,
+            String reportId) {
+
+        return markReportClaimed(context, reportId, "Lost");
+    }
+
+    // Mark an approved Found report as CLAIMED after its owner accepts
+    // an ownership claim. Only the owner of that Found report can do this.
+    public static boolean markFoundReportClaimed(
+            Context context,
+            String reportId) {
+
+        return markReportClaimed(context, reportId, "Found");
+    }
+
+    // Shared implementation for marking Lost or Found reports as CLAIMED.
+    private static boolean markReportClaimed(
+            Context context,
+            String reportId,
+            String expectedType) {
+
+        try {
+            if (context == null
+                    || reportId == null
+                    || reportId.trim().isEmpty()
+                    || expectedType == null) {
+                return false;
+            }
+
+            if (!"Lost".equalsIgnoreCase(expectedType)
+                    && !"Found".equalsIgnoreCase(expectedType)) {
+                return false;
+            }
+
+            JSONObject currentUser = UserStorage.getCurrentUser(context);
+
+            if (currentUser == null) {
+                return false;
+            }
+
+            String currentUserId =
+                    currentUser.optString("userId", "").trim();
+
+            if (currentUserId.isEmpty()) {
+                return false;
+            }
+
+            JSONArray reports = getReports(context);
+
+            for (int i = 0; i < reports.length(); i++) {
+
+                JSONObject report = reports.optJSONObject(i);
+
+                if (report == null) {
                     continue;
                 }
 
-                if (reportId.trim().equals(
-                        savedReport.optString("reportId", "").trim())) {
-
-                    return status.equalsIgnoreCase(
-                            savedReport.optString("reportStatus", "")
-                    );
+                if (!reportId.trim().equals(
+                        report.optString("reportId", "").trim())) {
+                    continue;
                 }
+
+                // Only the owner can mark their own report as CLAIMED.
+                String reportOwnerId =
+                        report.optString("userId", "").trim();
+
+                if (!currentUserId.equals(reportOwnerId)) {
+                    return false;
+                }
+
+                // Verify that the report has the expected type.
+                String reportType =
+                        report.optString("reportType", "").trim();
+
+                if (!expectedType.equalsIgnoreCase(reportType)) {
+                    return false;
+                }
+
+                // Only an approved report can be marked as claimed.
+                String currentStatus =
+                        report.optString("reportStatus", "").trim();
+
+                if (!"APPROVED".equalsIgnoreCase(currentStatus)) {
+                    return false;
+                }
+
+                report.put("reportStatus", "CLAIMED");
+                report.put("claimedAt", System.currentTimeMillis());
+
+                SharedPreferences preferences =
+                        context.getSharedPreferences(
+                                PREF_NAME,
+                                Context.MODE_PRIVATE
+                        );
+
+                boolean saved = preferences.edit()
+                        .putString(REPORTS_KEY, reports.toString())
+                        .commit();
+
+                if (!saved) {
+                    return false;
+                }
+
+                JSONObject savedReport =
+                        getReportById(context, reportId.trim());
+
+                return savedReport != null
+                        && "CLAIMED".equalsIgnoreCase(
+                        savedReport.optString("reportStatus", "")
+                );
             }
 
             return false;

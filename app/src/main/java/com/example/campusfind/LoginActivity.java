@@ -31,6 +31,18 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
+        // Repair the initial administrator account once.
+        boolean adminReady =
+                UserStorage.repairInitialAdminCredentialsOnce(this);
+
+        if (!adminReady) {
+            Toast.makeText(
+                    this,
+                    "Unable to initialize administrator account.",
+                    Toast.LENGTH_LONG
+            ).show();
+        }
+
         initializeViews();
 
         btnLogin.setOnClickListener(v -> validateLogin());
@@ -48,6 +60,7 @@ public class LoginActivity extends AppCompatActivity {
                     LoginActivity.this,
                     RegistrationActivity.class
             );
+
             startActivity(intent);
         });
     }
@@ -78,6 +91,7 @@ public class LoginActivity extends AppCompatActivity {
         if (email.isEmpty()) {
             tilEmail.setError("Email address is required.");
             isValid = false;
+
         } else if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
             tilEmail.setError("Enter a valid email address.");
             isValid = false;
@@ -104,13 +118,15 @@ public class LoginActivity extends AppCompatActivity {
                     "Invalid email or password.",
                     Toast.LENGTH_LONG
             ).show();
+
             return;
         }
 
-        // Retrieve the authenticated user's account
+        // Retrieve the authenticated user's account.
         JSONObject currentUser = UserStorage.getCurrentUser(this);
 
         if (currentUser == null) {
+
             UserStorage.logout(this);
 
             Toast.makeText(
@@ -118,16 +134,11 @@ public class LoginActivity extends AppCompatActivity {
                     "Unable to load your account. Please try again.",
                     Toast.LENGTH_LONG
             ).show();
+
             return;
         }
 
         String role = currentUser.optString("role", "USER");
-
-        Toast.makeText(
-                this,
-                "Login successful!",
-                Toast.LENGTH_SHORT
-        ).show();
 
         Intent intent;
 
@@ -146,7 +157,13 @@ public class LoginActivity extends AppCompatActivity {
             );
         }
 
-        // Prevent returning to login with the Back button
+        Toast.makeText(
+                this,
+                "Login successful!",
+                Toast.LENGTH_SHORT
+        ).show();
+
+        // Prevent returning to login with the Back button.
         intent.setFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK |
                         Intent.FLAG_ACTIVITY_CLEAR_TASK

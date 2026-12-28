@@ -77,8 +77,7 @@ public class FoundResponseActivity extends AppCompatActivity {
             return;
         }
 
-        originalReport =
-                ReportStorage.getReportById(this, reportId);
+        originalReport = ReportStorage.getReportById(this, reportId);
 
         if (originalReport == null) {
             return;
@@ -219,8 +218,7 @@ public class FoundResponseActivity extends AppCompatActivity {
             return false;
         }
 
-        originalReport =
-                ReportStorage.getReportById(this, reportId);
+        originalReport = ReportStorage.getReportById(this, reportId);
 
         if (originalReport == null) {
             Toast.makeText(
@@ -408,6 +406,9 @@ public class FoundResponseActivity extends AppCompatActivity {
             String fullName = currentUser.optString("fullName", "");
             String email = currentUser.optString("email", "");
 
+            // Get the finder's phone number from their profile.
+            String phone = currentUser.optString("phone", "");
+
             String ownerId =
                     originalReport.optString("userId", "");
 
@@ -426,6 +427,7 @@ public class FoundResponseActivity extends AppCompatActivity {
             response.put("finderId", userId);
             response.put("finderName", fullName);
             response.put("finderEmail", email);
+            response.put("finderPhone", phone);
 
             // Student who originally reported the item as Lost.
             response.put("reportOwnerId", ownerId);

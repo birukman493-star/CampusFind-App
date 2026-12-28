@@ -2,8 +2,16 @@ package com.example.campusfind;
 
 import android.app.Dialog;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -11,8 +19,16 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.textfield.TextInputEditText;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.Collections;
 
 public class HomeActivity extends AppCompatActivity {
 
@@ -23,8 +39,19 @@ public class HomeActivity extends AppCompatActivity {
 
     private TextView tvViewAll;
 
+    private TextView tvHomeTotalReports;
+    private TextView tvHomeActiveLost;
+    private TextView tvHomeApprovedFound;
+
+    private MaterialCardView tvHomeEmpty;
+
+    private LinearLayout layoutRecentReports;
+
     private BottomNavigationView bottomNavigation;
     private FloatingActionButton btnNavReport;
+
+    private final ArrayList<JSONObject> visibleReports =
+            new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,7 +64,14 @@ public class HomeActivity extends AppCompatActivity {
         setupReportButton();
     }
 
-    // Initialize Home screen views
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadHomeReports();
+    }
+
+    // INITIALIZE VIEWS
+
     private void initializeViews() {
 
         etHomeSearch = findViewById(R.id.et_home_search);
@@ -47,29 +81,50 @@ public class HomeActivity extends AppCompatActivity {
 
         tvViewAll = findViewById(R.id.tv_view_all);
 
-        bottomNavigation = findViewById(R.id.bottom_navigation);
-        btnNavReport = findViewById(R.id.btn_nav_report);
+        layoutRecentReports =
+                findViewById(R.id.layout_recent_reports);
+
+        tvHomeEmpty = findViewById(R.id.tv_home_empty);
+
+        tvHomeTotalReports =
+                findViewById(R.id.tv_home_total_reports);
+
+        tvHomeActiveLost =
+                findViewById(R.id.tv_home_active_lost);
+
+        tvHomeApprovedFound =
+                findViewById(R.id.tv_home_approved_found);
+
+        bottomNavigation =
+                findViewById(R.id.bottom_navigation);
+
+        btnNavReport =
+                findViewById(R.id.btn_nav_report);
     }
 
-    // Home screen click listeners
+    // CLICK LISTENERS
+
     private void setupClickListeners() {
 
-        // Open Lost Report form
-        btnReportLost.setOnClickListener(v -> openReport("Lost"));
+        btnReportLost.setOnClickListener(v ->
+                openReport("Lost")
+        );
 
-        // Open Found Report form
-        btnReportFound.setOnClickListener(v -> openReport("Found"));
+        btnReportFound.setOnClickListener(v ->
+                openReport("Found")
+        );
 
-        // View all reports
-        tvViewAll.setOnClickListener(v -> {
-            startActivity(new Intent(
-                    HomeActivity.this,
-                    BrowseActivity.class
-            ));
-        });
+        tvViewAll.setOnClickListener(v ->
+                openBrowse()
+        );
+
+        etHomeSearch.setOnClickListener(v ->
+                openBrowse()
+        );
     }
 
-    // Bottom navigation
+    // BOTTOM NAVIGATION
+
     private void setupBottomNavigation() {
 
         bottomNavigation.setOnItemSelectedListener(item -> {
@@ -86,11 +141,7 @@ public class HomeActivity extends AppCompatActivity {
 
             } else if (itemId == R.id.nav_browse) {
 
-                startActivity(new Intent(
-                        HomeActivity.this,
-                        BrowseActivity.class
-                ));
-
+                openBrowse();
                 return true;
 
             } else if (itemId == R.id.nav_my_reports) {
@@ -118,13 +169,23 @@ public class HomeActivity extends AppCompatActivity {
         bottomNavigation.setSelectedItemId(R.id.nav_home);
     }
 
-    // Center + button
-    private void setupReportButton() {
+    private void openBrowse() {
 
-        btnNavReport.setOnClickListener(v -> showReportOptions());
+        startActivity(new Intent(
+                HomeActivity.this,
+                BrowseActivity.class
+        ));
     }
 
-    // Custom Create a Report popup
+    // REPORT BUTTON
+
+    private void setupReportButton() {
+
+        btnNavReport.setOnClickListener(v ->
+                showReportOptions()
+        );
+    }
+
     private void showReportOptions() {
 
         Dialog dialog = new Dialog(this);
@@ -132,25 +193,28 @@ public class HomeActivity extends AppCompatActivity {
         dialog.setContentView(R.layout.dialog_create_report);
         dialog.setCancelable(true);
 
-        LinearLayout btnLost = dialog.findViewById(R.id.option_lost);
-        LinearLayout btnFound = dialog.findViewById(R.id.option_found);
+        LinearLayout btnLost =
+                dialog.findViewById(R.id.option_lost);
 
-        TextView btnCancel = dialog.findViewById(R.id.btn_cancel_report);
+        LinearLayout btnFound =
+                dialog.findViewById(R.id.option_found);
 
-        // Select Lost
+        TextView btnCancel =
+                dialog.findViewById(R.id.btn_cancel_report);
+
         btnLost.setOnClickListener(v -> {
             dialog.dismiss();
             openReport("Lost");
         });
 
-        // Select Found
         btnFound.setOnClickListener(v -> {
             dialog.dismiss();
             openReport("Found");
         });
 
-        // Cancel popup
-        btnCancel.setOnClickListener(v -> dialog.dismiss());
+        btnCancel.setOnClickListener(v ->
+                dialog.dismiss()
+        );
 
         dialog.show();
 
@@ -161,7 +225,8 @@ public class HomeActivity extends AppCompatActivity {
             );
 
             int width = (int) (
-                    getResources().getDisplayMetrics().widthPixels * 0.90
+                    getResources().getDisplayMetrics().widthPixels
+                            * 0.90
             );
 
             dialog.getWindow().setLayout(
@@ -171,7 +236,6 @@ public class HomeActivity extends AppCompatActivity {
         }
     }
 
-    // Open Report Item screen
     private void openReport(String reportType) {
 
         Intent intent = new Intent(
@@ -179,9 +243,449 @@ public class HomeActivity extends AppCompatActivity {
                 ReportItemActivity.class
         );
 
-        // Pass the selected report type
         intent.putExtra("report_type", reportType);
 
         startActivity(intent);
+    }
+
+    // LOAD APPROVED REPORTS FROM STORAGE
+
+    private void loadHomeReports() {
+
+        JSONArray reports = ReportStorage.getReports(this);
+
+        visibleReports.clear();
+
+        if (reports == null) {
+            reports = new JSONArray();
+        }
+
+        int totalReports = 0;
+        int approvedLostCount = 0;
+        int approvedFoundCount = 0;
+
+        for (int i = 0; i < reports.length(); i++) {
+
+            JSONObject report = reports.optJSONObject(i);
+
+            if (report == null) {
+                continue;
+            }
+
+            String reportType = report.optString(
+                    "reportType", ""
+            ).trim();
+
+            String status = report.optString(
+                    "reportStatus", ""
+            ).trim();
+
+            // NEVER DISPLAY CLAIMED REPORTS ON HOME.
+
+            if ("CLAIMED".equalsIgnoreCase(status)) {
+                continue;
+            }
+
+            // COUNT REPORTS THAT ARE NOT CLAIMED.
+
+            totalReports++;
+
+            boolean isApproved =
+                    "APPROVED".equalsIgnoreCase(status);
+
+            boolean isLost =
+                    "Lost".equalsIgnoreCase(reportType);
+
+            boolean isFound =
+                    "Found".equalsIgnoreCase(reportType);
+
+            // ONLY DISPLAY APPROVED REPORTS.
+
+            if (!isApproved) {
+                continue;
+            }
+
+            if (isLost) {
+
+                approvedLostCount++;
+                visibleReports.add(report);
+
+            } else if (isFound) {
+
+                approvedFoundCount++;
+                visibleReports.add(report);
+            }
+        }
+
+        // NEWEST APPROVED REPORTS FIRST.
+
+        Collections.sort(
+                visibleReports,
+                (first, second) -> Long.compare(
+                        second.optLong("submittedAt", 0),
+                        first.optLong("submittedAt", 0)
+                )
+        );
+
+        // UPDATE HOME STATISTICS.
+
+        tvHomeTotalReports.setText(
+                String.valueOf(totalReports)
+        );
+
+        tvHomeActiveLost.setText(
+                String.valueOf(approvedLostCount)
+        );
+
+        tvHomeApprovedFound.setText(
+                String.valueOf(approvedFoundCount)
+        );
+
+        displayRecentReports();
+    }
+
+    // DISPLAY RECENT REPORTS
+
+    private void displayRecentReports() {
+
+        layoutRecentReports.removeAllViews();
+
+        if (visibleReports.isEmpty()) {
+
+            tvHomeEmpty.setVisibility(View.VISIBLE);
+            return;
+        }
+
+        tvHomeEmpty.setVisibility(View.GONE);
+
+        int displayCount = Math.min(
+                3,
+                visibleReports.size()
+        );
+
+        for (int i = 0; i < displayCount; i++) {
+
+            JSONObject report = visibleReports.get(i);
+
+            layoutRecentReports.addView(
+                    createReportCard(report)
+            );
+        }
+    }
+
+    // CREATE REPORT CARD
+
+    private MaterialCardView createReportCard(JSONObject report) {
+
+        MaterialCardView card = new MaterialCardView(this);
+
+        LinearLayout.LayoutParams cardParams =
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        dp(112)
+                );
+
+        cardParams.setMargins(
+                dp(20),
+                dp(5),
+                dp(20),
+                dp(8)
+        );
+
+        card.setLayoutParams(cardParams);
+        card.setRadius(dp(18));
+        card.setCardElevation(dp(2));
+        card.setCardBackgroundColor(Color.WHITE);
+        card.setStrokeWidth(dp(1));
+        card.setStrokeColor(Color.rgb(227, 234, 246));
+        card.setClickable(true);
+        card.setFocusable(true);
+
+        LinearLayout content = new LinearLayout(this);
+
+        content.setOrientation(LinearLayout.HORIZONTAL);
+        content.setGravity(Gravity.CENTER_VERTICAL);
+        content.setPadding(dp(12), dp(10), dp(12), dp(10));
+
+        // ITEM IMAGE
+
+        ImageView image = new ImageView(this);
+
+        LinearLayout.LayoutParams imageParams =
+                new LinearLayout.LayoutParams(
+                        dp(88),
+                        dp(88)
+                );
+
+        image.setLayoutParams(imageParams);
+        image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+
+        image.setBackground(
+                createRoundedBackground(
+                        Color.rgb(238, 243, 251),
+                        dp(12)
+                )
+        );
+
+        image.setClipToOutline(true);
+
+        loadReportImage(
+                image,
+                report.optString("photoPath", "")
+        );
+
+        content.addView(image);
+
+        // ITEM DETAILS
+
+        LinearLayout details = new LinearLayout(this);
+
+        details.setOrientation(LinearLayout.VERTICAL);
+        details.setGravity(Gravity.CENTER_VERTICAL);
+
+        LinearLayout.LayoutParams detailsParams =
+                new LinearLayout.LayoutParams(
+                        0,
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        1
+                );
+
+        detailsParams.setMargins(dp(12), 0, 0, 0);
+
+        details.setLayoutParams(detailsParams);
+
+        String itemName = report.optString(
+                "itemName", "Unnamed item"
+        );
+
+        String category = report.optString(
+                "itemCategory", "Other"
+        );
+
+        String location = report.optString(
+                "itemLocation", "Location not provided"
+        );
+
+        String type = report.optString(
+                "reportType", ""
+        );
+
+        // ITEM NAME
+
+        TextView name = new TextView(this);
+
+        name.setText(itemName);
+        name.setTextColor(Color.rgb(16, 56, 121));
+        name.setTextSize(15);
+        name.setTypeface(null, Typeface.BOLD);
+        name.setMaxLines(1);
+        name.setEllipsize(
+                android.text.TextUtils.TruncateAt.END
+        );
+
+        details.addView(name);
+
+        // CATEGORY
+
+        TextView categoryText = new TextView(this);
+
+        categoryText.setText(category);
+        categoryText.setTextColor(Color.rgb(92, 108, 132));
+        categoryText.setTextSize(12);
+
+        LinearLayout.LayoutParams categoryParams =
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+
+        categoryParams.topMargin = dp(3);
+
+        details.addView(categoryText, categoryParams);
+
+        // LOCATION
+
+        TextView locationText = new TextView(this);
+
+        locationText.setText("📍 " + location);
+        locationText.setTextColor(Color.rgb(82, 101, 130));
+        locationText.setTextSize(11);
+        locationText.setMaxLines(1);
+        locationText.setEllipsize(
+                android.text.TextUtils.TruncateAt.END
+        );
+
+        LinearLayout.LayoutParams locationParams =
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+
+        locationParams.topMargin = dp(5);
+
+        details.addView(locationText, locationParams);
+
+        // REPORT TYPE
+
+        TextView typeText = new TextView(this);
+
+        typeText.setText(type.toUpperCase());
+        typeText.setTextSize(10);
+        typeText.setTypeface(null, Typeface.BOLD);
+
+        if ("Found".equalsIgnoreCase(type)) {
+
+            typeText.setTextColor(
+                    Color.rgb(21, 150, 110)
+            );
+
+        } else {
+
+            typeText.setTextColor(
+                    Color.rgb(21, 87, 184)
+            );
+        }
+
+        LinearLayout.LayoutParams typeParams =
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+
+        typeParams.topMargin = dp(3);
+
+        details.addView(typeText, typeParams);
+
+        content.addView(details);
+
+        card.addView(content);
+
+        card.setOnClickListener(v ->
+                openItemDetails(report)
+        );
+
+        return card;
+    }
+
+    // LOAD REPORT PHOTO
+
+    private void loadReportImage(
+            ImageView image,
+            String photoPath
+    ) {
+
+        image.setImageResource(
+                R.drawable.ic_item_placeholder
+        );
+
+        if (photoPath == null || photoPath.trim().isEmpty()) {
+            return;
+        }
+
+        try {
+
+            File file = new File(photoPath);
+
+            if (file.exists()) {
+
+                Bitmap bitmap = BitmapFactory.decodeFile(
+                        file.getAbsolutePath()
+                );
+
+                if (bitmap != null) {
+                    image.setImageBitmap(bitmap);
+                }
+            }
+
+        } catch (Exception e) {
+
+            image.setImageResource(
+                    R.drawable.ic_item_placeholder
+            );
+        }
+    }
+
+    // OPEN ITEM DETAILS
+
+    private void openItemDetails(JSONObject report) {
+
+        Intent intent = new Intent(
+                HomeActivity.this,
+                ItemDetailsActivity.class
+        );
+
+        intent.putExtra(
+                "item_name",
+                report.optString("itemName", "")
+        );
+
+        intent.putExtra(
+                "item_category",
+                report.optString("itemCategory", "")
+        );
+
+        intent.putExtra(
+                "item_status",
+                report.optString("reportType", "")
+        );
+
+        intent.putExtra(
+                "report_status",
+                report.optString("reportStatus", "")
+        );
+
+        intent.putExtra(
+                "item_location",
+                report.optString("itemLocation", "")
+        );
+
+        intent.putExtra(
+                "item_date",
+                report.optString("itemDate", "")
+        );
+
+        intent.putExtra(
+                "item_description",
+                report.optString(
+                        "description",
+                        report.optString("itemDescription", "")
+                )
+        );
+
+        intent.putExtra(
+                "report_id",
+                report.optString("reportId", "")
+        );
+
+        intent.putExtra(
+                "photo_path",
+                report.optString("photoPath", "")
+        );
+
+        startActivity(intent);
+    }
+
+    // HELPER METHODS
+
+    private GradientDrawable createRoundedBackground(
+            int color,
+            int radius
+    ) {
+
+        GradientDrawable drawable = new GradientDrawable();
+
+        drawable.setColor(color);
+        drawable.setCornerRadius(radius);
+
+        return drawable;
+    }
+
+    private int dp(int value) {
+
+        return (int) (
+                value * getResources()
+                        .getDisplayMetrics()
+                        .density
+        );
     }
 }

@@ -26,6 +26,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.util.Locale;
 
 public class AdminReportsActivity extends AppCompatActivity {
 
@@ -93,7 +94,9 @@ public class AdminReportsActivity extends AppCompatActivity {
     }
 
     private void changeFilter(String filter) {
+
         selectedFilter = filter;
+
         updateFilterButtons();
         loadReports();
     }
@@ -121,11 +124,17 @@ public class AdminReportsActivity extends AppCompatActivity {
         button.setTextColor(selected ? Color.WHITE : NAVY);
     }
 
+    // LOAD BOTH LOST AND FOUND REPORTS
+
     private void loadReports() {
 
         reportsContainer.removeAllViews();
 
         JSONArray reports = ReportStorage.getReports(this);
+
+        if (reports == null) {
+            reports = new JSONArray();
+        }
 
         int displayedCount = 0;
 
@@ -137,16 +146,19 @@ public class AdminReportsActivity extends AppCompatActivity {
                 continue;
             }
 
-            // Admin reviews Found reports only.
-            String reportType = report.optString("reportType", "");
+            String reportType = report.optString(
+                    "reportType", ""
+            ).trim();
 
-            if (!"Found".equalsIgnoreCase(reportType)) {
+            boolean validType =
+                    "Lost".equalsIgnoreCase(reportType)
+                            || "Found".equalsIgnoreCase(reportType);
+
+            if (!validType) {
                 continue;
             }
 
-            String status = report.optString(
-                    "reportStatus", "PENDING"
-            ).trim().toUpperCase();
+            String status = getEffectiveStatus(report);
 
             if (!"ALL".equals(selectedFilter)
                     && !selectedFilter.equals(status)) {
@@ -167,6 +179,7 @@ public class AdminReportsActivity extends AppCompatActivity {
             );
 
             emptyMessage.setGravity(Gravity.CENTER);
+
             emptyMessage.setPadding(
                     dp(20), dp(45), dp(20), dp(45)
             );
@@ -175,25 +188,48 @@ public class AdminReportsActivity extends AppCompatActivity {
         }
     }
 
+    // Treat older Lost reports with ACTIVE status as pending review.
+    // They must be approved by admin before appearing in Browse.
+
+    private String getEffectiveStatus(JSONObject report) {
+
+        String status = report.optString(
+                "reportStatus", "PENDING"
+        ).trim().toUpperCase(Locale.ROOT);
+
+        String type = report.optString(
+                "reportType", ""
+        ).trim();
+
+        if ("Lost".equalsIgnoreCase(type)
+                && "ACTIVE".equals(status)) {
+
+            return "PENDING";
+        }
+
+        return status;
+    }
+
     private String getEmptyMessage() {
 
         switch (selectedFilter) {
 
             case "PENDING":
-                return "No pending Found reports.\nAll submissions have been reviewed.";
+                return "No pending Lost or Found reports.";
 
             case "APPROVED":
-                return "No approved Found reports yet.";
+                return "No approved Lost or Found reports yet.";
 
             case "REJECTED":
-                return "No rejected Found reports.";
+                return "No rejected Lost or Found reports.";
 
             default:
-                return "No Found item submissions available.";
+                return "No Lost or Found submissions available.";
         }
     }
 
-    // Find the student's phone number using their userId.
+    // FIND STUDENT PHONE NUMBER
+
     private String getStudentPhone(String userId) {
 
         if (userId == null || userId.trim().isEmpty()) {
@@ -219,11 +255,15 @@ public class AdminReportsActivity extends AppCompatActivity {
                     continue;
                 }
 
-                String savedUserId = user.optString("userId", "");
+                String savedUserId = user.optString(
+                        "userId", ""
+                );
 
                 if (userId.equals(savedUserId)) {
 
-                    String phone = user.optString("phone", "").trim();
+                    String phone = user.optString(
+                            "phone", ""
+                    ).trim();
 
                     return phone.isEmpty()
                             ? "Not provided"
@@ -238,9 +278,17 @@ public class AdminReportsActivity extends AppCompatActivity {
         return "Not available";
     }
 
+    // CREATE REPORT CARD
+
     private void addReportCard(JSONObject report) {
 
-        String reportId = report.optString("reportId", "");
+        String reportId = report.optString(
+                "reportId", ""
+        );
+
+        String reportType = report.optString(
+                "reportType", "Unknown"
+        );
 
         String itemName = report.optString(
                 "itemName", "Unnamed item"
@@ -278,9 +326,7 @@ public class AdminReportsActivity extends AppCompatActivity {
                 "photoPath", ""
         );
 
-        String status = report.optString(
-                "reportStatus", "PENDING"
-        ).trim().toUpperCase();
+        String status = getEffectiveStatus(report);
 
         MaterialCardView card = new MaterialCardView(this);
 
@@ -310,9 +356,10 @@ public class AdminReportsActivity extends AppCompatActivity {
 
         card.addView(content);
 
-        // Item name and status badge.
+        // REPORT TYPE AND ITEM NAME
 
         LinearLayout titleRow = new LinearLayout(this);
+
         titleRow.setOrientation(LinearLayout.HORIZONTAL);
         titleRow.setGravity(Gravity.CENTER_VERTICAL);
 
@@ -330,41 +377,74 @@ public class AdminReportsActivity extends AppCompatActivity {
 
         titleRow.addView(title);
 
+        TextView typeBadge = createText(
+                reportType.toUpperCase(Locale.ROOT),
+                10,
+                Color.WHITE,
+                true
+        );
+
+        typeBadge.setGravity(Gravity.CENTER);
+        typeBadge.setPadding(
+                dp(10), dp(7), dp(10), dp(7)
+        );
+
+        typeBadge.setBackground(
+                roundedBackground(
+                        "Lost".equalsIgnoreCase(reportType)
+                                ? RED : GREEN,
+                        20
+                )
+        );
+
+        titleRow.addView(typeBadge);
+        content.addView(titleRow);
+
+        // REPORT STATUS
+
         TextView statusBadge = createText(
                 getStatusLabel(status),
-                10,
+                11,
                 Color.WHITE,
                 true
         );
 
         statusBadge.setGravity(Gravity.CENTER);
         statusBadge.setPadding(
-                dp(10), dp(7), dp(10), dp(7)
+                dp(10), dp(6), dp(10), dp(6)
         );
 
         statusBadge.setBackground(
                 roundedBackground(getStatusColor(status), 20)
         );
 
-        titleRow.addView(statusBadge);
-        content.addView(titleRow);
+        LinearLayout.LayoutParams statusParams =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                );
 
-        // Item photo.
+        statusParams.topMargin = dp(8);
+        statusBadge.setLayoutParams(statusParams);
+
+        content.addView(statusBadge);
+
+        // ITEM PHOTO
 
         addItemImage(content, photoPath);
 
-        // Item details.
+        // ITEM DETAILS
 
         addInfo(content, "Category", category);
         addInfo(content, "Location", location);
         addInfo(content, "Date", date);
         addInfo(content, "Description", description);
 
-        // Submission status explanation.
+        // STATUS INFORMATION
 
-        addStatusInformation(content, status);
+        addStatusInformation(content, status, reportType);
 
-        // Divider.
+        // DIVIDER
 
         View divider = new View(this);
 
@@ -383,7 +463,7 @@ public class AdminReportsActivity extends AppCompatActivity {
 
         content.addView(divider);
 
-        // Student information.
+        // STUDENT INFORMATION
 
         TextView studentHeading = createText(
                 "STUDENT INFORMATION",
@@ -398,11 +478,12 @@ public class AdminReportsActivity extends AppCompatActivity {
         addInfo(content, "Email", studentEmail);
         addInfo(content, "Phone number", studentPhone);
 
-        // Approval and rejection actions.
+        // APPROVE AND REJECT BUTTONS
 
         if ("PENDING".equals(status)) {
 
             LinearLayout actions = new LinearLayout(this);
+
             actions.setOrientation(LinearLayout.HORIZONTAL);
 
             LinearLayout.LayoutParams actionParams =
@@ -414,22 +495,30 @@ public class AdminReportsActivity extends AppCompatActivity {
             actionParams.setMargins(0, dp(16), 0, 0);
             actions.setLayoutParams(actionParams);
 
-            MaterialButton approveButton = new MaterialButton(this);
+            MaterialButton approveButton =
+                    new MaterialButton(this);
+
             approveButton.setText("Approve");
             approveButton.setTransformationMethod(null);
             approveButton.setTextColor(Color.WHITE);
+
             approveButton.setBackgroundTintList(
                     ColorStateList.valueOf(GREEN)
             );
+
             approveButton.setCornerRadius(dp(12));
 
-            MaterialButton rejectButton = new MaterialButton(this);
+            MaterialButton rejectButton =
+                    new MaterialButton(this);
+
             rejectButton.setText("Reject");
             rejectButton.setTransformationMethod(null);
             rejectButton.setTextColor(Color.WHITE);
+
             rejectButton.setBackgroundTintList(
                     ColorStateList.valueOf(RED)
             );
+
             rejectButton.setCornerRadius(dp(12));
 
             LinearLayout.LayoutParams approveParams =
@@ -456,6 +545,7 @@ public class AdminReportsActivity extends AppCompatActivity {
                     confirmDecision(
                             reportId,
                             itemName,
+                            reportType,
                             "APPROVED"
                     )
             );
@@ -464,6 +554,7 @@ public class AdminReportsActivity extends AppCompatActivity {
                     confirmDecision(
                             reportId,
                             itemName,
+                            reportType,
                             "REJECTED"
                     )
             );
@@ -477,7 +568,8 @@ public class AdminReportsActivity extends AppCompatActivity {
         reportsContainer.addView(card);
     }
 
-    // Display the report image with a fallback when unavailable.
+    // DISPLAY REPORT IMAGE
+
     private void addItemImage(
             LinearLayout container,
             String photoPath) {
@@ -494,29 +586,18 @@ public class AdminReportsActivity extends AppCompatActivity {
 
         imageView.setLayoutParams(imageParams);
         imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
+
         imageView.setBackground(
                 roundedBackground(LIGHT_BG, 12)
         );
 
-        boolean imageLoaded = false;
+        Bitmap bitmap = decodeReportPhoto(photoPath);
 
-        if (photoPath != null && !photoPath.trim().isEmpty()) {
+        if (bitmap != null) {
 
-            File photoFile = new File(photoPath);
-
-            if (photoFile.exists() && photoFile.isFile()) {
-
-                Bitmap bitmap = BitmapFactory.decodeFile(photoPath);
-
-                if (bitmap != null) {
-                    imageView.setImageBitmap(bitmap);
-                    imageLoaded = true;
-                }
-            }
-        }
-
-        if (imageLoaded) {
+            imageView.setImageBitmap(bitmap);
             container.addView(imageView);
+
         } else {
 
             TextView noImage = createText(
@@ -527,6 +608,7 @@ public class AdminReportsActivity extends AppCompatActivity {
             );
 
             noImage.setGravity(Gravity.CENTER);
+
             noImage.setBackground(
                     roundedBackground(LIGHT_BG, 12)
             );
@@ -537,7 +619,9 @@ public class AdminReportsActivity extends AppCompatActivity {
                             dp(100)
                     );
 
-            placeholderParams.setMargins(0, dp(12), 0, dp(8));
+            placeholderParams.setMargins(
+                    0, dp(12), 0, dp(8)
+            );
 
             noImage.setLayoutParams(placeholderParams);
 
@@ -545,9 +629,58 @@ public class AdminReportsActivity extends AppCompatActivity {
         }
     }
 
+    // DECODE PHOTO
+
+    private Bitmap decodeReportPhoto(String path) {
+
+        if (path == null || path.trim().isEmpty()) {
+            return null;
+        }
+
+        try {
+
+            File photoFile = new File(path);
+
+            if (!photoFile.exists() || !photoFile.isFile()) {
+                return null;
+            }
+
+            BitmapFactory.Options options =
+                    new BitmapFactory.Options();
+
+            options.inJustDecodeBounds = true;
+
+            BitmapFactory.decodeFile(path, options);
+
+            if (options.outWidth <= 0 || options.outHeight <= 0) {
+                return null;
+            }
+
+            options.inSampleSize = 1;
+
+            while (options.outWidth / options.inSampleSize > 1200
+                    || options.outHeight / options.inSampleSize > 1200) {
+
+                options.inSampleSize *= 2;
+            }
+
+            options.inJustDecodeBounds = false;
+
+            return BitmapFactory.decodeFile(path, options);
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    // STATUS INFORMATION
+
     private void addStatusInformation(
             LinearLayout container,
-            String status) {
+            String status,
+            String reportType) {
 
         int color = getStatusColor(status);
 
@@ -559,27 +692,38 @@ public class AdminReportsActivity extends AppCompatActivity {
             case "APPROVED":
 
                 heading = "Report Approved";
-                message = "This Found item submission has been accepted by the administrator. It is now eligible to appear in the Browse section for students.";
+
+                message = "This " + reportType
+                        + " item submission has been accepted by the administrator. "
+                        + "It is now eligible to appear in Browse for all students.";
 
                 break;
 
             case "REJECTED":
 
                 heading = "Report Rejected";
-                message = "This Found item submission was not accepted by the administrator. It will not appear in the Browse section.";
+
+                message = "This " + reportType
+                        + " item submission was not accepted by the administrator. "
+                        + "It will not appear in Browse.";
 
                 break;
 
             default:
 
                 heading = "Awaiting Admin Review";
-                message = "This Found item submission is waiting for administrator verification. Review the item details and student information before approving or rejecting it.";
+
+                message = "This " + reportType
+                        + " item submission is waiting for administrator verification. "
+                        + "Review the item details and student information before approving or rejecting it.";
 
                 break;
         }
 
         LinearLayout statusBox = new LinearLayout(this);
+
         statusBox.setOrientation(LinearLayout.VERTICAL);
+
         statusBox.setPadding(
                 dp(12), dp(12), dp(12), dp(12)
         );
@@ -638,6 +782,8 @@ public class AdminReportsActivity extends AppCompatActivity {
         }
     }
 
+    // INFORMATION ROW
+
     private void addInfo(
             LinearLayout container,
             String label,
@@ -655,36 +801,39 @@ public class AdminReportsActivity extends AppCompatActivity {
         container.addView(info);
     }
 
+    // APPROVAL / REJECTION CONFIRMATION
+
     private void confirmDecision(
             String reportId,
             String itemName,
+            String reportType,
             String decision) {
 
         boolean approving = "APPROVED".equals(decision);
 
         String title = approving
-                ? "Approve Found Report?"
-                : "Reject Found Report?";
+                ? "Approve " + reportType + " Report?"
+                : "Reject " + reportType + " Report?";
 
         String message;
 
         if (approving) {
 
-            message = "You are about to approve \"" +
-                    itemName + "\".\n\n" +
-                    "After approval:\n" +
-                    "• The submission will be marked APPROVED.\n" +
-                    "• Students will be able to see it in Browse.\n" +
-                    "• The item can receive ownership claims.";
+            message = "You are about to approve \""
+                    + itemName + "\".\n\n"
+                    + "After approval:\n"
+                    + "• The submission will be marked APPROVED.\n"
+                    + "• All students will be able to see it in Browse.\n"
+                    + "• The item can receive ownership claims.";
 
         } else {
 
-            message = "You are about to reject \"" +
-                    itemName + "\".\n\n" +
-                    "After rejection:\n" +
-                    "• The submission will be marked REJECTED.\n" +
-                    "• It will not appear in Browse.\n" +
-                    "• Students cannot submit claims for this report.";
+            message = "You are about to reject \""
+                    + itemName + "\".\n\n"
+                    + "After rejection:\n"
+                    + "• The submission will be marked REJECTED.\n"
+                    + "• It will not appear in Browse.\n"
+                    + "• Students cannot submit claims for this report.";
         }
 
         new AlertDialog.Builder(this)
@@ -709,8 +858,8 @@ public class AdminReportsActivity extends AppCompatActivity {
                                 Toast.makeText(
                                         this,
                                         approving
-                                                ? "Found item approved successfully. It is now available in Browse."
-                                                : "Found item rejected successfully. It will not appear in Browse.",
+                                                ? reportType + " item approved successfully. It is now available in Browse."
+                                                : reportType + " item rejected successfully. It will not appear in Browse.",
                                         Toast.LENGTH_LONG
                                 ).show();
 
@@ -718,7 +867,7 @@ public class AdminReportsActivity extends AppCompatActivity {
 
                                 Toast.makeText(
                                         this,
-                                        "Unable to update report. It may already have been reviewed.",
+                                        "Unable to update report. Please check ReportStorage approval rules.",
                                         Toast.LENGTH_LONG
                                 ).show();
                             }
@@ -728,6 +877,8 @@ public class AdminReportsActivity extends AppCompatActivity {
                 )
                 .show();
     }
+
+    // STATUS COLOR
 
     private int getStatusColor(String status) {
 
@@ -744,6 +895,8 @@ public class AdminReportsActivity extends AppCompatActivity {
         }
     }
 
+    // CREATE TEXT
+
     private TextView createText(
             String value,
             int size,
@@ -757,6 +910,7 @@ public class AdminReportsActivity extends AppCompatActivity {
         textView.setTextColor(color);
 
         if (bold) {
+
             textView.setTypeface(
                     Typeface.DEFAULT,
                     Typeface.BOLD
@@ -765,6 +919,8 @@ public class AdminReportsActivity extends AppCompatActivity {
 
         return textView;
     }
+
+    // ROUNDED BACKGROUND
 
     private GradientDrawable roundedBackground(
             int color,
@@ -791,6 +947,8 @@ public class AdminReportsActivity extends AppCompatActivity {
 
         return drawable;
     }
+
+    // DP CONVERSION
 
     private int dp(int value) {
 
