@@ -87,6 +87,17 @@
             android:name=".AdminFoundResponsesActivity"
             android:exported="false" />
 
+        <!-- Admin Manage Students -->
+        <activity
+            android:name=".AdminManageStudentsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AdminStudentDetailsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AdminEditStudentActivity"
+            android:exported="false" />
+
         <!-- Launcher -->
         <activity
             android:name=".MainActivity"

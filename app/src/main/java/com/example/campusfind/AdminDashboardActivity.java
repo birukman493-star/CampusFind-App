@@ -212,9 +212,15 @@ public class AdminDashboardActivity extends AppCompatActivity {
 
         // MANAGE STUDENTS
 
-        btnManageStudents.setOnClickListener(v ->
-                showComingSoon("Manage Students")
-        );
+        btnManageStudents.setOnClickListener(v -> {
+
+            Intent intent = new Intent(
+                    AdminDashboardActivity.this,
+                    AdminManageStudentsActivity.class
+            );
+
+            startActivity(intent);
+        });
 
         // LOGOUT
 
@@ -261,17 +267,6 @@ public class AdminDashboardActivity extends AppCompatActivity {
 
         startActivity(intent);
         finish();
-    }
-
-    // TEMPORARY PLACEHOLDER FOR OTHER SECTIONS
-
-    private void showComingSoon(String section) {
-
-        Toast.makeText(
-                this,
-                section + " section will be implemented next.",
-                Toast.LENGTH_SHORT
-        ).show();
     }
 
     @Override

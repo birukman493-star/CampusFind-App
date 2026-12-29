@@ -30,6 +30,7 @@ public class UserStorage {
     private static final int KEY_LENGTH = 256;
     private static final int SALT_LENGTH = 16;
 
+
     // Create the initial administrator if it does not exist.
     public static boolean createInitialAdmin(Context context) {
 
@@ -91,6 +92,7 @@ public class UserStorage {
             return false;
         }
     }
+
 
     // Repair the initial administrator credentials once.
     // Development recovery method.
@@ -175,6 +177,7 @@ public class UserStorage {
         }
     }
 
+
     // Register a new student account.
     public static boolean registerUser(
             Context context,
@@ -232,6 +235,9 @@ public class UserStorage {
             user.put("salt", salt);
             user.put("role", "USER");
 
+            // New student accounts are active by default.
+            user.put("isActive", true);
+
             users.put(user);
 
             return saveUsers(context, users);
@@ -241,6 +247,7 @@ public class UserStorage {
             return false;
         }
     }
+
 
     // Login using email and password.
     public static boolean loginUser(
@@ -290,6 +297,17 @@ public class UserStorage {
                             enteredPassword,
                             savedPassword)) {
 
+                        // Existing accounts without this field remain active.
+                        boolean isActive =
+                                user.optBoolean("isActive", true);
+
+                        // Block deactivated student accounts.
+                        if ("USER".equalsIgnoreCase(
+                                user.optString("role", "")) &&
+                                !isActive) {
+                            return false;
+                        }
+
                         SharedPreferences session =
                                 context.getSharedPreferences(
                                         SESSION_PREFS,
@@ -305,7 +323,7 @@ public class UserStorage {
                     passwordError.printStackTrace();
                 }
 
-                // Do not stop here. Check any other matching records.
+                // Continue checking other matching records.
             }
 
         } catch (Exception e) {
@@ -314,6 +332,7 @@ public class UserStorage {
 
         return false;
     }
+
 
     // Get the currently logged-in user.
     public static JSONObject getCurrentUser(Context context) {
@@ -360,6 +379,7 @@ public class UserStorage {
         return null;
     }
 
+
     // Check whether a report belongs to an existing registered user.
     public static boolean userExistsById(
             Context context,
@@ -396,6 +416,7 @@ public class UserStorage {
 
         return false;
     }
+
 
     // Update the currently logged-in user's profile.
     public static boolean updateCurrentUser(
@@ -494,6 +515,227 @@ public class UserStorage {
         return false;
     }
 
+
+    // Get all student accounts using safe public information.
+    public static JSONArray getAllStudents(Context context) {
+
+        JSONArray students = new JSONArray();
+
+        if (context == null) {
+            return students;
+        }
+
+        try {
+            JSONArray users = getUsers(context);
+
+            for (int i = 0; i < users.length(); i++) {
+
+                JSONObject user = users.optJSONObject(i);
+
+                if (user == null ||
+                        !"USER".equalsIgnoreCase(
+                                user.optString("role", ""))) {
+                    continue;
+                }
+
+                JSONObject student = new JSONObject();
+
+                student.put("userId", user.optString("userId", ""));
+                student.put("fullName", user.optString("fullName", ""));
+                student.put("email", user.optString("email", ""));
+                student.put("phone", user.optString("phone", ""));
+                student.put("role", "USER");
+                student.put("isActive", user.optBoolean("isActive", true));
+
+                students.put(student);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return students;
+    }
+
+
+    // Get one student by their stable user ID.
+    public static JSONObject getStudentById(
+            Context context,
+            String studentId) {
+
+        if (context == null ||
+                studentId == null ||
+                studentId.trim().isEmpty()) {
+            return null;
+        }
+
+        try {
+            JSONArray users = getUsers(context);
+
+            for (int i = 0; i < users.length(); i++) {
+
+                JSONObject user = users.optJSONObject(i);
+
+                if (user == null ||
+                        !"USER".equalsIgnoreCase(
+                                user.optString("role", ""))) {
+                    continue;
+                }
+
+                if (studentId.trim().equals(
+                        user.optString("userId", "").trim())) {
+
+                    JSONObject student = new JSONObject();
+
+                    student.put("userId", user.optString("userId", ""));
+                    student.put("fullName", user.optString("fullName", ""));
+                    student.put("email", user.optString("email", ""));
+                    student.put("phone", user.optString("phone", ""));
+                    student.put("role", "USER");
+                    student.put("isActive", user.optBoolean("isActive", true));
+
+                    return student;
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return null;
+    }
+
+
+    // Update a student's editable profile information.
+    public static boolean updateStudentById(
+            Context context,
+            String studentId,
+            String fullName,
+            String email,
+            String phone) {
+
+        if (context == null ||
+                studentId == null ||
+                fullName == null ||
+                email == null ||
+                phone == null) {
+            return false;
+        }
+
+        try {
+            studentId = studentId.trim();
+            fullName = fullName.trim();
+            email = email.trim().toLowerCase(Locale.ROOT);
+            phone = phone.trim();
+
+            if (studentId.isEmpty() ||
+                    fullName.isEmpty() ||
+                    email.isEmpty()) {
+                return false;
+            }
+
+            JSONArray users = getUsers(context);
+
+            JSONObject targetStudent = null;
+
+            // Confirm the target student exists.
+            for (int i = 0; i < users.length(); i++) {
+
+                JSONObject user = users.optJSONObject(i);
+
+                if (user == null) {
+                    continue;
+                }
+
+                if (studentId.equals(
+                        user.optString("userId", "").trim()) &&
+                        "USER".equalsIgnoreCase(
+                                user.optString("role", ""))) {
+
+                    targetStudent = user;
+                    break;
+                }
+            }
+
+            if (targetStudent == null) {
+                return false;
+            }
+
+            // Prevent duplicate email addresses.
+            for (int i = 0; i < users.length(); i++) {
+
+                JSONObject user = users.optJSONObject(i);
+
+                if (user == null) {
+                    continue;
+                }
+
+                String savedId = user.optString("userId", "");
+                String savedEmail = user.optString("email", "");
+
+                if (!studentId.equals(savedId) &&
+                        email.equalsIgnoreCase(savedEmail.trim())) {
+                    return false;
+                }
+            }
+
+            // Change only the three permitted fields.
+            targetStudent.put("fullName", fullName);
+            targetStudent.put("email", email);
+            targetStudent.put("phone", phone);
+
+            return saveUsers(context, users);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+
+    // Activate or deactivate a student account.
+    public static boolean setStudentActive(
+            Context context,
+            String studentId,
+            boolean isActive) {
+
+        if (context == null ||
+                studentId == null ||
+                studentId.trim().isEmpty()) {
+            return false;
+        }
+
+        try {
+            JSONArray users = getUsers(context);
+
+            for (int i = 0; i < users.length(); i++) {
+
+                JSONObject user = users.optJSONObject(i);
+
+                if (user == null ||
+                        !"USER".equalsIgnoreCase(
+                                user.optString("role", ""))) {
+                    continue;
+                }
+
+                if (studentId.trim().equals(
+                        user.optString("userId", "").trim())) {
+
+                    user.put("isActive", isActive);
+
+                    return saveUsers(context, users);
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+
     // Logout the current user.
     public static void logout(Context context) {
 
@@ -509,6 +751,7 @@ public class UserStorage {
 
         session.edit().clear().apply();
     }
+
 
     // Get all registered users.
     private static JSONArray getUsers(Context context) {
@@ -530,6 +773,7 @@ public class UserStorage {
         }
     }
 
+
     // Save users to SharedPreferences.
     private static boolean saveUsers(
             Context context,
@@ -550,6 +794,7 @@ public class UserStorage {
                 .commit();
     }
 
+
     // Generate a random password salt.
     private static String generateSalt() {
 
@@ -560,6 +805,7 @@ public class UserStorage {
 
         return Base64.getEncoder().encodeToString(salt);
     }
+
 
     // Hash password using PBKDF2WithHmacSHA256.
     private static String hashPassword(
@@ -593,7 +839,7 @@ public class UserStorage {
 
 
     // Get safe public information for a user using their stable user ID.
-// Password hashes and salts are deliberately excluded.
+    // Password hashes and salts are deliberately excluded.
     public static JSONObject getPublicUserById(
             Context context,
             String userId) {
@@ -643,6 +889,11 @@ public class UserStorage {
                     publicUser.put(
                             "role",
                             user.optString("role", "")
+                    );
+
+                    publicUser.put(
+                            "isActive",
+                            user.optBoolean("isActive", true)
                     );
 
                     return publicUser;
