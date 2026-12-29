@@ -97,6 +97,9 @@
         <activity
             android:name=".AdminEditStudentActivity"
             android:exported="false" />
+        <activity
+            android:name=".AdminProfileActivity"
+            android:exported="false" />
 
         <!-- Launcher -->
         <activity

@@ -3,6 +3,7 @@ package com.example.campusfind;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -29,18 +30,22 @@ public class AdminDashboardActivity extends AppCompatActivity {
     private MaterialButton btnManageStudents;
     private MaterialButton btnLogout;
 
+    // Bottom navigation
+    private LinearLayout navDashboard;
+    private LinearLayout navReports;
+    private LinearLayout navStudents;
+    private LinearLayout navProfile;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_admin_dashboard);
 
-        // Protect dashboard from non-admin accounts.
         JSONObject currentUser = UserStorage.getCurrentUser(this);
 
         if (currentUser == null ||
                 !"ADMIN".equalsIgnoreCase(
                         currentUser.optString("role", "USER"))) {
-
             redirectToLogin();
             return;
         }
@@ -56,6 +61,7 @@ public class AdminDashboardActivity extends AppCompatActivity {
 
         loadDashboardStatistics();
         setupClickListeners();
+        setupAdminNavigation();
     }
 
     // INITIALIZE VIEWS
@@ -75,13 +81,17 @@ public class AdminDashboardActivity extends AppCompatActivity {
         btnFoundResponses = findViewById(R.id.btn_found_responses);
         btnManageStudents = findViewById(R.id.btn_manage_students);
         btnLogout = findViewById(R.id.btn_admin_logout);
+
+        // Navigation views
+        navDashboard = findViewById(R.id.nav_admin_dashboard);
+        navReports = findViewById(R.id.nav_admin_reports);
+        navStudents = findViewById(R.id.nav_admin_students);
+        navProfile = findViewById(R.id.nav_admin_profile);
     }
 
     // LOAD DASHBOARD STATISTICS
 
     private void loadDashboardStatistics() {
-
-        // Registered students
 
         SharedPreferences userPrefs =
                 getSharedPreferences(
@@ -104,7 +114,6 @@ public class AdminDashboardActivity extends AppCompatActivity {
                 if (user != null &&
                         "USER".equalsIgnoreCase(
                                 user.optString("role", "USER"))) {
-
                     totalStudents++;
                 }
             }
@@ -112,8 +121,6 @@ public class AdminDashboardActivity extends AppCompatActivity {
         } catch (Exception e) {
             e.printStackTrace();
         }
-
-        // Reports
 
         JSONArray reports = ReportStorage.getReports(this);
 
@@ -127,19 +134,14 @@ public class AdminDashboardActivity extends AppCompatActivity {
             if (report != null &&
                     "PENDING".equalsIgnoreCase(
                             report.optString("reportStatus", ""))) {
-
                 pendingReports++;
             }
         }
-
-        // Claims waiting for final admin review
 
         JSONArray pendingAdminClaims =
                 ClaimStorage.getClaimsPendingAdminReview(this);
 
         int pendingClaims = pendingAdminClaims.length();
-
-        // Found responses
 
         SharedPreferences responsePrefs =
                 getSharedPreferences(
@@ -161,8 +163,6 @@ public class AdminDashboardActivity extends AppCompatActivity {
             e.printStackTrace();
         }
 
-        // Display statistics
-
         tvTotalStudents.setText(String.valueOf(totalStudents));
         tvTotalReports.setText(String.valueOf(totalReports));
         tvPendingReports.setText(String.valueOf(pendingReports));
@@ -170,77 +170,93 @@ public class AdminDashboardActivity extends AppCompatActivity {
         tvFoundResponses.setText(String.valueOf(totalResponses));
     }
 
-    // BUTTON LISTENERS
+    // MANAGEMENT BUTTON LISTENERS
 
     private void setupClickListeners() {
 
-        // MANAGE REPORTS
+        btnManageReports.setOnClickListener(v ->
+                openPage(AdminReportsActivity.class)
+        );
 
-        btnManageReports.setOnClickListener(v -> {
+        btnManageClaims.setOnClickListener(v ->
+                openPage(AdminClaimsActivity.class)
+        );
 
-            Intent intent = new Intent(
-                    AdminDashboardActivity.this,
-                    AdminReportsActivity.class
+        btnFoundResponses.setOnClickListener(v ->
+                openPage(AdminFoundResponsesActivity.class)
+        );
+
+        btnManageStudents.setOnClickListener(v ->
+                openPage(AdminManageStudentsActivity.class)
+        );
+
+        btnLogout.setOnClickListener(v -> logout());
+    }
+
+    // BOTTOM NAVIGATION
+
+    private void setupAdminNavigation() {
+
+        // Dashboard
+        if (navDashboard != null) {
+            navDashboard.setOnClickListener(v -> {
+                // Already on Dashboard.
+            });
+        }
+
+        // Reports
+        if (navReports != null) {
+            navReports.setOnClickListener(v ->
+                    openPage(AdminReportsActivity.class)
             );
+        }
 
-            startActivity(intent);
-        });
-
-        // MANAGE CLAIMS
-
-        btnManageClaims.setOnClickListener(v -> {
-
-            Intent intent = new Intent(
-                    AdminDashboardActivity.this,
-                    AdminClaimsActivity.class
+        // Students
+        if (navStudents != null) {
+            navStudents.setOnClickListener(v ->
+                    openPage(AdminManageStudentsActivity.class)
             );
+        }
 
-            startActivity(intent);
-        });
-
-        // FOUND RESPONSES
-
-        btnFoundResponses.setOnClickListener(v -> {
-
-            Intent intent = new Intent(
-                    AdminDashboardActivity.this,
-                    AdminFoundResponsesActivity.class
+        // Profile
+        if (navProfile != null) {
+            navProfile.setOnClickListener(v ->
+                    openPage(AdminProfileActivity.class)
             );
+        }
+    }
 
-            startActivity(intent);
-        });
+    // OPEN PAGE
 
-        // MANAGE STUDENTS
+    private void openPage(Class<?> activityClass) {
 
-        btnManageStudents.setOnClickListener(v -> {
+        if (activityClass == AdminDashboardActivity.class) {
+            return;
+        }
 
-            Intent intent = new Intent(
-                    AdminDashboardActivity.this,
-                    AdminManageStudentsActivity.class
-            );
+        Intent intent = new Intent(this, activityClass);
+        startActivity(intent);
+        finish();
+    }
 
-            startActivity(intent);
-        });
+    // LOGOUT
 
-        // LOGOUT
+    private void logout() {
 
-        btnLogout.setOnClickListener(v -> {
+        UserStorage.logout(this);
 
-            UserStorage.logout(this);
+        Intent intent = new Intent(
+                AdminDashboardActivity.this,
+                LoginActivity.class
+        );
 
-            Intent intent = new Intent(
-                    AdminDashboardActivity.this,
-                    LoginActivity.class
-            );
+        intent.setFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK |
+                        Intent.FLAG_ACTIVITY_CLEAR_TASK
+        );
 
-            intent.setFlags(
-                    Intent.FLAG_ACTIVITY_NEW_TASK |
-                            Intent.FLAG_ACTIVITY_CLEAR_TASK
-            );
-
-            startActivity(intent);
-            finish();
-        });
+        startActivity(intent);
+        finish();
     }
 
     // REDIRECT TO LOGIN

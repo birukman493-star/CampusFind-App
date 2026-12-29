@@ -699,7 +699,7 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- BOTTOM NAVIGATION: MATCHES HOME PAGE -->
+    <!-- BOTTOM NAVIGATION -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="78dp"
@@ -714,12 +714,16 @@
             android:paddingStart="8dp"
             android:paddingEnd="8dp">
 
+            <!-- DASHBOARD -->
             <LinearLayout
+                android:id="@+id/nav_admin_dashboard"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:clickable="true"
+                android:focusable="true">
 
                 <ImageView
                     android:layout_width="25dp"
@@ -742,12 +746,16 @@
                 android:layout_height="38dp"
                 android:background="#B8C9E2"/>
 
+            <!-- REPORTS -->
             <LinearLayout
+                android:id="@+id/nav_admin_reports"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:clickable="true"
+                android:focusable="true">
 
                 <ImageView
                     android:layout_width="25dp"
@@ -769,12 +777,16 @@
                 android:layout_height="38dp"
                 android:background="#B8C9E2"/>
 
+            <!-- STUDENTS -->
             <LinearLayout
+                android:id="@+id/nav_admin_students"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:clickable="true"
+                android:focusable="true">
 
                 <ImageView
                     android:layout_width="25dp"
@@ -796,12 +808,16 @@
                 android:layout_height="38dp"
                 android:background="#B8C9E2"/>
 
+            <!-- PROFILE -->
             <LinearLayout
+                android:id="@+id/nav_admin_profile"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:clickable="true"
+                android:focusable="true">
 
                 <ImageView
                     android:layout_width="25dp"
