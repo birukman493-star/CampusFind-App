@@ -4,19 +4,25 @@ import android.app.DatePickerDialog;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.net.Uri;
 import android.os.Bundle;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Locale;
@@ -25,8 +31,8 @@ import java.util.UUID;
 public class FoundResponseActivity extends AppCompatActivity {
 
     private EditText etLocation, etDate, etDescription;
-    private TextView tvItemName;
-    private ImageView ivItemPhoto;
+    private TextView tvItemName, tvEvidencePhotoStatus;
+    private ImageView ivItemPhoto, ivEvidencePhoto;
 
     private String itemName;
     private String itemCategory;
@@ -36,8 +42,15 @@ public class FoundResponseActivity extends AppCompatActivity {
     private String photoPath;
     private String reportId;
 
+    // Separate photo belonging to the found-item response.
+    private String evidencePhotoPath = "";
+    private String pendingCameraPhotoPath = "";
+
     private JSONObject currentUser;
     private JSONObject originalReport;
+
+    private ActivityResultLauncher<String> galleryLauncher;
+    private ActivityResultLauncher<Uri> cameraLauncher;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,6 +64,9 @@ public class FoundResponseActivity extends AppCompatActivity {
         etDate = findViewById(R.id.et_found_date);
         etDescription = findViewById(R.id.et_found_description);
 
+        ivEvidencePhoto = findViewById(R.id.iv_found_evidence_photo);
+        tvEvidencePhotoStatus = findViewById(R.id.tv_evidence_photo_status);
+
         itemName = getIntent().getStringExtra("item_name");
         itemCategory = getIntent().getStringExtra("item_category");
         itemStatus = getIntent().getStringExtra("item_status");
@@ -61,14 +77,221 @@ public class FoundResponseActivity extends AppCompatActivity {
 
         currentUser = UserStorage.getCurrentUser(this);
 
+        if (savedInstanceState != null) {
+            evidencePhotoPath = savedInstanceState.getString(
+                    "evidence_photo_path", ""
+            );
+            pendingCameraPhotoPath = savedInstanceState.getString(
+                    "pending_camera_photo_path", ""
+            );
+        }
+
+        setupPhotoLaunchers();
+
         loadOriginalReport();
 
         displayItemInformation();
         displayItemPhoto();
+        displayEvidencePhoto();
         setupDatePicker();
+
+        findViewById(R.id.btn_choose_evidence_gallery)
+                .setOnClickListener(v -> openGallery());
+
+        findViewById(R.id.btn_choose_evidence_camera)
+                .setOnClickListener(v -> openCamera());
 
         findViewById(R.id.btn_submit_found_response)
                 .setOnClickListener(v -> submitResponse());
+    }
+
+    private void setupPhotoLaunchers() {
+
+        galleryLauncher = registerForActivityResult(
+                new ActivityResultContracts.GetContent(),
+                uri -> {
+                    if (uri != null) {
+                        copyGalleryPhoto(uri);
+                    }
+                }
+        );
+
+        cameraLauncher = registerForActivityResult(
+                new ActivityResultContracts.TakePicture(),
+                success -> {
+                    if (success && !pendingCameraPhotoPath.isEmpty()) {
+
+                        File photoFile = new File(pendingCameraPhotoPath);
+
+                        if (photoFile.exists() && photoFile.length() > 0) {
+                            evidencePhotoPath = pendingCameraPhotoPath;
+                            displayEvidencePhoto();
+
+                            Toast.makeText(
+                                    this,
+                                    "Evidence photo captured successfully.",
+                                    Toast.LENGTH_SHORT
+                            ).show();
+
+                        } else {
+                            evidencePhotoPath = "";
+                            Toast.makeText(
+                                    this,
+                                    "The captured photo could not be found.",
+                                    Toast.LENGTH_LONG
+                            ).show();
+                        }
+
+                    } else {
+                        if (!pendingCameraPhotoPath.isEmpty()) {
+                            new File(pendingCameraPhotoPath).delete();
+                        }
+
+                        Toast.makeText(
+                                this,
+                                "Camera capture cancelled.",
+                                Toast.LENGTH_SHORT
+                        ).show();
+                    }
+
+                    pendingCameraPhotoPath = "";
+                }
+        );
+    }
+
+    private void openGallery() {
+        galleryLauncher.launch("image/*");
+    }
+
+    private void openCamera() {
+
+        try {
+            File photoFile = createEvidencePhotoFile();
+
+            pendingCameraPhotoPath = photoFile.getAbsolutePath();
+
+            Uri photoUri = FileProvider.getUriForFile(
+                    this,
+                    getPackageName() + ".fileprovider",
+                    photoFile
+            );
+
+            // Opens the phone's default camera application.
+            cameraLauncher.launch(photoUri);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+
+            Toast.makeText(
+                    this,
+                    "Unable to open the camera. Please try again.",
+                    Toast.LENGTH_LONG
+            ).show();
+        }
+    }
+
+    private File createEvidencePhotoFile() throws Exception {
+
+        File directory = new File(
+                getFilesDir(),
+                "evidence_photos"
+        );
+
+        if (!directory.exists() && !directory.mkdirs()) {
+            throw new Exception("Unable to create photo directory.");
+        }
+
+        File photoFile = new File(
+                directory,
+                "evidence_" + UUID.randomUUID() + ".jpg"
+        );
+
+        if (!photoFile.createNewFile()) {
+            throw new Exception("Unable to create photo file.");
+        }
+
+        return photoFile;
+    }
+
+    private void copyGalleryPhoto(Uri sourceUri) {
+
+        File destinationFile = null;
+
+        try {
+            destinationFile = createEvidencePhotoFile();
+
+            try (InputStream inputStream =
+                         getContentResolver().openInputStream(sourceUri);
+                 FileOutputStream outputStream =
+                         new FileOutputStream(destinationFile)) {
+
+                if (inputStream == null) {
+                    throw new Exception("Unable to read selected photo.");
+                }
+
+                byte[] buffer = new byte[8192];
+                int bytesRead;
+
+                while ((bytesRead = inputStream.read(buffer)) != -1) {
+                    outputStream.write(buffer, 0, bytesRead);
+                }
+
+                outputStream.flush();
+            }
+
+            if (destinationFile.length() <= 0) {
+                throw new Exception("Selected photo is empty.");
+            }
+
+            evidencePhotoPath = destinationFile.getAbsolutePath();
+
+            displayEvidencePhoto();
+
+            Toast.makeText(
+                    this,
+                    "Evidence photo selected successfully.",
+                    Toast.LENGTH_SHORT
+            ).show();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+
+            if (destinationFile != null) {
+                destinationFile.delete();
+            }
+
+            Toast.makeText(
+                    this,
+                    "Unable to select this photo. Please try another one.",
+                    Toast.LENGTH_LONG
+            ).show();
+        }
+    }
+
+    private void displayEvidencePhoto() {
+
+        Bitmap bitmap = decodeItemPhoto(evidencePhotoPath);
+
+        if (bitmap != null) {
+            ivEvidencePhoto.setImageBitmap(bitmap);
+            ivEvidencePhoto.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            ivEvidencePhoto.setPadding(0, 0, 0, 0);
+
+            tvEvidencePhotoStatus.setText(
+                    "Evidence photo selected. You can change it before submitting."
+            );
+
+        } else {
+            ivEvidencePhoto.setImageResource(
+                    R.drawable.ic_item_placeholder
+            );
+            ivEvidencePhoto.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            ivEvidencePhoto.setPadding(dp(12), dp(12), dp(12), dp(12));
+
+            tvEvidencePhotoStatus.setText(
+                    "No evidence photo selected. Please add a photo."
+            );
+        }
     }
 
     private void loadOriginalReport() {
@@ -296,6 +519,19 @@ public class FoundResponseActivity extends AppCompatActivity {
             return;
         }
 
+        // Evidence photo is mandatory for new responses.
+        if (evidencePhotoPath.isEmpty()
+                || !new File(evidencePhotoPath).exists()) {
+
+            Toast.makeText(
+                    this,
+                    "Please select or capture an evidence photo before submitting.",
+                    Toast.LENGTH_LONG
+            ).show();
+
+            return;
+        }
+
         if (!validateResponse()) {
             return;
         }
@@ -317,6 +553,7 @@ public class FoundResponseActivity extends AppCompatActivity {
                         safeText(itemName) +
                         "\n\nFound location: " + location +
                         "\nFound date: " + date +
+                        "\nEvidence photo: Attached" +
                         "\n\nYour response will be made available to " +
                         ownerName + " so they can review your information.\n\n" +
                         "Do you want to submit this response?";
@@ -359,6 +596,8 @@ public class FoundResponseActivity extends AppCompatActivity {
                 String existingUserId =
                         existing.optString("finderId", "");
 
+                // Deliberately includes deleted responses.
+                // This preserves the existing duplicate-submission restriction.
                 if (reportId.equals(existingReportId)
                         && userId.equals(existingUserId)) {
                     return true;
@@ -393,6 +632,17 @@ public class FoundResponseActivity extends AppCompatActivity {
                 return;
             }
 
+            if (evidencePhotoPath.isEmpty()
+                    || !new File(evidencePhotoPath).exists()) {
+
+                Toast.makeText(
+                        this,
+                        "The evidence photo is missing. Please select it again.",
+                        Toast.LENGTH_LONG
+                ).show();
+                return;
+            }
+
             SharedPreferences preferences = getSharedPreferences(
                     "CampusFindResponses",
                     MODE_PRIVATE
@@ -405,8 +655,6 @@ public class FoundResponseActivity extends AppCompatActivity {
             String userId = currentUser.optString("userId", "");
             String fullName = currentUser.optString("fullName", "");
             String email = currentUser.optString("email", "");
-
-            // Get the finder's phone number from their profile.
             String phone = currentUser.optString("phone", "");
 
             String ownerId =
@@ -440,7 +688,12 @@ public class FoundResponseActivity extends AppCompatActivity {
             response.put("itemStatus", "Lost");
             response.put("itemLocation", itemLocation);
             response.put("itemDate", itemDate);
+
+            // Original Lost item photo remains unchanged.
             response.put("photoPath", photoPath);
+
+            // Separate evidence photo supplied by the finder.
+            response.put("evidencePhotoPath", evidencePhotoPath);
 
             // Information provided by the finder.
             response.put("foundLocation", location);
@@ -471,8 +724,8 @@ public class FoundResponseActivity extends AppCompatActivity {
                                         "The response is associated with " +
                                         ownerDisplayName +
                                         "'s Lost report. The report owner can " +
-                                        "review your found location and details " +
-                                        "in My Reports."
+                                        "review your found location, details, " +
+                                        "and evidence photo in My Reports."
                         )
                         .setPositiveButton("Done", (dialog, which) ->
                                 finish())
@@ -496,6 +749,17 @@ public class FoundResponseActivity extends AppCompatActivity {
                     Toast.LENGTH_LONG
             ).show();
         }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+
+        outState.putString("evidence_photo_path", evidencePhotoPath);
+        outState.putString(
+                "pending_camera_photo_path",
+                pendingCameraPhotoPath
+        );
     }
 
     private String safeText(String value) {

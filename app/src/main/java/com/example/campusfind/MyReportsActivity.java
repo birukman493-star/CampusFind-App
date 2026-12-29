@@ -536,6 +536,13 @@ public class MyReportsActivity extends AppCompatActivity {
                             JSONObject response =
                                     responses.getJSONObject(j);
 
+                            // HIDE DELETED RESPONSES FROM STUDENTS.
+                            // They remain stored for the admin Deleted filter.
+
+                            if (response.optBoolean("isDeleted", false)) {
+                                continue;
+                            }
+
                             String responseReportId =
                                     response.optString("reportId", "").trim();
 
@@ -1545,6 +1552,12 @@ public class MyReportsActivity extends AppCompatActivity {
                     continue;
                 }
 
+                // DELETED RESPONSES CANNOT BE ACCEPTED OR REJECTED.
+
+                if (response.optBoolean("isDeleted", false)) {
+                    continue;
+                }
+
                 String savedResponseId =
                         response.optString("responseId", "").trim();
 
@@ -1875,7 +1888,6 @@ public class MyReportsActivity extends AppCompatActivity {
     }
 
     // UPDATE INCOMING CLAIM STATUS
-    // CLAIMSTORAGE VALIDATES THE FINDER AND REPORT OWNER.
 
     private boolean updateIncomingClaimStatus(
             String claimId,
@@ -2055,7 +2067,7 @@ public class MyReportsActivity extends AppCompatActivity {
             ));
 
             content.addView(createInfoTextView(
-                    "The administrator rejected your ownership claim."
+                    "The administrator rejected this ownership claim."
             ));
         }
 

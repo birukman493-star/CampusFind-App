@@ -200,9 +200,15 @@ public class AdminDashboardActivity extends AppCompatActivity {
 
         // FOUND RESPONSES
 
-        btnFoundResponses.setOnClickListener(v ->
-                showComingSoon("Found Responses")
-        );
+        btnFoundResponses.setOnClickListener(v -> {
+
+            Intent intent = new Intent(
+                    AdminDashboardActivity.this,
+                    AdminFoundResponsesActivity.class
+            );
+
+            startActivity(intent);
+        });
 
         // MANAGE STUDENTS
 

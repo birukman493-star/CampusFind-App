@@ -13,7 +13,6 @@
         android:orientation="vertical"
         android:padding="22dp">
 
-        <!-- CampusFind Header -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -24,7 +23,6 @@
             android:gravity="center"
             android:layout_marginBottom="24dp"/>
 
-        <!-- Page Icon -->
         <FrameLayout
             android:layout_width="76dp"
             android:layout_height="76dp"
@@ -41,7 +39,6 @@
 
         </FrameLayout>
 
-        <!-- Title -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -119,7 +116,7 @@
 
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Response Details -->
+        <!-- Finding Details -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -224,6 +221,101 @@
                     android:textColor="#18345C"
                     android:textColorHint="#8796AC"
                     android:textSize="14sp"/>
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Found Item Evidence Photo -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="#DCE5F2"
+            app:strokeWidth="1dp"
+            app:cardBackgroundColor="#FFFFFF">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Found Item Evidence Photo *"
+                    android:textColor="#092F70"
+                    android:textSize="19sp"
+                    android:textStyle="bold"/>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Upload a photo showing the item you found. This photo will be shared with the report owner."
+                    android:textColor="#66758B"
+                    android:textSize="13sp"/>
+
+                <ImageView
+                    android:id="@+id/iv_found_evidence_photo"
+                    android:layout_width="match_parent"
+                    android:layout_height="190dp"
+                    android:layout_marginTop="16dp"
+                    android:background="#F1F5FF"
+                    android:padding="18dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_item_placeholder"
+                    android:contentDescription="Found item evidence photo preview"/>
+
+                <TextView
+                    android:id="@+id/tv_evidence_photo_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="No evidence photo selected. Please add a photo."
+                    android:textColor="#66758B"
+                    android:textSize="13sp"/>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:orientation="horizontal"
+                    android:gravity="center"
+                    android:weightSum="2">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_choose_evidence_gallery"
+                        android:layout_width="0dp"
+                        android:layout_height="52dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:text="Gallery"
+                        android:textAllCaps="false"
+                        android:textColor="#123F7A"
+                        android:textSize="14sp"
+                        app:cornerRadius="12dp"
+                        app:backgroundTint="#E8F0FC"
+                        app:strokeColor="#C8D8EF"
+                        app:strokeWidth="1dp"/>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_choose_evidence_camera"
+                        android:layout_width="0dp"
+                        android:layout_height="52dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="6dp"
+                        android:text="Camera"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp"
+                        app:cornerRadius="12dp"
+                        app:backgroundTint="#123F7A"/>
+
+                </LinearLayout>
 
             </LinearLayout>
 
