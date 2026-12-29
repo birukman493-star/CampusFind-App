@@ -1,3 +1,4 @@
+
 package com.example.campusfind;
 
 import android.graphics.Bitmap;
@@ -49,6 +50,10 @@ public class SubmitClaimActivity extends AppCompatActivity {
         reportId = getIntent().getStringExtra("report_id");
 
         initializeViews();
+
+        // Prevent submission until the original report is validated.
+        btnSubmitClaim.setEnabled(false);
+
         displayClaimedItem();
         setupImagePicker();
         setupRemovePhotoButton();
@@ -109,7 +114,7 @@ public class SubmitClaimActivity extends AppCompatActivity {
                 getIntent().getStringExtra("item_date")
         );
 
-        itemPhotoPath = safeText(
+        itemPhotoPath = safePath(
                 getIntent().getStringExtra("photo_path")
         );
 
@@ -189,34 +194,37 @@ public class SubmitClaimActivity extends AppCompatActivity {
         JSONObject originalReport =
                 ReportStorage.getReportById(this, reportId);
 
-        if (originalReport == null) {
-
+        if (!isEligibleFoundReport(originalReport)) {
             disableSubmission(
-                    "The original report could not be found."
+                    "This item is not available for claiming. Only approved Found reports can be claimed."
             );
-
-            return;
-        }
-
-        if (!originalReport.optString("reportType")
-                .equalsIgnoreCase("Found")) {
-
-            disableSubmission(
-                    "You can only claim a Found item."
-            );
-
             return;
         }
 
         // Use the original report as the trusted source.
-        itemPhotoPath = originalReport.optString(
-                "photoPath",
-                itemPhotoPath
+        itemPhotoPath = safePath(
+                originalReport.optString("photoPath", "")
         );
 
         displayOriginalItemPhoto();
 
         btnSubmitClaim.setEnabled(true);
+    }
+
+    private boolean isEligibleFoundReport(JSONObject report) {
+
+        if (report == null) {
+            return false;
+        }
+
+        String reportType =
+                report.optString("reportType", "");
+
+        String reportStatus =
+                report.optString("reportStatus", "");
+
+        return reportType.equalsIgnoreCase("Found")
+                && reportStatus.equalsIgnoreCase("APPROVED");
     }
 
     private void disableSubmission(String message) {
@@ -313,24 +321,20 @@ public class SubmitClaimActivity extends AppCompatActivity {
                 return;
             }
 
+            // Recheck the report before showing confirmation.
             JSONObject originalReport =
                     ReportStorage.getReportById(this, reportId);
 
-            if (originalReport == null ||
-                    !originalReport.optString("reportType")
-                            .equalsIgnoreCase("Found")) {
+            if (!isEligibleFoundReport(originalReport)) {
 
-                Toast.makeText(
-                        this,
-                        "Original Found report not found. Cannot submit claim.",
-                        Toast.LENGTH_LONG
-                ).show();
+                disableSubmission(
+                        "This item is no longer available for claiming."
+                );
 
                 return;
             }
 
             showSubmitConfirmation(
-                    originalReport,
                     description,
                     uniqueDetails
             );
@@ -338,7 +342,6 @@ public class SubmitClaimActivity extends AppCompatActivity {
     }
 
     private void showSubmitConfirmation(
-            JSONObject originalReport,
             String description,
             String uniqueDetails) {
 
@@ -357,7 +360,6 @@ public class SubmitClaimActivity extends AppCompatActivity {
                     btnSubmitClaim.setEnabled(false);
 
                     saveClaim(
-                            originalReport,
                             description,
                             uniqueDetails
                     );
@@ -367,9 +369,21 @@ public class SubmitClaimActivity extends AppCompatActivity {
     }
 
     private void saveClaim(
-            JSONObject originalReport,
             String description,
             String uniqueDetails) {
+
+        // Final check immediately before saving.
+        JSONObject originalReport =
+                ReportStorage.getReportById(this, reportId);
+
+        if (!isEligibleFoundReport(originalReport)) {
+
+            disableSubmission(
+                    "This item is no longer available for claiming."
+            );
+
+            return;
+        }
 
         String itemName =
                 originalReport.optString("itemName", "");
@@ -386,25 +400,29 @@ public class SubmitClaimActivity extends AppCompatActivity {
         String itemDate =
                 originalReport.optString("itemDate", "");
 
-        itemPhotoPath =
-                originalReport.optString("photoPath", itemPhotoPath);
+        itemPhotoPath = safePath(
+                originalReport.optString("photoPath", "")
+        );
 
         String evidenceImageUri = selectedImageUri == null
                 ? ""
                 : selectedImageUri.toString();
 
+        // CORRECTED ARGUMENT ORDER:
+        // reportId, item details, photo path, description,
+        // unique details, evidence image URI.
         boolean saved = ClaimStorage.saveClaim(
                 this,
+                reportId,
                 itemName,
                 itemCategory,
                 itemStatus,
                 itemLocation,
                 itemDate,
+                itemPhotoPath,
                 description,
                 uniqueDetails,
-                evidenceImageUri,
-                reportId,
-                itemPhotoPath
+                evidenceImageUri
         );
 
         if (saved) {
@@ -432,6 +450,12 @@ public class SubmitClaimActivity extends AppCompatActivity {
     private String safeText(String value) {
         return value == null || value.trim().isEmpty()
                 ? "Not provided"
+                : value.trim();
+    }
+
+    private String safePath(String value) {
+        return value == null
+                ? ""
                 : value.trim();
     }
 }

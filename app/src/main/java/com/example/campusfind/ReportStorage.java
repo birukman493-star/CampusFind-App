@@ -488,20 +488,109 @@ public class ReportStorage {
             Context context,
             String reportId) {
 
-        return markReportClaimed(context, reportId, "Lost");
+        return markReportClaimedByOwner(context, reportId, "Lost");
     }
 
-    // Mark an approved Found report as CLAIMED after its owner accepts
-    // an ownership claim. Only the owner of that Found report can do this.
+    // Mark an approved Found report as CLAIMED after the admin's
+    // final approval of a confirmed ownership claim.
+    // Only an authenticated administrator can do this.
     public static boolean markFoundReportClaimed(
             Context context,
             String reportId) {
 
-        return markReportClaimed(context, reportId, "Found");
+        return markFoundReportClaimedByAdmin(context, reportId);
     }
 
-    // Shared implementation for marking Lost or Found reports as CLAIMED.
-    private static boolean markReportClaimed(
+    // Explicit admin-only method for final Found claim approval.
+    public static boolean markFoundReportClaimedByAdmin(
+            Context context,
+            String reportId) {
+
+        try {
+            if (context == null
+                    || reportId == null
+                    || reportId.trim().isEmpty()) {
+                return false;
+            }
+
+            JSONObject currentUser = UserStorage.getCurrentUser(context);
+
+            // Require administrator role.
+            if (currentUser == null
+                    || !"ADMIN".equalsIgnoreCase(
+                    currentUser.optString("role", ""))) {
+                return false;
+            }
+
+            JSONArray reports = getReports(context);
+
+            for (int i = 0; i < reports.length(); i++) {
+
+                JSONObject report = reports.optJSONObject(i);
+
+                if (report == null) {
+                    continue;
+                }
+
+                if (!reportId.trim().equals(
+                        report.optString("reportId", "").trim())) {
+                    continue;
+                }
+
+                // Only Found reports can be completed through this method.
+                if (!"Found".equalsIgnoreCase(
+                        report.optString("reportType", "").trim())) {
+                    return false;
+                }
+
+                // Only approved reports can be claimed.
+                if (!"APPROVED".equalsIgnoreCase(
+                        report.optString("reportStatus", "").trim())) {
+                    return false;
+                }
+
+                report.put("reportStatus", "CLAIMED");
+                report.put("claimedAt", System.currentTimeMillis());
+                report.put(
+                        "claimedByAdminId",
+                        currentUser.optString("userId", "")
+                );
+
+                SharedPreferences preferences = context.getSharedPreferences(
+                        PREF_NAME,
+                        Context.MODE_PRIVATE
+                );
+
+                boolean saved = preferences.edit()
+                        .putString(REPORTS_KEY, reports.toString())
+                        .commit();
+
+                if (!saved) {
+                    return false;
+                }
+
+                JSONObject savedReport = getReportById(
+                        context,
+                        reportId.trim()
+                );
+
+                return savedReport != null
+                        && "CLAIMED".equalsIgnoreCase(
+                        savedReport.optString("reportStatus", "")
+                );
+            }
+
+            return false;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    // Shared implementation for marking an approved Lost report as CLAIMED.
+    // Only the owner of the report can do this.
+    private static boolean markReportClaimedByOwner(
             Context context,
             String reportId,
             String expectedType) {
@@ -514,8 +603,8 @@ public class ReportStorage {
                 return false;
             }
 
-            if (!"Lost".equalsIgnoreCase(expectedType)
-                    && !"Found".equalsIgnoreCase(expectedType)) {
+            // This owner-authorized method is intentionally restricted to Lost.
+            if (!"Lost".equalsIgnoreCase(expectedType)) {
                 return false;
             }
 
@@ -547,7 +636,7 @@ public class ReportStorage {
                     continue;
                 }
 
-                // Only the owner can mark their own report as CLAIMED.
+                // Only the owner can mark their own Lost report as CLAIMED.
                 String reportOwnerId =
                         report.optString("userId", "").trim();
 
@@ -555,11 +644,10 @@ public class ReportStorage {
                     return false;
                 }
 
-                // Verify that the report has the expected type.
                 String reportType =
                         report.optString("reportType", "").trim();
 
-                if (!expectedType.equalsIgnoreCase(reportType)) {
+                if (!"Lost".equalsIgnoreCase(reportType)) {
                     return false;
                 }
 

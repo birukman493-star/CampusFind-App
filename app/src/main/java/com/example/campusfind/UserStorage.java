@@ -591,6 +591,72 @@ public class UserStorage {
         }
     }
 
+
+    // Get safe public information for a user using their stable user ID.
+// Password hashes and salts are deliberately excluded.
+    public static JSONObject getPublicUserById(
+            Context context,
+            String userId) {
+
+        if (context == null ||
+                userId == null ||
+                userId.trim().isEmpty()) {
+            return null;
+        }
+
+        try {
+            JSONArray users = getUsers(context);
+
+            for (int i = 0; i < users.length(); i++) {
+
+                JSONObject user = users.optJSONObject(i);
+
+                if (user == null) {
+                    continue;
+                }
+
+                if (userId.trim().equals(
+                        user.optString("userId", "").trim())) {
+
+                    JSONObject publicUser = new JSONObject();
+
+                    publicUser.put(
+                            "userId",
+                            user.optString("userId", "")
+                    );
+
+                    publicUser.put(
+                            "fullName",
+                            user.optString("fullName", "")
+                    );
+
+                    publicUser.put(
+                            "email",
+                            user.optString("email", "")
+                    );
+
+                    publicUser.put(
+                            "phone",
+                            user.optString("phone", "")
+                    );
+
+                    publicUser.put(
+                            "role",
+                            user.optString("role", "")
+                    );
+
+                    return publicUser;
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return null;
+    }
+
+
     // Compare password hashes without early exit.
     private static boolean constantTimeEquals(
             String first,

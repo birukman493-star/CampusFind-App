@@ -132,43 +132,12 @@ public class AdminDashboardActivity extends AppCompatActivity {
             }
         }
 
-        // Claims
+        // Claims waiting for final admin review
 
-        SharedPreferences claimPrefs =
-                getSharedPreferences(
-                        "CampusFindClaims",
-                        MODE_PRIVATE
-                );
+        JSONArray pendingAdminClaims =
+                ClaimStorage.getClaimsPendingAdminReview(this);
 
-        int pendingClaims = 0;
-
-        try {
-
-            JSONArray claims = new JSONArray(
-                    claimPrefs.getString("claims", "[]")
-            );
-
-            for (int i = 0; i < claims.length(); i++) {
-
-                JSONObject claim = claims.optJSONObject(i);
-
-                if (claim == null) {
-                    continue;
-                }
-
-                String status = claim.optString(
-                        "claimStatus",
-                        claim.optString("status", "PENDING")
-                );
-
-                if ("PENDING".equalsIgnoreCase(status)) {
-                    pendingClaims++;
-                }
-            }
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        int pendingClaims = pendingAdminClaims.length();
 
         // Found responses
 
@@ -219,9 +188,15 @@ public class AdminDashboardActivity extends AppCompatActivity {
 
         // MANAGE CLAIMS
 
-        btnManageClaims.setOnClickListener(v ->
-                showComingSoon("Manage Claims")
-        );
+        btnManageClaims.setOnClickListener(v -> {
+
+            Intent intent = new Intent(
+                    AdminDashboardActivity.this,
+                    AdminClaimsActivity.class
+            );
+
+            startActivity(intent);
+        });
 
         // FOUND RESPONSES
 

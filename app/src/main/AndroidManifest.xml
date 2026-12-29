@@ -27,6 +27,9 @@
         <activity
             android:name=".BrowseActivity"
             android:exported="false" />
+        <activity
+            android:name=".AdminClaimsActivity"
+            android:exported="false" />
 
         <activity
             android:name=".ItemDetailsActivity"

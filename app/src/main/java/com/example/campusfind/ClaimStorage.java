@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.UUID;
@@ -13,7 +14,10 @@ public class ClaimStorage {
     private static final String PREF_NAME = "CampusFindClaims";
     private static final String CLAIMS_KEY = "claims";
 
-    // Save a claim using the older method signature.
+    // ---------------------------------------------------------
+    // SAVE CLAIM - ORIGINAL COMPATIBILITY OVERLOADS
+    // ---------------------------------------------------------
+
     public static boolean saveClaim(
             Context context,
             String itemName,
@@ -23,8 +27,8 @@ public class ClaimStorage {
             String itemDate,
             String description,
             String uniqueDetails,
-            String imageUri) {
-
+            String imageUri
+    ) {
         return saveClaim(
                 context,
                 "",
@@ -40,7 +44,6 @@ public class ClaimStorage {
         );
     }
 
-    // Save a claim with a report ID.
     public static boolean saveClaim(
             Context context,
             String reportId,
@@ -51,8 +54,8 @@ public class ClaimStorage {
             String itemDate,
             String description,
             String uniqueDetails,
-            String imageUri) {
-
+            String imageUri
+    ) {
         return saveClaim(
                 context,
                 reportId,
@@ -68,7 +71,7 @@ public class ClaimStorage {
         );
     }
 
-    // Save a claim with report ID and item photo path.
+    // Full overload used by SubmitClaimActivity.
     public static boolean saveClaim(
             Context context,
             String reportId,
@@ -80,51 +83,47 @@ public class ClaimStorage {
             String itemPhotoPath,
             String description,
             String uniqueDetails,
-            String imageUri) {
+            String imageUri
+    ) {
 
         try {
-            if (context == null ||
-                    description == null ||
-                    description.trim().isEmpty()) {
+            if (context == null) {
                 return false;
             }
 
-            JSONObject currentUser =
-                    UserStorage.getCurrentUser(context);
+            JSONObject currentUser = UserStorage.getCurrentUser(context);
 
             if (currentUser == null) {
                 return false;
             }
 
-            String claimantId =
-                    currentUser.optString("userId", "");
+            String claimantId = currentUser.optString("userId", "");
 
             if (claimantId.isEmpty()) {
                 return false;
             }
 
+            if (description == null || description.trim().isEmpty()) {
+                return false;
+            }
+
+            SharedPreferences preferences =
+                    context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+
             JSONArray claims = getClaims(context);
 
             JSONObject claim = new JSONObject();
 
-            claim.put("claimId", UUID.randomUUID().toString());
+            String claimId = UUID.randomUUID().toString();
 
-            claim.put(
-                    "reportId",
-                    reportId == null ? "" : reportId
-            );
+            claim.put("claimId", claimId);
+            claim.put("reportId", reportId == null ? "" : reportId);
 
             claim.put("claimantId", claimantId);
-
-            claim.put(
-                    "claimantName",
-                    currentUser.optString("fullName", "")
-            );
-
-            claim.put(
-                    "claimantEmail",
-                    currentUser.optString("email", "")
-            );
+            claim.put("claimantName",
+                    currentUser.optString("fullName", ""));
+            claim.put("claimantEmail",
+                    currentUser.optString("email", ""));
 
             claim.put("itemName", itemName);
             claim.put("itemCategory", itemCategory);
@@ -132,25 +131,25 @@ public class ClaimStorage {
             claim.put("itemLocation", itemLocation);
             claim.put("itemDate", itemDate);
 
-            claim.put(
-                    "itemPhotoPath",
-                    itemPhotoPath == null ? "" : itemPhotoPath
-            );
+            claim.put("itemPhotoPath",
+                    itemPhotoPath == null ? "" : itemPhotoPath);
 
             claim.put("description", description);
             claim.put("uniqueDetails", uniqueDetails);
             claim.put("imageUri", imageUri);
 
+            // Finder's decision.
             claim.put("claimStatus", "Pending");
+
+            // Claimant's confirmation.
+            claim.put("claimantConfirmation", "Pending");
+
+            // Admin's final decision.
+            claim.put("adminDecision", "Pending");
+
             claim.put("submittedAt", System.currentTimeMillis());
 
             claims.put(claim);
-
-            SharedPreferences preferences =
-                    context.getSharedPreferences(
-                            PREF_NAME,
-                            Context.MODE_PRIVATE
-                    );
 
             return preferences.edit()
                     .putString(CLAIMS_KEY, claims.toString())
@@ -162,30 +161,23 @@ public class ClaimStorage {
         }
     }
 
-    // Get all claims.
+    // ---------------------------------------------------------
+    // GET ALL CLAIMS
+    // ---------------------------------------------------------
+
     public static JSONArray getClaims(Context context) {
 
-        JSONArray claims = new JSONArray();
-
         if (context == null) {
-            return claims;
+            return new JSONArray();
         }
 
+        SharedPreferences preferences =
+                context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+
+        String savedClaims = preferences.getString(CLAIMS_KEY, "[]");
+
         try {
-            SharedPreferences preferences =
-                    context.getSharedPreferences(
-                            PREF_NAME,
-                            Context.MODE_PRIVATE
-                    );
-
-            String json = preferences.getString(
-                    CLAIMS_KEY,
-                    "[]"
-            );
-
-            claims = new JSONArray(json);
-
-            // Repair missing claim IDs.
+            JSONArray claims = new JSONArray(savedClaims);
             boolean changed = false;
 
             for (int i = 0; i < claims.length(); i++) {
@@ -196,16 +188,20 @@ public class ClaimStorage {
                     continue;
                 }
 
-                String claimId =
-                        claim.optString("claimId", "");
+                // Repair missing IDs without changing existing IDs.
+                if (claim.optString("claimId", "").isEmpty()) {
+                    claim.put("claimId", UUID.randomUUID().toString());
+                    changed = true;
+                }
 
-                if (claimId.isEmpty()) {
+                // Add new workflow fields to older claims.
+                if (!claim.has("claimantConfirmation")) {
+                    claim.put("claimantConfirmation", "Pending");
+                    changed = true;
+                }
 
-                    claim.put(
-                            "claimId",
-                            UUID.randomUUID().toString()
-                    );
-
+                if (!claim.has("adminDecision")) {
+                    claim.put("adminDecision", "Pending");
                     changed = true;
                 }
             }
@@ -216,37 +212,39 @@ public class ClaimStorage {
                         .apply();
             }
 
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+            return claims;
 
-        return claims;
+        } catch (JSONException e) {
+            e.printStackTrace();
+            return new JSONArray();
+        }
     }
 
-    // Get claims belonging to a particular user.
+    // ---------------------------------------------------------
+    // GET CLAIMS BY CLAIMANT
+    // ---------------------------------------------------------
+
     public static JSONArray getClaimsForUserId(
             Context context,
-            String userId) {
+            String userId
+    ) {
 
+        JSONArray allClaims = getClaims(context);
         JSONArray userClaims = new JSONArray();
 
         if (userId == null || userId.trim().isEmpty()) {
             return userClaims;
         }
 
-        JSONArray claims = getClaims(context);
+        for (int i = 0; i < allClaims.length(); i++) {
 
-        for (int i = 0; i < claims.length(); i++) {
-
-            JSONObject claim = claims.optJSONObject(i);
+            JSONObject claim = allClaims.optJSONObject(i);
 
             if (claim == null) {
                 continue;
             }
 
-            if (userId.equals(
-                    claim.optString("claimantId", ""))) {
-
+            if (userId.equals(claim.optString("claimantId", ""))) {
                 userClaims.put(claim);
             }
         }
@@ -254,32 +252,270 @@ public class ClaimStorage {
         return userClaims;
     }
 
-    // Get claims submitted by the currently logged-in user.
-    public static JSONArray getClaimsForCurrentUser(
-            Context context) {
+    public static JSONArray getClaimsForCurrentUser(Context context) {
 
-        JSONObject currentUser =
-                UserStorage.getCurrentUser(context);
+        JSONObject currentUser = UserStorage.getCurrentUser(context);
 
         if (currentUser == null) {
             return new JSONArray();
         }
 
-        String userId =
-                currentUser.optString("userId", "");
-
-        return getClaimsForUserId(context, userId);
+        return getClaimsForUserId(
+                context,
+                currentUser.optString("userId", "")
+        );
     }
 
-    // Get claims submitted for a particular report.
+    // ---------------------------------------------------------
+    // GET CLAIMS FOR A SPECIFIC FOUND REPORT
+    // ---------------------------------------------------------
+
     public static JSONArray getClaimsForReport(
             Context context,
-            String reportId) {
+            String reportId
+    ) {
 
+        JSONArray allClaims = getClaims(context);
         JSONArray reportClaims = new JSONArray();
 
         if (reportId == null || reportId.trim().isEmpty()) {
             return reportClaims;
+        }
+
+        for (int i = 0; i < allClaims.length(); i++) {
+
+            JSONObject claim = allClaims.optJSONObject(i);
+
+            if (claim == null) {
+                continue;
+            }
+
+            if (reportId.equals(claim.optString("reportId", ""))) {
+                reportClaims.put(claim);
+            }
+        }
+
+        return reportClaims;
+    }
+
+    // ---------------------------------------------------------
+    // FINDER ACCEPTS OR REJECTS A CLAIM
+    // ---------------------------------------------------------
+
+    public static boolean updateClaimStatus(
+            Context context,
+            String claimId,
+            String newStatus
+    ) {
+
+        if (context == null
+                || claimId == null
+                || (!"Accepted".equalsIgnoreCase(newStatus)
+                && !"Rejected".equalsIgnoreCase(newStatus))) {
+            return false;
+        }
+
+        JSONObject currentUser = UserStorage.getCurrentUser(context);
+
+        if (currentUser == null) {
+            return false;
+        }
+
+        String currentUserId = currentUser.optString("userId", "");
+
+        JSONArray claims = getClaims(context);
+
+        for (int i = 0; i < claims.length(); i++) {
+
+            JSONObject claim = claims.optJSONObject(i);
+
+            if (claim == null
+                    || !claimId.equals(claim.optString("claimId", ""))) {
+                continue;
+            }
+
+            String currentStatus = claim.optString("claimStatus", "Pending");
+
+            if (!"Pending".equalsIgnoreCase(currentStatus)) {
+                return false;
+            }
+
+            String reportId = claim.optString("reportId", "");
+
+            JSONObject report =
+                    ReportStorage.getReportById(context, reportId);
+
+            if (report == null) {
+                return false;
+            }
+
+            // Only the finder who owns the report can decide.
+            String reportOwnerId = report.optString("userId", "");
+
+            if (!currentUserId.equals(reportOwnerId)) {
+                return false;
+            }
+
+            // Only approved Found reports can receive claims.
+            if (!"Found".equalsIgnoreCase(
+                    report.optString("reportType", ""))) {
+                return false;
+            }
+
+            if (!"APPROVED".equalsIgnoreCase(
+                    report.optString("reportStatus", ""))) {
+                return false;
+            }
+
+            try {
+                claim.put("claimStatus", newStatus);
+                claim.put("reviewedAt", System.currentTimeMillis());
+
+                // If accepted, claimant confirmation is required.
+                if ("Accepted".equalsIgnoreCase(newStatus)) {
+                    claim.put("claimantConfirmation", "Pending");
+                }
+
+                return saveClaims(context, claims);
+
+            } catch (JSONException e) {
+                e.printStackTrace();
+                return false;
+            }
+        }
+
+        return false;
+    }
+
+    // ---------------------------------------------------------
+    // CLAIMANT CONFIRMS OR DECLINES AN ACCEPTED CLAIM
+    // ---------------------------------------------------------
+
+    public static boolean updateClaimantConfirmation(
+            Context context,
+            String claimId,
+            String confirmation
+    ) {
+
+        if (context == null
+                || claimId == null
+                || (!"Confirmed".equalsIgnoreCase(confirmation)
+                && !"Declined".equalsIgnoreCase(confirmation))) {
+            return false;
+        }
+
+        JSONObject currentUser = UserStorage.getCurrentUser(context);
+
+        if (currentUser == null) {
+            return false;
+        }
+
+        String currentUserId = currentUser.optString("userId", "");
+
+        JSONArray claims = getClaims(context);
+
+        for (int i = 0; i < claims.length(); i++) {
+
+            JSONObject claim = claims.optJSONObject(i);
+
+            if (claim == null
+                    || !claimId.equals(claim.optString("claimId", ""))) {
+                continue;
+            }
+
+            // Only the claimant can confirm.
+            if (!currentUserId.equals(
+                    claim.optString("claimantId", ""))) {
+                return false;
+            }
+
+            // Finder must have accepted first.
+            if (!"Accepted".equalsIgnoreCase(
+                    claim.optString("claimStatus", ""))) {
+                return false;
+            }
+
+            if (!"Pending".equalsIgnoreCase(
+                    claim.optString("claimantConfirmation", "Pending"))) {
+                return false;
+            }
+
+            try {
+                claim.put("claimantConfirmation", confirmation);
+                claim.put("claimantConfirmedAt", System.currentTimeMillis());
+
+                return saveClaims(context, claims);
+
+            } catch (JSONException e) {
+                e.printStackTrace();
+                return false;
+            }
+        }
+
+        return false;
+    }
+
+    // ---------------------------------------------------------
+    // GET CLAIMS WAITING FOR ADMIN FINAL REVIEW
+    // ---------------------------------------------------------
+
+    public static JSONArray getClaimsPendingAdminReview(Context context) {
+
+        JSONArray allClaims = getClaims(context);
+        JSONArray pendingClaims = new JSONArray();
+
+        for (int i = 0; i < allClaims.length(); i++) {
+
+            JSONObject claim = allClaims.optJSONObject(i);
+
+            if (claim == null) {
+                continue;
+            }
+
+            boolean finderAccepted =
+                    "Accepted".equalsIgnoreCase(
+                            claim.optString("claimStatus", ""));
+
+            boolean claimantConfirmed =
+                    "Confirmed".equalsIgnoreCase(
+                            claim.optString("claimantConfirmation", ""));
+
+            boolean adminPending =
+                    "Pending".equalsIgnoreCase(
+                            claim.optString("adminDecision", "Pending"));
+
+            if (finderAccepted && claimantConfirmed && adminPending) {
+                pendingClaims.put(claim);
+            }
+        }
+
+        return pendingClaims;
+    }
+
+    // ---------------------------------------------------------
+    // ADMIN MAKES THE FINAL DECISION
+    // ---------------------------------------------------------
+
+    public static boolean updateAdminDecision(
+            Context context,
+            String claimId,
+            String decision
+    ) {
+
+        if (context == null
+                || claimId == null
+                || claimId.trim().isEmpty()
+                || (!"Approved".equalsIgnoreCase(decision)
+                && !"Rejected".equalsIgnoreCase(decision))) {
+            return false;
+        }
+
+        JSONObject currentUser = UserStorage.getCurrentUser(context);
+
+        if (currentUser == null
+                || !"ADMIN".equalsIgnoreCase(
+                currentUser.optString("role", ""))) {
+            return false;
         }
 
         JSONArray claims = getClaims(context);
@@ -288,139 +524,118 @@ public class ClaimStorage {
 
             JSONObject claim = claims.optJSONObject(i);
 
-            if (claim == null) {
+            if (claim == null
+                    || !claimId.equals(claim.optString("claimId", ""))) {
                 continue;
             }
 
-            if (reportId.equals(
-                    claim.optString("reportId", ""))) {
-
-                reportClaims.put(claim);
-            }
-        }
-
-        return reportClaims;
-    }
-
-    // Update claim status.
-    public static boolean updateClaimStatus(
-            Context context,
-            String claimId,
-            String newStatus) {
-
-        try {
-            if (context == null ||
-                    claimId == null ||
-                    claimId.trim().isEmpty() ||
-                    newStatus == null) {
+            if (!"Accepted".equalsIgnoreCase(
+                    claim.optString("claimStatus", ""))) {
                 return false;
             }
 
-            String status = newStatus.trim();
-
-            if (!status.equalsIgnoreCase("Accepted") &&
-                    !status.equalsIgnoreCase("Rejected")) {
+            if (!"Confirmed".equalsIgnoreCase(
+                    claim.optString("claimantConfirmation", ""))) {
                 return false;
             }
 
-            // Require a logged-in user.
-            JSONObject currentUser =
-                    UserStorage.getCurrentUser(context);
-
-            if (currentUser == null) {
+            if (!"Pending".equalsIgnoreCase(
+                    claim.optString("adminDecision", "Pending"))) {
                 return false;
             }
 
-            String currentUserId =
-                    currentUser.optString("userId", "");
+            String reportId = claim.optString("reportId", "").trim();
 
-            if (currentUserId.isEmpty()) {
-                return false;
-            }
+            // Verify the associated Found report before changing the claim.
+            if ("Approved".equalsIgnoreCase(decision)) {
 
-            JSONArray claims = getClaims(context);
+                JSONObject report = ReportStorage.getReportById(
+                        context,
+                        reportId
+                );
 
-            boolean found = false;
-
-            for (int i = 0; i < claims.length(); i++) {
-
-                JSONObject claim = claims.optJSONObject(i);
-
-                if (claim == null) {
-                    continue;
-                }
-
-                if (!claimId.equals(
-                        claim.optString("claimId", ""))) {
-                    continue;
-                }
-
-                String currentStatus =
-                        claim.optString("claimStatus", "");
-
-                // Only pending claims can be reviewed.
-                if (!"Pending".equalsIgnoreCase(currentStatus)) {
-                    return false;
-                }
-
-                String reportId =
-                        claim.optString("reportId", "");
-
-                if (reportId.isEmpty()) {
-                    return false;
-                }
-
-                // Verify that the current user owns the
-                // Found report associated with this claim.
-                JSONObject report =
-                        ReportStorage.getReportById(
-                                context,
-                                reportId
-                        );
-
-                if (report == null) {
-                    return false;
-                }
-
-                if (!"Found".equalsIgnoreCase(
-                        report.optString("reportType", ""))) {
-                    return false;
-                }
-
-                if (!currentUserId.equals(
-                        report.optString("userId", ""))) {
-                    return false;
-                }
-
-                if (!"APPROVED".equalsIgnoreCase(
+                if (report == null
+                        || !"Found".equalsIgnoreCase(
+                        report.optString("reportType", ""))
+                        || !"APPROVED".equalsIgnoreCase(
                         report.optString("reportStatus", ""))) {
                     return false;
                 }
-
-                claim.put("claimStatus", status);
-                claim.put("reviewedAt", System.currentTimeMillis());
-
-                found = true;
-                break;
             }
 
-            if (!found) {
+            try {
+
+                // Save the admin decision first.
+                claim.put("adminDecision", decision);
+                claim.put("adminReviewedAt", System.currentTimeMillis());
+                claim.put("adminReviewerId",
+                        currentUser.optString("userId", ""));
+
+                boolean claimSaved = saveClaims(context, claims);
+
+                if (!claimSaved) {
+                    return false;
+                }
+
+                // Only final admin approval marks the Found report CLAIMED.
+                if ("Approved".equalsIgnoreCase(decision)) {
+
+                    boolean reportUpdated =
+                            ReportStorage.markFoundReportClaimedByAdmin(
+                                    context,
+                                    reportId
+                            );
+
+                    if (!reportUpdated) {
+
+                        // Restore the claim to Pending if report update fails.
+                        claim.put("adminDecision", "Pending");
+                        claim.remove("adminReviewedAt");
+                        claim.remove("adminReviewerId");
+
+                        boolean rollbackSaved = saveClaims(context, claims);
+
+                        if (!rollbackSaved) {
+                            android.util.Log.e(
+                                    "ClaimStorage",
+                                    "Could not restore claim decision after report update failed. Claim ID: "
+                                            + claimId
+                            );
+                        }
+
+                        return false;
+                    }
+                }
+
+                return true;
+
+            } catch (JSONException e) {
+                e.printStackTrace();
                 return false;
             }
+        }
 
-            SharedPreferences preferences =
-                    context.getSharedPreferences(
-                            PREF_NAME,
-                            Context.MODE_PRIVATE
-                    );
+        return false;
+    }
 
-            return preferences.edit()
-                    .putString(CLAIMS_KEY, claims.toString())
-                    .commit();
+    // ---------------------------------------------------------
+    // SAVE CLAIM ARRAY
+    // ---------------------------------------------------------
 
-        } catch (Exception e) {
-            e.printStackTrace();
+    private static boolean saveClaims(
+            Context context,
+            JSONArray claims
+    ) {
+
+        if (context == null || claims == null) {
             return false;
         }
+
+        SharedPreferences preferences =
+                context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+
+        return preferences.edit()
+                .putString(CLAIMS_KEY, claims.toString())
+                .commit();
     }
 }
