@@ -37,6 +37,12 @@ public class AdminReportsActivity extends AppCompatActivity {
     private MaterialButton btnApproved;
     private MaterialButton btnRejected;
 
+    // Admin bottom navigation
+    private LinearLayout navDashboard;
+    private LinearLayout navReports;
+    private LinearLayout navStudents;
+    private LinearLayout navProfile;
+
     private String selectedFilter = "ALL";
 
     private final int NAVY = Color.rgb(16, 56, 121);
@@ -83,6 +89,12 @@ public class AdminReportsActivity extends AppCompatActivity {
         btnRejected = findViewById(R.id.btn_filter_rejected);
 
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
+
+        // Bottom navigation views
+        navDashboard = findViewById(R.id.nav_admin_dashboard);
+        navReports = findViewById(R.id.nav_admin_reports);
+        navStudents = findViewById(R.id.nav_admin_students);
+        navProfile = findViewById(R.id.nav_admin_profile);
     }
 
     private void setupListeners() {
@@ -91,6 +103,38 @@ public class AdminReportsActivity extends AppCompatActivity {
         btnPending.setOnClickListener(v -> changeFilter("PENDING"));
         btnApproved.setOnClickListener(v -> changeFilter("APPROVED"));
         btnRejected.setOnClickListener(v -> changeFilter("REJECTED"));
+
+        // Bottom navigation listeners
+        navDashboard.setOnClickListener(v ->
+                openAdminPage(AdminDashboardActivity.class)
+        );
+
+        // Reports is already the current screen.
+        navReports.setOnClickListener(v -> {
+            // No navigation needed.
+        });
+
+        navStudents.setOnClickListener(v ->
+                openAdminPage(AdminManageStudentsActivity.class)
+        );
+
+        navProfile.setOnClickListener(v ->
+                openAdminPage(AdminProfileActivity.class)
+        );
+    }
+
+    // Open another admin screen and close the current one.
+    private void openAdminPage(Class<?> destination) {
+
+        if (destination == null) {
+            return;
+        }
+
+        startActivity(
+                new android.content.Intent(this, destination)
+        );
+
+        finish();
     }
 
     private void changeFilter(String filter) {

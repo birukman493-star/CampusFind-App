@@ -43,6 +43,12 @@ public class AdminManageStudentsActivity extends AppCompatActivity {
 
     private LinearLayout studentsContainer;
 
+    // Admin bottom navigation
+    private LinearLayout navDashboard;
+    private LinearLayout navReports;
+    private LinearLayout navStudents;
+    private LinearLayout navProfile;
+
     private final ArrayList<JSONObject> students = new ArrayList<>();
 
     private String selectedFilter = "ALL";
@@ -87,6 +93,12 @@ public class AdminManageStudentsActivity extends AppCompatActivity {
         btnFilterDeactivated = findViewById(R.id.btn_filter_deactivated);
 
         studentsContainer = findViewById(R.id.students_container);
+
+        // Bottom navigation views
+        navDashboard = findViewById(R.id.nav_admin_dashboard);
+        navReports = findViewById(R.id.nav_admin_reports);
+        navStudents = findViewById(R.id.nav_admin_students);
+        navProfile = findViewById(R.id.nav_admin_profile);
     }
 
     // LISTENERS
@@ -94,6 +106,21 @@ public class AdminManageStudentsActivity extends AppCompatActivity {
     private void setupListeners() {
 
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
+
+        // Bottom navigation
+        navDashboard.setOnClickListener(v ->
+                openAdminPage(AdminDashboardActivity.class));
+
+        navReports.setOnClickListener(v ->
+                openAdminPage(AdminReportsActivity.class));
+
+        // Students is the current page
+        navStudents.setOnClickListener(v -> {
+            // No action needed
+        });
+
+        navProfile.setOnClickListener(v ->
+                openAdminPage(AdminProfileActivity.class));
 
         btnFilterAll.setOnClickListener(v -> {
             selectedFilter = "ALL";
@@ -143,6 +170,19 @@ public class AdminManageStudentsActivity extends AppCompatActivity {
         });
 
         updateFilterButtons();
+    }
+
+    // OPEN ADMIN PAGE
+
+    private void openAdminPage(Class<?> destination) {
+
+        Intent intent = new Intent(
+                AdminManageStudentsActivity.this,
+                destination
+        );
+
+        startActivity(intent);
+        finish();
     }
 
     // LOAD STUDENTS
@@ -393,6 +433,7 @@ public class AdminManageStudentsActivity extends AppCompatActivity {
 
         setFilterStyle(btnFilterAll, "ALL".equals(selectedFilter));
         setFilterStyle(btnFilterActive, "ACTIVE".equals(selectedFilter));
+
         setFilterStyle(
                 btnFilterDeactivated,
                 "DEACTIVATED".equals(selectedFilter)

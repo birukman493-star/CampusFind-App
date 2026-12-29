@@ -28,7 +28,6 @@ public class AdminDashboardActivity extends AppCompatActivity {
     private MaterialButton btnManageClaims;
     private MaterialButton btnFoundResponses;
     private MaterialButton btnManageStudents;
-    private MaterialButton btnLogout;
 
     // Bottom navigation
     private LinearLayout navDashboard;
@@ -80,7 +79,6 @@ public class AdminDashboardActivity extends AppCompatActivity {
         btnManageClaims = findViewById(R.id.btn_manage_claims);
         btnFoundResponses = findViewById(R.id.btn_found_responses);
         btnManageStudents = findViewById(R.id.btn_manage_students);
-        btnLogout = findViewById(R.id.btn_admin_logout);
 
         // Navigation views
         navDashboard = findViewById(R.id.nav_admin_dashboard);
@@ -189,18 +187,16 @@ public class AdminDashboardActivity extends AppCompatActivity {
         btnManageStudents.setOnClickListener(v ->
                 openPage(AdminManageStudentsActivity.class)
         );
-
-        btnLogout.setOnClickListener(v -> logout());
     }
 
     // BOTTOM NAVIGATION
 
     private void setupAdminNavigation() {
 
-        // Dashboard
+        // Dashboard: already on this page
         if (navDashboard != null) {
             navDashboard.setOnClickListener(v -> {
-                // Already on Dashboard.
+                // No navigation needed.
             });
         }
 
@@ -239,27 +235,7 @@ public class AdminDashboardActivity extends AppCompatActivity {
         finish();
     }
 
-    // LOGOUT
-
-    private void logout() {
-
-        UserStorage.logout(this);
-
-        Intent intent = new Intent(
-                AdminDashboardActivity.this,
-                LoginActivity.class
-        );
-
-        intent.setFlags(
-                Intent.FLAG_ACTIVITY_NEW_TASK |
-                        Intent.FLAG_ACTIVITY_CLEAR_TASK
-        );
-
-        startActivity(intent);
-        finish();
-    }
-
-    // REDIRECT TO LOGIN
+    // REDIRECT TO LOGIN IF ACCESS IS INVALID
 
     private void redirectToLogin() {
 

@@ -589,7 +589,7 @@
                 android:layout_marginTop="12dp"
                 android:gravity="center_vertical"
                 android:paddingStart="18dp"
-                android:text="Manage Reports     ›\nReview and approve reports"
+                android:text="Manage Reports     ›&#10;Review and approve reports"
                 android:textAlignment="viewStart"
                 android:textColor="#103879"
                 android:textSize="13sp"
@@ -613,7 +613,7 @@
                 android:layout_marginTop="9dp"
                 android:gravity="center_vertical"
                 android:paddingStart="18dp"
-                android:text="Manage Claims     ›\nReview ownership claims"
+                android:text="Manage Claims     ›&#10;Review ownership claims"
                 android:textAlignment="viewStart"
                 android:textColor="#103879"
                 android:textSize="13sp"
@@ -637,7 +637,7 @@
                 android:layout_marginTop="9dp"
                 android:gravity="center_vertical"
                 android:paddingStart="18dp"
-                android:text="Found Responses     ›\nView responses to lost items"
+                android:text="Found Responses     ›&#10;View responses to lost items"
                 android:textAlignment="viewStart"
                 android:textColor="#103879"
                 android:textSize="13sp"
@@ -661,7 +661,7 @@
                 android:layout_marginTop="9dp"
                 android:gravity="center_vertical"
                 android:paddingStart="18dp"
-                android:text="Manage Students     ›\nView registered students"
+                android:text="Manage Students     ›&#10;View registered students"
                 android:textAlignment="viewStart"
                 android:textColor="#103879"
                 android:textSize="13sp"
@@ -675,26 +675,6 @@
                 app:strokeColor="#DCE7F5"
                 app:strokeWidth="1dp"
                 app:elevation="2dp"/>
-
-            <!-- LOGOUT -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_admin_logout"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginStart="18dp"
-                android:layout_marginEnd="18dp"
-                android:layout_marginTop="20dp"
-                android:text="Logout"
-                android:textAllCaps="false"
-                android:textColor="#FFFFFF"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:drawableStart="@drawable/ic_admin_logout"
-                android:drawablePadding="10dp"
-                android:backgroundTint="#103879"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                app:cornerRadius="15dp"/>
 
         </LinearLayout>
     </ScrollView>

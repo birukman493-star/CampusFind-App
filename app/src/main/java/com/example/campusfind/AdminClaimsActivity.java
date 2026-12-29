@@ -14,7 +14,6 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
@@ -28,6 +27,12 @@ public class AdminClaimsActivity extends AppCompatActivity {
     private LinearLayout layoutAdminClaimsEmpty;
     private LinearLayout layoutAdminClaimsContainer;
     private ImageView btnBackAdminClaims;
+
+    // Bottom navigation
+    private LinearLayout navDashboard;
+    private LinearLayout navReports;
+    private LinearLayout navStudents;
+    private LinearLayout navProfile;
 
     private final int navy = Color.rgb(25, 45, 90);
     private final int backgroundColor = Color.rgb(241, 245, 255);
@@ -69,11 +74,14 @@ public class AdminClaimsActivity extends AppCompatActivity {
         }
 
         initializeViews();
+        setupNavigation();
 
         btnBackAdminClaims.setOnClickListener(v -> finish());
 
         loadPendingClaims();
     }
+
+    // INITIALIZE VIEWS
 
     private void initializeViews() {
 
@@ -88,6 +96,39 @@ public class AdminClaimsActivity extends AppCompatActivity {
 
         btnBackAdminClaims =
                 findViewById(R.id.btn_back_admin_claims);
+
+        navDashboard = findViewById(R.id.nav_admin_dashboard);
+        navReports = findViewById(R.id.nav_admin_reports);
+        navStudents = findViewById(R.id.nav_admin_students);
+        navProfile = findViewById(R.id.nav_admin_profile);
+    }
+
+    // BOTTOM NAVIGATION
+
+    private void setupNavigation() {
+
+        navDashboard.setOnClickListener(v ->
+                openAdminPage(AdminDashboardActivity.class));
+
+        navReports.setOnClickListener(v ->
+                openAdminPage(AdminReportsActivity.class));
+
+        navStudents.setOnClickListener(v ->
+                openAdminPage(AdminManageStudentsActivity.class));
+
+        navProfile.setOnClickListener(v ->
+                openAdminPage(AdminProfileActivity.class));
+    }
+
+    private void openAdminPage(Class<?> destination) {
+
+        Intent intent = new Intent(
+                AdminClaimsActivity.this,
+                destination
+        );
+
+        startActivity(intent);
+        finish();
     }
 
     @Override
@@ -98,6 +139,8 @@ public class AdminClaimsActivity extends AppCompatActivity {
             loadPendingClaims();
         }
     }
+
+    // LOAD PENDING CLAIMS
 
     private void loadPendingClaims() {
 
@@ -132,6 +175,8 @@ public class AdminClaimsActivity extends AppCompatActivity {
             addClaimCard(claim);
         }
     }
+
+    // CREATE CLAIM CARD
 
     private void addClaimCard(JSONObject claim) {
 
@@ -195,6 +240,7 @@ public class AdminClaimsActivity extends AppCompatActivity {
         card.addView(content);
 
         // Claim status
+
         TextView status = new TextView(this);
         status.setText("WAITING FOR FINAL ADMIN REVIEW");
         status.setTextColor(navy);
@@ -223,6 +269,7 @@ public class AdminClaimsActivity extends AppCompatActivity {
         content.addView(status);
 
         // Item information
+
         addSectionTitle(content, "Item Information");
 
         addInfoRow(content, "Item name", itemName);
@@ -233,6 +280,7 @@ public class AdminClaimsActivity extends AppCompatActivity {
         addDivider(content);
 
         // Claimant information
+
         addSectionTitle(content, "Claimant Information");
 
         addInfoRow(content, "Claimant name", claimantName);
@@ -241,6 +289,7 @@ public class AdminClaimsActivity extends AppCompatActivity {
         addDivider(content);
 
         // Claim evidence
+
         addSectionTitle(content, "Claim Details");
 
         addInfoRow(content, "Description", description);
@@ -261,6 +310,7 @@ public class AdminClaimsActivity extends AppCompatActivity {
         content.addView(confirmationInfo);
 
         // Decision buttons
+
         LinearLayout buttons = new LinearLayout(this);
         buttons.setOrientation(LinearLayout.HORIZONTAL);
         buttons.setGravity(Gravity.CENTER);
@@ -313,6 +363,8 @@ public class AdminClaimsActivity extends AppCompatActivity {
         layoutAdminClaimsContainer.addView(card);
     }
 
+    // SECTION TITLE
+
     private void addSectionTitle(
             LinearLayout parent,
             String title
@@ -338,6 +390,8 @@ public class AdminClaimsActivity extends AppCompatActivity {
 
         parent.addView(textView);
     }
+
+    // INFORMATION ROW
 
     private void addInfoRow(
             LinearLayout parent,
@@ -370,6 +424,8 @@ public class AdminClaimsActivity extends AppCompatActivity {
         parent.addView(row);
     }
 
+    // DIVIDER
+
     private void addDivider(LinearLayout parent) {
 
         View divider = new View(this);
@@ -391,6 +447,8 @@ public class AdminClaimsActivity extends AppCompatActivity {
 
         parent.addView(divider);
     }
+
+    // CONFIRM ADMIN DECISION
 
     private void showDecisionConfirmation(
             String claimId,
@@ -423,6 +481,8 @@ public class AdminClaimsActivity extends AppCompatActivity {
                 )
                 .show();
     }
+
+    // SAVE ADMIN DECISION
 
     private void makeAdminDecision(
             String claimId,
@@ -457,6 +517,8 @@ public class AdminClaimsActivity extends AppCompatActivity {
             loadPendingClaims();
         }
     }
+
+    // DP CONVERSION
 
     private int dp(float value) {
         return (int) (
