@@ -18,7 +18,6 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.textfield.TextInputEditText;
@@ -29,13 +28,11 @@ import org.json.JSONObject;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Locale;
 
 public class HomeActivity extends AppCompatActivity {
 
     private TextInputEditText etHomeSearch;
-
-    private MaterialButton btnReportLost;
-    private MaterialButton btnReportFound;
 
     private TextView tvViewAll;
 
@@ -67,7 +64,35 @@ public class HomeActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        updateWelcomeHeader();
         loadHomeReports();
+    }
+
+    private void updateWelcomeHeader() {
+        JSONObject user = UserStorage.getCurrentUser(this);
+        String fullName = user != null ? user.optString("fullName", "").trim() : "";
+        String resolvedUserId = user != null ? user.optString("userId", "") : "";
+        if (resolvedUserId.isEmpty()) {
+            android.content.SharedPreferences prefs = getSharedPreferences("CampusFindSession", android.content.Context.MODE_PRIVATE);
+            resolvedUserId = prefs.getString("currentUserId", "");
+        }
+        if (!fullName.isEmpty()) {
+            TextView tvWelcome = findViewById(R.id.tv_home_welcome_name);
+            if (tvWelcome != null) {
+                tvWelcome.setText("Welcome Back,\n" + fullName + "!");
+            }
+        }
+
+        TextView tvBadge = findViewById(R.id.tv_notification_badge);
+        if (tvBadge != null) {
+            int unreadCount = NotificationStorage.getUnreadCount(this, resolvedUserId);
+            if (unreadCount > 0) {
+                tvBadge.setText(String.valueOf(unreadCount));
+                tvBadge.setVisibility(View.VISIBLE);
+            } else {
+                tvBadge.setVisibility(View.GONE);
+            }
+        }
     }
 
     // INITIALIZE VIEWS
@@ -75,9 +100,6 @@ public class HomeActivity extends AppCompatActivity {
     private void initializeViews() {
 
         etHomeSearch = findViewById(R.id.et_home_search);
-
-        btnReportLost = findViewById(R.id.btn_report_lost);
-        btnReportFound = findViewById(R.id.btn_report_found);
 
         tvViewAll = findViewById(R.id.tv_view_all);
 
@@ -106,13 +128,28 @@ public class HomeActivity extends AppCompatActivity {
 
     private void setupClickListeners() {
 
-        btnReportLost.setOnClickListener(v ->
-                openReport("Lost")
-        );
+        View cardLost = findViewById(R.id.card_report_lost);
+        if (cardLost != null) {
+            cardLost.setOnClickListener(v -> openReport("Lost"));
+        }
 
-        btnReportFound.setOnClickListener(v ->
-                openReport("Found")
-        );
+        View cardFound = findViewById(R.id.card_report_found);
+        if (cardFound != null) {
+            cardFound.setOnClickListener(v -> openReport("Found"));
+        }
+
+        View cardBrowse = findViewById(R.id.card_browse_items);
+        if (cardBrowse != null) {
+            cardBrowse.setOnClickListener(v -> openBrowse());
+        }
+
+        View cardMyReports = findViewById(R.id.card_my_reports);
+        if (cardMyReports != null) {
+            cardMyReports.setOnClickListener(v -> {
+                startActivity(new Intent(HomeActivity.this, MyReportsActivity.class));
+                overridePendingTransition(0, 0);
+            });
+        }
 
         tvViewAll.setOnClickListener(v ->
                 openBrowse()
@@ -349,17 +386,23 @@ public class HomeActivity extends AppCompatActivity {
 
         // UPDATE HOME STATISTICS.
 
-        tvHomeTotalReports.setText(
-                String.valueOf(totalReports)
-        );
+        if (tvHomeTotalReports != null) {
+            tvHomeTotalReports.setText(
+                    String.valueOf(totalReports)
+            );
+        }
 
-        tvHomeActiveLost.setText(
-                String.valueOf(approvedLostCount)
-        );
+        if (tvHomeActiveLost != null) {
+            tvHomeActiveLost.setText(
+                    String.valueOf(approvedLostCount)
+            );
+        }
 
-        tvHomeApprovedFound.setText(
-                String.valueOf(approvedFoundCount)
-        );
+        if (tvHomeApprovedFound != null) {
+            tvHomeApprovedFound.setText(
+                    String.valueOf(approvedFoundCount)
+            );
+        }
 
         displayRecentReports();
     }
@@ -402,22 +445,22 @@ public class HomeActivity extends AppCompatActivity {
         LinearLayout.LayoutParams cardParams =
                 new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
-                        dp(112)
+                        dp(104)
                 );
 
         cardParams.setMargins(
                 dp(20),
-                dp(5),
+                dp(4),
                 dp(20),
                 dp(8)
         );
 
         card.setLayoutParams(cardParams);
-        card.setRadius(dp(18));
+        card.setRadius(dp(16));
         card.setCardElevation(dp(2));
         card.setCardBackgroundColor(Color.WHITE);
         card.setStrokeWidth(dp(1));
-        card.setStrokeColor(Color.rgb(227, 234, 246));
+        card.setStrokeColor(Color.rgb(226, 232, 240));
         card.setClickable(true);
         card.setFocusable(true);
 
@@ -427,14 +470,14 @@ public class HomeActivity extends AppCompatActivity {
         content.setGravity(Gravity.CENTER_VERTICAL);
         content.setPadding(dp(12), dp(10), dp(12), dp(10));
 
-        // ITEM IMAGE
+        // ITEM IMAGE (78dp x 78dp, 12dp radius)
 
         ImageView image = new ImageView(this);
 
         LinearLayout.LayoutParams imageParams =
                 new LinearLayout.LayoutParams(
-                        dp(88),
-                        dp(88)
+                        dp(78),
+                        dp(78)
                 );
 
         image.setLayoutParams(imageParams);
@@ -478,10 +521,6 @@ public class HomeActivity extends AppCompatActivity {
                 "itemName", "Unnamed item"
         );
 
-        String category = report.optString(
-                "itemCategory", "Other"
-        );
-
         String location = report.optString(
                 "itemLocation", "Location not provided"
         );
@@ -490,12 +529,36 @@ public class HomeActivity extends AppCompatActivity {
                 "reportType", ""
         );
 
+        // STATUS PILL BADGE
+
+        TextView typeText = new TextView(this);
+        typeText.setText(type.toUpperCase(Locale.ROOT));
+        typeText.setTextSize(11);
+        typeText.setTypeface(null, Typeface.BOLD);
+        typeText.setTextColor(Color.WHITE);
+        typeText.setGravity(Gravity.CENTER);
+        typeText.setPadding(dp(10), dp(2), dp(10), dp(2));
+
+        int badgeColor = "Found".equalsIgnoreCase(type)
+                ? Color.rgb(15, 138, 95)  // Emerald Green
+                : Color.rgb(29, 99, 220); // Royal Blue
+
+        typeText.setBackground(createRoundedBackground(badgeColor, dp(12)));
+
+        LinearLayout.LayoutParams typeParams =
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        dp(22)
+                );
+        typeParams.bottomMargin = dp(4);
+        details.addView(typeText, typeParams);
+
         // ITEM NAME
 
         TextView name = new TextView(this);
 
         name.setText(itemName);
-        name.setTextColor(Color.rgb(16, 56, 121));
+        name.setTextColor(Color.rgb(15, 23, 42));
         name.setTextSize(15);
         name.setTypeface(null, Typeface.BOLD);
         name.setMaxLines(1);
@@ -505,31 +568,13 @@ public class HomeActivity extends AppCompatActivity {
 
         details.addView(name);
 
-        // CATEGORY
-
-        TextView categoryText = new TextView(this);
-
-        categoryText.setText(category);
-        categoryText.setTextColor(Color.rgb(92, 108, 132));
-        categoryText.setTextSize(12);
-
-        LinearLayout.LayoutParams categoryParams =
-                new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT
-                );
-
-        categoryParams.topMargin = dp(3);
-
-        details.addView(categoryText, categoryParams);
-
         // LOCATION
 
         TextView locationText = new TextView(this);
 
-        locationText.setText("📍 " + location);
-        locationText.setTextColor(Color.rgb(82, 101, 130));
-        locationText.setTextSize(11);
+        locationText.setText("📍  " + location);
+        locationText.setTextColor(Color.rgb(100, 116, 139));
+        locationText.setTextSize(12);
         locationText.setMaxLines(1);
         locationText.setEllipsize(
                 android.text.TextUtils.TruncateAt.END
@@ -541,40 +586,9 @@ public class HomeActivity extends AppCompatActivity {
                         ViewGroup.LayoutParams.WRAP_CONTENT
                 );
 
-        locationParams.topMargin = dp(5);
+        locationParams.topMargin = dp(4);
 
         details.addView(locationText, locationParams);
-
-        // REPORT TYPE
-
-        TextView typeText = new TextView(this);
-
-        typeText.setText(type.toUpperCase());
-        typeText.setTextSize(10);
-        typeText.setTypeface(null, Typeface.BOLD);
-
-        if ("Found".equalsIgnoreCase(type)) {
-
-            typeText.setTextColor(
-                    Color.rgb(21, 150, 110)
-            );
-
-        } else {
-
-            typeText.setTextColor(
-                    Color.rgb(21, 87, 184)
-            );
-        }
-
-        LinearLayout.LayoutParams typeParams =
-                new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT
-                );
-
-        typeParams.topMargin = dp(3);
-
-        details.addView(typeText, typeParams);
 
         content.addView(details);
 
