@@ -268,6 +268,26 @@ public class AdminClaimsActivity extends AppCompatActivity {
 
         content.addView(status);
 
+        // Load associated Found report
+        JSONObject foundReport = ReportStorage.getReportById(this, claim.optString("reportId"));
+        String finderName = foundReport != null ? foundReport.optString("userName", "Not provided") : "Not provided";
+        String finderEmail = foundReport != null ? foundReport.optString("userEmail", "Not provided") : "Not provided";
+        String finderPhone = "Not provided";
+        if (foundReport != null) {
+            JSONObject publicFinder = UserStorage.getPublicUserById(this, foundReport.optString("userId"));
+            if (publicFinder != null) {
+                finderPhone = publicFinder.optString("phone", "Not provided");
+            }
+        }
+
+        String claimantPhone = claim.optString("claimantPhone", "");
+        if (claimantPhone.isEmpty()) {
+            JSONObject publicClaimant = UserStorage.getPublicUserById(this, claim.optString("claimantId"));
+            if (publicClaimant != null) {
+                claimantPhone = publicClaimant.optString("phone", "Not provided");
+            }
+        }
+
         // Item information
 
         addSectionTitle(content, "Item Information");
@@ -279,12 +299,23 @@ public class AdminClaimsActivity extends AppCompatActivity {
 
         addDivider(content);
 
+        // Finder information
+
+        addSectionTitle(content, "Finder Information");
+
+        addInfoRow(content, "Finder name", finderName);
+        addInfoRow(content, "Email", finderEmail);
+        addInfoRow(content, "Phone number", finderPhone);
+
+        addDivider(content);
+
         // Claimant information
 
         addSectionTitle(content, "Claimant Information");
 
         addInfoRow(content, "Claimant name", claimantName);
         addInfoRow(content, "Email", claimantEmail);
+        addInfoRow(content, "Phone number", claimantPhone);
 
         addDivider(content);
 

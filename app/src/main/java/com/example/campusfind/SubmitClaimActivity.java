@@ -194,6 +194,20 @@ public class SubmitClaimActivity extends AppCompatActivity {
         JSONObject originalReport =
                 ReportStorage.getReportById(this, reportId);
 
+        JSONObject currentUser = UserStorage.getCurrentUser(this);
+
+        if (currentUser != null) {
+            String currentUserId = currentUser.optString("userId", "");
+            String ownerId = originalReport.optString("userId", "");
+
+            if (!currentUserId.isEmpty() && currentUserId.equals(ownerId)) {
+                disableSubmission(
+                        "You cannot submit a claim for an item you reported."
+                );
+                return;
+            }
+        }
+
         if (!isEligibleFoundReport(originalReport)) {
             disableSubmission(
                     "This item is not available for claiming. Only approved Found reports can be claimed."
@@ -215,6 +229,17 @@ public class SubmitClaimActivity extends AppCompatActivity {
 
         if (report == null) {
             return false;
+        }
+
+        JSONObject currentUser = UserStorage.getCurrentUser(this);
+
+        if (currentUser != null) {
+            String currentUserId = currentUser.optString("userId", "");
+            String ownerId = report.optString("userId", "");
+
+            if (!currentUserId.isEmpty() && currentUserId.equals(ownerId)) {
+                return false;
+            }
         }
 
         String reportType =

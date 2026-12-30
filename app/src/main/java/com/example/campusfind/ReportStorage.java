@@ -236,6 +236,50 @@ public class ReportStorage {
         }
     }
 
+    // Delete a report by its unique ID (Admin action).
+    public static boolean deleteReportById(Context context, String reportId) {
+        if (context == null || reportId == null || reportId.trim().isEmpty()) {
+            return false;
+        }
+
+        try {
+            JSONArray existingReports = getReports(context);
+            JSONArray remainingReports = new JSONArray();
+            boolean deleted = false;
+
+            for (int i = 0; i < existingReports.length(); i++) {
+                JSONObject report = existingReports.optJSONObject(i);
+                if (report == null) {
+                    continue;
+                }
+
+                String id = report.optString("reportId", "").trim();
+                if (reportId.trim().equalsIgnoreCase(id)) {
+                    deleted = true;
+                } else {
+                    remainingReports.put(report);
+                }
+            }
+
+            if (!deleted) {
+                return true;
+            }
+
+            SharedPreferences preferences = context.getSharedPreferences(
+                    PREF_NAME,
+                    Context.MODE_PRIVATE
+            );
+
+            return preferences.edit()
+                    .putString(REPORTS_KEY, remainingReports.toString())
+                    .commit();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
     // Get reports belonging to a particular user.
     public static JSONArray getReportsByUserId(
             Context context,
@@ -659,7 +703,8 @@ public class ReportStorage {
                     return false;
                 }
 
-                report.put("reportStatus", "CLAIMED");
+                report.put("reportStatus", "RESOLVED");
+                report.put("resolvedAt", System.currentTimeMillis());
                 report.put("claimedAt", System.currentTimeMillis());
 
                 SharedPreferences preferences =
@@ -679,10 +724,14 @@ public class ReportStorage {
                 JSONObject savedReport =
                         getReportById(context, reportId.trim());
 
-                return savedReport != null
-                        && "CLAIMED".equalsIgnoreCase(
-                        savedReport.optString("reportStatus", "")
-                );
+                if (savedReport == null) {
+                    return false;
+                }
+
+                String savedStatus = savedReport.optString("reportStatus", "");
+
+                return "RESOLVED".equalsIgnoreCase(savedStatus)
+                        || "CLAIMED".equalsIgnoreCase(savedStatus);
             }
 
             return false;

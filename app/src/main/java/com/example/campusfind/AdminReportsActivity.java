@@ -609,7 +609,44 @@ public class AdminReportsActivity extends AppCompatActivity {
             content.addView(actions);
         }
 
+        // DELETE REPORT BUTTON (FOR ALL ADMIN REPORTS)
+        MaterialButton deleteReportButton = new MaterialButton(this);
+        deleteReportButton.setText("Delete Report");
+        deleteReportButton.setTransformationMethod(null);
+        deleteReportButton.setTextColor(Color.WHITE);
+        deleteReportButton.setBackgroundTintList(ColorStateList.valueOf(RED));
+        deleteReportButton.setCornerRadius(dp(12));
+
+        LinearLayout.LayoutParams deleteReportParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(48)
+        );
+        deleteReportParams.topMargin = dp(12);
+        deleteReportButton.setLayoutParams(deleteReportParams);
+
+        deleteReportButton.setOnClickListener(v ->
+                confirmDeleteReport(reportId, itemName)
+        );
+        content.addView(deleteReportButton);
+
         reportsContainer.addView(card);
+    }
+
+    private void confirmDeleteReport(String reportId, String itemName) {
+        new AlertDialog.Builder(this)
+                .setTitle("Delete Report?")
+                .setMessage("Are you sure you want to delete \"" + itemName + "\"?\n\nIt will permanently disappear from Home and Browse.")
+                .setPositiveButton("Delete", (dialog, which) -> {
+                    boolean deleted = ReportStorage.deleteReportById(this, reportId);
+                    if (deleted) {
+                        Toast.makeText(this, "Report deleted successfully.", Toast.LENGTH_SHORT).show();
+                        loadReports();
+                    } else {
+                        Toast.makeText(this, "Failed to delete report.", Toast.LENGTH_LONG).show();
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     // DISPLAY REPORT IMAGE

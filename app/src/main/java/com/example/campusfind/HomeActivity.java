@@ -280,9 +280,10 @@ public class HomeActivity extends AppCompatActivity {
                     "reportStatus", ""
             ).trim();
 
-            // NEVER DISPLAY CLAIMED REPORTS ON HOME.
+            // NEVER DISPLAY CLAIMED OR RESOLVED REPORTS ON HOME.
 
-            if ("CLAIMED".equalsIgnoreCase(status)) {
+            if ("CLAIMED".equalsIgnoreCase(status)
+                    || "RESOLVED".equalsIgnoreCase(status)) {
                 continue;
             }
 

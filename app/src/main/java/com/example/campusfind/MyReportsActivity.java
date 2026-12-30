@@ -475,16 +475,19 @@ public class MyReportsActivity extends AppCompatActivity {
                                 );
 
                         boolean finderPending =
-                                "Pending".equalsIgnoreCase(finderStatus);
+                                "Pending".equalsIgnoreCase(finderStatus)
+                                        || "PENDING_FINDER_REVIEW".equalsIgnoreCase(finderStatus);
 
                         boolean claimantPending =
-                                "Accepted".equalsIgnoreCase(finderStatus)
+                                ("Accepted".equalsIgnoreCase(finderStatus)
+                                        || "ACCEPTED_BY_FINDER".equalsIgnoreCase(finderStatus))
                                         && "Pending".equalsIgnoreCase(
                                         claimantConfirmation
                                 );
 
                         boolean adminPending =
-                                "Accepted".equalsIgnoreCase(finderStatus)
+                                ("Accepted".equalsIgnoreCase(finderStatus)
+                                        || "ACCEPTED_BY_FINDER".equalsIgnoreCase(finderStatus))
                                         && "Confirmed".equalsIgnoreCase(
                                         claimantConfirmation
                                 )
@@ -710,7 +713,8 @@ public class MyReportsActivity extends AppCompatActivity {
                                     claimStatus,
                                     claimantConfirmation,
                                     adminDecision,
-                                    submittedAt
+                                    submittedAt,
+                                    claim
                             );
 
                             matchingClaims++;
@@ -783,16 +787,19 @@ public class MyReportsActivity extends AppCompatActivity {
                     long submittedAt = claim.optLong("submittedAt");
 
                     boolean finderPending =
-                            "Pending".equalsIgnoreCase(status);
+                            "Pending".equalsIgnoreCase(status)
+                                    || "PENDING_FINDER_REVIEW".equalsIgnoreCase(status);
 
                     boolean confirmationPending =
-                            "Accepted".equalsIgnoreCase(status)
+                            ("Accepted".equalsIgnoreCase(status)
+                                    || "ACCEPTED_BY_FINDER".equalsIgnoreCase(status))
                                     && "Pending".equalsIgnoreCase(
                                     claimantConfirmation
                             );
 
                     boolean adminReviewPending =
-                            "Accepted".equalsIgnoreCase(status)
+                            ("Accepted".equalsIgnoreCase(status)
+                                    || "ACCEPTED_BY_FINDER".equalsIgnoreCase(status))
                                     && "Confirmed".equalsIgnoreCase(
                                     claimantConfirmation
                             )
@@ -813,7 +820,8 @@ public class MyReportsActivity extends AppCompatActivity {
                             status,
                             claimantConfirmation,
                             adminDecision,
-                            submittedAt
+                            submittedAt,
+                            claim
                     );
 
                     displayedItems++;
@@ -1394,7 +1402,7 @@ public class MyReportsActivity extends AppCompatActivity {
 
         // ONLY THE ORIGINAL REPORT OWNER CAN REVIEW THIS RESPONSE.
 
-        if ("PENDING".equalsIgnoreCase(normalizedStatus)
+        if (("PENDING".equalsIgnoreCase(normalizedStatus) || "PENDING_OWNER_REVIEW".equalsIgnoreCase(normalizedStatus))
                 && responseId != null
                 && !responseId.trim().isEmpty()) {
 
@@ -1439,11 +1447,11 @@ public class MyReportsActivity extends AppCompatActivity {
             content.addView(buttonRow);
 
             btnAccept.setOnClickListener(v ->
-                    confirmResponseDecision(responseId.trim(), "ACCEPTED")
+                    confirmResponseDecision(responseId.trim(), "APPROVED_BY_OWNER")
             );
 
             btnReject.setOnClickListener(v ->
-                    confirmResponseDecision(responseId.trim(), "REJECTED")
+                    confirmResponseDecision(responseId.trim(), "REJECTED_BY_OWNER")
             );
         }
 
@@ -1458,8 +1466,10 @@ public class MyReportsActivity extends AppCompatActivity {
             String decision
     ) {
 
-        String message = "ACCEPTED".equalsIgnoreCase(decision)
-                ? "Do you want to accept this found-item response? The Lost report will be marked as claimed and removed from Home and Browse."
+        boolean isApprove = "APPROVED_BY_OWNER".equalsIgnoreCase(decision) || "ACCEPTED".equalsIgnoreCase(decision);
+
+        String message = isApprove
+                ? "Do you want to accept this found-item response? The Lost report will be marked as resolved and removed from Home and Browse."
                 : "Do you want to reject this found-item response?";
 
         new AlertDialog.Builder(this)
@@ -1469,7 +1479,7 @@ public class MyReportsActivity extends AppCompatActivity {
 
                     boolean updated = updateFoundResponseStatus(
                             responseId,
-                            decision
+                            isApprove ? "APPROVED_BY_OWNER" : "REJECTED_BY_OWNER"
                     );
 
                     if (updated) {
@@ -1477,7 +1487,7 @@ public class MyReportsActivity extends AppCompatActivity {
                         Toast.makeText(
                                 this,
                                 "Response " +
-                                        decision.toLowerCase(Locale.getDefault()) +
+                                        (isApprove ? "approved" : "rejected") +
                                         " successfully.",
                                 Toast.LENGTH_SHORT
                         ).show();
@@ -1514,10 +1524,14 @@ public class MyReportsActivity extends AppCompatActivity {
 
             String decision = newStatus.trim().toUpperCase(Locale.ROOT);
 
-            if (!"ACCEPTED".equals(decision)
-                    && !"REJECTED".equals(decision)) {
+            boolean isApprove = "APPROVED_BY_OWNER".equals(decision) || "ACCEPTED".equals(decision);
+            boolean isReject = "REJECTED_BY_OWNER".equals(decision) || "REJECTED".equals(decision);
+
+            if (!isApprove && !isReject) {
                 return false;
             }
+
+            String targetStatus = isApprove ? "APPROVED_BY_OWNER" : "REJECTED_BY_OWNER";
 
             JSONObject currentUser =
                     UserStorage.getCurrentUser(this);
@@ -1601,11 +1615,12 @@ public class MyReportsActivity extends AppCompatActivity {
                         response.optString("status", "PENDING")
                 );
 
-                if (!"PENDING".equalsIgnoreCase(currentStatus)) {
+                if (!"PENDING".equalsIgnoreCase(currentStatus)
+                        && !"PENDING_OWNER_REVIEW".equalsIgnoreCase(currentStatus)) {
                     return false;
                 }
 
-                if ("ACCEPTED".equals(decision)) {
+                if (isApprove) {
 
                     boolean reportClaimed =
                             ReportStorage.markLostReportClaimed(
@@ -1618,7 +1633,8 @@ public class MyReportsActivity extends AppCompatActivity {
                     }
                 }
 
-                response.put("status", decision);
+                response.put("status", targetStatus);
+                response.put("responseStatus", targetStatus);
                 response.put("reviewedAt", System.currentTimeMillis());
 
                 return preferences.edit()
@@ -1644,7 +1660,8 @@ public class MyReportsActivity extends AppCompatActivity {
             String status,
             String claimantConfirmation,
             String adminDecision,
-            long submittedAt
+            long submittedAt,
+            JSONObject claim
     ) {
 
         CardView card = createCard();
@@ -1659,6 +1676,18 @@ public class MyReportsActivity extends AppCompatActivity {
         content.addView(createSmallText(
                 "For your found item: " + itemName
         ));
+
+        addSectionTitle("Claimant Information");
+        String claimantName = claim != null ? claim.optString("claimantName", "Not provided") : "Not provided";
+        String claimantEmail = claim != null ? claim.optString("claimantEmail", "Not provided") : "Not provided";
+        String claimantPhone = claim != null ? claim.optString("claimantPhone", "") : "";
+        if (claimantPhone.isEmpty() && claim != null) {
+            JSONObject publicUser = UserStorage.getPublicUserById(this, claim.optString("claimantId"));
+            claimantPhone = publicUser != null ? publicUser.optString("phone", "Not provided") : "Not provided";
+        }
+        content.addView(createText("Name: " + claimantName, 15, true));
+        content.addView(createSmallText("Email: " + claimantEmail));
+        content.addView(createSmallText("Phone: " + (claimantPhone.isEmpty() ? "Not provided" : claimantPhone)));
 
         addDescriptionBlock(
                 content,
@@ -1733,7 +1762,7 @@ public class MyReportsActivity extends AppCompatActivity {
 
         // FINDER DECISION: ONLY PENDING CLAIMS.
 
-        if ("PENDING".equals(normalizedStatus)
+        if (("PENDING".equals(normalizedStatus) || "PENDING_FINDER_REVIEW".equals(normalizedStatus))
                 && claimId != null
                 && !claimId.trim().isEmpty()) {
 
@@ -1767,7 +1796,7 @@ public class MyReportsActivity extends AppCompatActivity {
 
         // FINDER HAS ACCEPTED: WAIT FOR CLAIMANT.
 
-        else if ("ACCEPTED".equals(normalizedStatus)
+        else if (("ACCEPTED".equals(normalizedStatus) || "ACCEPTED_BY_FINDER".equals(normalizedStatus))
                 && "PENDING".equals(normalizedConfirmation)) {
 
             content.addView(createInfoTextView(
@@ -1783,7 +1812,7 @@ public class MyReportsActivity extends AppCompatActivity {
 
         // CLAIMANT CONFIRMED: WAIT FOR ADMIN.
 
-        else if ("ACCEPTED".equals(normalizedStatus)
+        else if (("ACCEPTED".equals(normalizedStatus) || "ACCEPTED_BY_FINDER".equals(normalizedStatus))
                 && "CONFIRMED".equals(normalizedConfirmation)
                 && "PENDING".equals(normalizedAdminDecision)) {
 
@@ -1800,7 +1829,7 @@ public class MyReportsActivity extends AppCompatActivity {
 
         // CLAIMANT DECLINED.
 
-        else if ("ACCEPTED".equals(normalizedStatus)
+        else if (("ACCEPTED".equals(normalizedStatus) || "ACCEPTED_BY_FINDER".equals(normalizedStatus))
                 && "DECLINED".equals(normalizedConfirmation)) {
 
             content.addView(createBadge(
@@ -1917,13 +1946,32 @@ public class MyReportsActivity extends AppCompatActivity {
             String status,
             String claimantConfirmation,
             String adminDecision,
-            long submittedAt
+            long submittedAt,
+            JSONObject claim
     ) {
 
         CardView card = createCard();
         LinearLayout content = createCardContent();
 
         content.addView(createText(itemName, 19, true));
+
+        if ("ACCEPTED".equals(normalizeStatus(status)) || "ACCEPTED_BY_FINDER".equals(normalizeStatus(status)) || "APPROVED".equals(normalizeStatus(adminDecision))) {
+            String reportId = claim != null ? claim.optString("reportId", "") : "";
+            if (!reportId.isEmpty()) {
+                JSONObject report = ReportStorage.getReportById(this, reportId);
+                if (report != null) {
+                    String finderName = report.optString("userName", "Not provided");
+                    String finderEmail = report.optString("userEmail", "Not provided");
+                    JSONObject publicFinder = UserStorage.getPublicUserById(this, report.optString("userId"));
+                    String finderPhone = publicFinder != null ? publicFinder.optString("phone", "Not provided") : "Not provided";
+
+                    addSectionTitle("Finder Information");
+                    content.addView(createText("Name: " + finderName, 15, true));
+                    content.addView(createSmallText("Email: " + finderEmail));
+                    content.addView(createSmallText("Phone: " + finderPhone));
+                }
+            }
+        }
 
         content.addView(createMetadataRow(
                 R.drawable.ic_detail_category,
@@ -1957,7 +2005,7 @@ public class MyReportsActivity extends AppCompatActivity {
 
         // FINDER HAS NOT DECIDED.
 
-        if ("PENDING".equals(normalizedStatus)) {
+        if ("PENDING".equals(normalizedStatus) || "PENDING_FINDER_REVIEW".equals(normalizedStatus)) {
 
             content.addView(createInfoTextView(
                     "Your ownership claim is waiting for the finder to review it."
@@ -1966,7 +2014,7 @@ public class MyReportsActivity extends AppCompatActivity {
 
         // FINDER REJECTED.
 
-        else if ("REJECTED".equals(normalizedStatus)) {
+        else if ("REJECTED".equals(normalizedStatus) || "REJECTED_BY_FINDER".equals(normalizedStatus)) {
 
             content.addView(createBadge(
                     "CLAIM REJECTED BY FINDER",
@@ -1977,7 +2025,7 @@ public class MyReportsActivity extends AppCompatActivity {
 
         // FINDER ACCEPTED: CLAIMANT MUST CONFIRM.
 
-        else if ("ACCEPTED".equals(normalizedStatus)
+        else if (("ACCEPTED".equals(normalizedStatus) || "ACCEPTED_BY_FINDER".equals(normalizedStatus))
                 && "PENDING".equals(normalizedConfirmation)) {
 
             content.addView(createInfoTextView(
@@ -2010,7 +2058,7 @@ public class MyReportsActivity extends AppCompatActivity {
 
         // CLAIMANT DECLINED.
 
-        else if ("ACCEPTED".equals(normalizedStatus)
+        else if (("ACCEPTED".equals(normalizedStatus) || "ACCEPTED_BY_FINDER".equals(normalizedStatus))
                 && "DECLINED".equals(normalizedConfirmation)) {
 
             content.addView(createBadge(
@@ -2026,7 +2074,7 @@ public class MyReportsActivity extends AppCompatActivity {
 
         // CLAIMANT CONFIRMED: WAITING FOR ADMIN.
 
-        else if ("ACCEPTED".equals(normalizedStatus)
+        else if (("ACCEPTED".equals(normalizedStatus) || "ACCEPTED_BY_FINDER".equals(normalizedStatus))
                 && "CONFIRMED".equals(normalizedConfirmation)
                 && "PENDING".equals(normalizedAdminDecision)) {
 

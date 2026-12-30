@@ -154,9 +154,10 @@ public class BrowseActivity extends AppCompatActivity {
 
                 long submittedAt = report.optLong("submittedAt", 0L);
 
-                // EXCLUDE CLAIMED REPORTS.
+                // EXCLUDE CLAIMED AND RESOLVED REPORTS.
 
-                if ("CLAIMED".equalsIgnoreCase(reportStatus)) {
+                if ("CLAIMED".equalsIgnoreCase(reportStatus)
+                        || "RESOLVED".equalsIgnoreCase(reportStatus)) {
                     continue;
                 }
 

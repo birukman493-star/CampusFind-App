@@ -124,6 +124,8 @@ public class ClaimStorage {
                     currentUser.optString("fullName", ""));
             claim.put("claimantEmail",
                     currentUser.optString("email", ""));
+            claim.put("claimantPhone",
+                    currentUser.optString("phone", ""));
 
             claim.put("itemName", itemName);
             claim.put("itemCategory", itemCategory);
@@ -139,7 +141,7 @@ public class ClaimStorage {
             claim.put("imageUri", imageUri);
 
             // Finder's decision.
-            claim.put("claimStatus", "Pending");
+            claim.put("claimStatus", "PENDING_FINDER_REVIEW");
 
             // Claimant's confirmation.
             claim.put("claimantConfirmation", "Pending");
@@ -299,6 +301,52 @@ public class ClaimStorage {
     }
 
     // ---------------------------------------------------------
+    // GET UNIFIED CLAIM STATUS STRING (FOR UI & WORKFLOW)
+    // ---------------------------------------------------------
+
+    public static String getUnifiedClaimStatus(JSONObject claim) {
+        if (claim == null) {
+            return "PENDING_FINDER_REVIEW";
+        }
+
+        String claimStatus = claim.optString("claimStatus", "").trim();
+        String confirmation = claim.optString("claimantConfirmation", "").trim();
+        String adminDecision = claim.optString("adminDecision", "").trim();
+
+        if ("APPROVED".equalsIgnoreCase(claimStatus)
+                || "Approved".equalsIgnoreCase(adminDecision)) {
+            return "APPROVED";
+        }
+
+        if ("REJECTED_BY_ADMIN".equalsIgnoreCase(claimStatus)
+                || "Rejected".equalsIgnoreCase(adminDecision)) {
+            return "REJECTED_BY_ADMIN";
+        }
+
+        if ("CANCELLED_BY_CLAIMANT".equalsIgnoreCase(claimStatus)
+                || "Declined".equalsIgnoreCase(confirmation)) {
+            return "CANCELLED_BY_CLAIMANT";
+        }
+
+        if ("PENDING_ADMIN_REVIEW".equalsIgnoreCase(claimStatus)
+                || "Confirmed".equalsIgnoreCase(confirmation)) {
+            return "PENDING_ADMIN_REVIEW";
+        }
+
+        if ("ACCEPTED_BY_FINDER".equalsIgnoreCase(claimStatus)
+                || "Accepted".equalsIgnoreCase(claimStatus)) {
+            return "ACCEPTED_BY_FINDER";
+        }
+
+        if ("REJECTED_BY_FINDER".equalsIgnoreCase(claimStatus)
+                || "Rejected".equalsIgnoreCase(claimStatus)) {
+            return "REJECTED_BY_FINDER";
+        }
+
+        return "PENDING_FINDER_REVIEW";
+    }
+
+    // ---------------------------------------------------------
     // FINDER ACCEPTS OR REJECTS A CLAIM
     // ---------------------------------------------------------
 
@@ -309,11 +357,23 @@ public class ClaimStorage {
     ) {
 
         if (context == null
-                || claimId == null
-                || (!"Accepted".equalsIgnoreCase(newStatus)
-                && !"Rejected".equalsIgnoreCase(newStatus))) {
+                || claimId == null) {
             return false;
         }
+
+        boolean isAccept = "Accepted".equalsIgnoreCase(newStatus)
+                || "ACCEPTED_BY_FINDER".equalsIgnoreCase(newStatus)
+                || "ACCEPTED".equalsIgnoreCase(newStatus);
+
+        boolean isReject = "Rejected".equalsIgnoreCase(newStatus)
+                || "REJECTED_BY_FINDER".equalsIgnoreCase(newStatus)
+                || "REJECTED".equalsIgnoreCase(newStatus);
+
+        if (!isAccept && !isReject) {
+            return false;
+        }
+
+        String targetStatus = isAccept ? "ACCEPTED_BY_FINDER" : "REJECTED_BY_FINDER";
 
         JSONObject currentUser = UserStorage.getCurrentUser(context);
 
@@ -336,7 +396,8 @@ public class ClaimStorage {
 
             String currentStatus = claim.optString("claimStatus", "Pending");
 
-            if (!"Pending".equalsIgnoreCase(currentStatus)) {
+            if (!"Pending".equalsIgnoreCase(currentStatus)
+                    && !"PENDING_FINDER_REVIEW".equalsIgnoreCase(currentStatus)) {
                 return false;
             }
 
@@ -368,11 +429,11 @@ public class ClaimStorage {
             }
 
             try {
-                claim.put("claimStatus", newStatus);
+                claim.put("claimStatus", targetStatus);
                 claim.put("reviewedAt", System.currentTimeMillis());
 
                 // If accepted, claimant confirmation is required.
-                if ("Accepted".equalsIgnoreCase(newStatus)) {
+                if (isAccept) {
                     claim.put("claimantConfirmation", "Pending");
                 }
 
@@ -398,9 +459,19 @@ public class ClaimStorage {
     ) {
 
         if (context == null
-                || claimId == null
-                || (!"Confirmed".equalsIgnoreCase(confirmation)
-                && !"Declined".equalsIgnoreCase(confirmation))) {
+                || claimId == null) {
+            return false;
+        }
+
+        boolean isConfirm = "Confirmed".equalsIgnoreCase(confirmation)
+                || "PENDING_ADMIN_REVIEW".equalsIgnoreCase(confirmation)
+                || "CONFIRMED".equalsIgnoreCase(confirmation);
+
+        boolean isDecline = "Declined".equalsIgnoreCase(confirmation)
+                || "CANCELLED_BY_CLAIMANT".equalsIgnoreCase(confirmation)
+                || "DECLINED".equalsIgnoreCase(confirmation);
+
+        if (!isConfirm && !isDecline) {
             return false;
         }
 
@@ -430,18 +501,28 @@ public class ClaimStorage {
             }
 
             // Finder must have accepted first.
-            if (!"Accepted".equalsIgnoreCase(
-                    claim.optString("claimStatus", ""))) {
+            String currentClaimStatus = claim.optString("claimStatus", "");
+
+            if (!"Accepted".equalsIgnoreCase(currentClaimStatus)
+                    && !"ACCEPTED_BY_FINDER".equalsIgnoreCase(currentClaimStatus)) {
                 return false;
             }
 
             if (!"Pending".equalsIgnoreCase(
-                    claim.optString("claimantConfirmation", "Pending"))) {
+                    claim.optString("claimantConfirmation", "Pending"))
+                    && !"ACCEPTED_BY_FINDER".equalsIgnoreCase(currentClaimStatus)) {
                 return false;
             }
 
             try {
-                claim.put("claimantConfirmation", confirmation);
+                if (isConfirm) {
+                    claim.put("claimStatus", "PENDING_ADMIN_REVIEW");
+                    claim.put("claimantConfirmation", "Confirmed");
+                } else {
+                    claim.put("claimStatus", "CANCELLED_BY_CLAIMANT");
+                    claim.put("claimantConfirmation", "Declined");
+                }
+
                 claim.put("claimantConfirmedAt", System.currentTimeMillis());
 
                 return saveClaims(context, claims);
@@ -472,19 +553,9 @@ public class ClaimStorage {
                 continue;
             }
 
-            boolean finderAccepted =
-                    "Accepted".equalsIgnoreCase(
-                            claim.optString("claimStatus", ""));
+            String unifiedStatus = getUnifiedClaimStatus(claim);
 
-            boolean claimantConfirmed =
-                    "Confirmed".equalsIgnoreCase(
-                            claim.optString("claimantConfirmation", ""));
-
-            boolean adminPending =
-                    "Pending".equalsIgnoreCase(
-                            claim.optString("adminDecision", "Pending"));
-
-            if (finderAccepted && claimantConfirmed && adminPending) {
+            if ("PENDING_ADMIN_REVIEW".equals(unifiedStatus)) {
                 pendingClaims.put(claim);
             }
         }
@@ -504,11 +575,23 @@ public class ClaimStorage {
 
         if (context == null
                 || claimId == null
-                || claimId.trim().isEmpty()
-                || (!"Approved".equalsIgnoreCase(decision)
-                && !"Rejected".equalsIgnoreCase(decision))) {
+                || claimId.trim().isEmpty()) {
             return false;
         }
+
+        boolean isApprove = "Approved".equalsIgnoreCase(decision)
+                || "APPROVED".equalsIgnoreCase(decision);
+
+        boolean isReject = "Rejected".equalsIgnoreCase(decision)
+                || "REJECTED_BY_ADMIN".equalsIgnoreCase(decision)
+                || "REJECTED".equalsIgnoreCase(decision);
+
+        if (!isApprove && !isReject) {
+            return false;
+        }
+
+        String targetStatus = isApprove ? "APPROVED" : "REJECTED_BY_ADMIN";
+        String targetAdminDecision = isApprove ? "Approved" : "Rejected";
 
         JSONObject currentUser = UserStorage.getCurrentUser(context);
 
@@ -529,25 +612,16 @@ public class ClaimStorage {
                 continue;
             }
 
-            if (!"Accepted".equalsIgnoreCase(
-                    claim.optString("claimStatus", ""))) {
-                return false;
-            }
+            String unifiedStatus = getUnifiedClaimStatus(claim);
 
-            if (!"Confirmed".equalsIgnoreCase(
-                    claim.optString("claimantConfirmation", ""))) {
-                return false;
-            }
-
-            if (!"Pending".equalsIgnoreCase(
-                    claim.optString("adminDecision", "Pending"))) {
+            if (!"PENDING_ADMIN_REVIEW".equals(unifiedStatus)) {
                 return false;
             }
 
             String reportId = claim.optString("reportId", "").trim();
 
             // Verify the associated Found report before changing the claim.
-            if ("Approved".equalsIgnoreCase(decision)) {
+            if (isApprove) {
 
                 JSONObject report = ReportStorage.getReportById(
                         context,
@@ -566,7 +640,8 @@ public class ClaimStorage {
             try {
 
                 // Save the admin decision first.
-                claim.put("adminDecision", decision);
+                claim.put("claimStatus", targetStatus);
+                claim.put("adminDecision", targetAdminDecision);
                 claim.put("adminReviewedAt", System.currentTimeMillis());
                 claim.put("adminReviewerId",
                         currentUser.optString("userId", ""));
@@ -578,7 +653,7 @@ public class ClaimStorage {
                 }
 
                 // Only final admin approval marks the Found report CLAIMED.
-                if ("Approved".equalsIgnoreCase(decision)) {
+                if (isApprove) {
 
                     boolean reportUpdated =
                             ReportStorage.markFoundReportClaimedByAdmin(
@@ -589,6 +664,7 @@ public class ClaimStorage {
                     if (!reportUpdated) {
 
                         // Restore the claim to Pending if report update fails.
+                        claim.put("claimStatus", "PENDING_ADMIN_REVIEW");
                         claim.put("adminDecision", "Pending");
                         claim.remove("adminReviewedAt");
                         claim.remove("adminReviewerId");

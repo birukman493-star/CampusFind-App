@@ -700,7 +700,8 @@ public class FoundResponseActivity extends AppCompatActivity {
             response.put("foundDate", date);
             response.put("description", description);
 
-            response.put("status", "PENDING");
+            response.put("status", "PENDING_OWNER_REVIEW");
+            response.put("responseStatus", "PENDING_OWNER_REVIEW");
             response.put("submittedAt", System.currentTimeMillis());
 
             responses.put(response);
