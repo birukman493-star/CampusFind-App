@@ -260,6 +260,7 @@ public class ProfileActivity extends AppCompatActivity {
 
         Intent intent = new Intent(this, activityClass);
         startActivity(intent);
+        overridePendingTransition(0, 0);
         finish();
     }
 

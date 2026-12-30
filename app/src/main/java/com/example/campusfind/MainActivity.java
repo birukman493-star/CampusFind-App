@@ -19,7 +19,6 @@ import org.json.JSONObject;
 public class MainActivity extends AppCompatActivity {
 
     private MaterialButton btnGetStarted;
-    private MaterialButton btnSignIn;
 
     private static final String ADMIN_EMAIL = "admin@gmail.com";
     private static final String ADMIN_PASSWORD = "admin123";
@@ -61,19 +60,9 @@ public class MainActivity extends AppCompatActivity {
 
         // Connect XML buttons
         btnGetStarted = findViewById(R.id.btn_get_started);
-        btnSignIn = findViewById(R.id.btn_sign_in);
 
-        // Navigate to registration
+        // Navigate to combined login/register
         btnGetStarted.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    MainActivity.this,
-                    RegistrationActivity.class
-            );
-            startActivity(intent);
-        });
-
-        // Navigate to login
-        btnSignIn.setOnClickListener(v -> {
             Intent intent = new Intent(
                     MainActivity.this,
                     LoginActivity.class

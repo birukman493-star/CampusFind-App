@@ -695,6 +695,42 @@ public class ClaimStorage {
     }
 
     // ---------------------------------------------------------
+    // DELETE CLAIMS FOR A SPECIFIC REPORT
+    // ---------------------------------------------------------
+
+    public static boolean deleteClaimsForReport(
+            Context context,
+            String reportId
+    ) {
+        if (context == null || reportId == null || reportId.trim().isEmpty()) {
+            return false;
+        }
+
+        try {
+            JSONArray claims = getClaims(context);
+            JSONArray remainingClaims = new JSONArray();
+
+            for (int i = 0; i < claims.length(); i++) {
+                JSONObject claim = claims.optJSONObject(i);
+                if (claim == null) {
+                    continue;
+                }
+
+                String claimReportId = claim.optString("reportId", "").trim();
+                if (!reportId.trim().equalsIgnoreCase(claimReportId)) {
+                    remainingClaims.put(claim);
+                }
+            }
+
+            return saveClaims(context, remainingClaims);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    // ---------------------------------------------------------
     // SAVE CLAIM ARRAY
     // ---------------------------------------------------------
 

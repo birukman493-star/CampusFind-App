@@ -121,6 +121,22 @@ public class HomeActivity extends AppCompatActivity {
         etHomeSearch.setOnClickListener(v ->
                 openBrowse()
         );
+
+        View notifIcon = findViewById(R.id.layout_home_notifications);
+        if (notifIcon != null) {
+            notifIcon.setOnClickListener(v -> {
+                startActivity(new Intent(HomeActivity.this, NotificationsActivity.class));
+                overridePendingTransition(0, 0);
+            });
+        }
+
+        View msgCard = findViewById(R.id.card_home_messages);
+        if (msgCard != null) {
+            msgCard.setOnClickListener(v -> {
+                startActivity(new Intent(HomeActivity.this, MessagesActivity.class));
+                overridePendingTransition(0, 0);
+            });
+        }
     }
 
     // BOTTOM NAVIGATION
@@ -150,6 +166,7 @@ public class HomeActivity extends AppCompatActivity {
                         HomeActivity.this,
                         MyReportsActivity.class
                 ));
+                overridePendingTransition(0, 0);
 
                 return true;
 
@@ -159,6 +176,7 @@ public class HomeActivity extends AppCompatActivity {
                         HomeActivity.this,
                         ProfileActivity.class
                 ));
+                overridePendingTransition(0, 0);
 
                 return true;
             }
@@ -175,6 +193,7 @@ public class HomeActivity extends AppCompatActivity {
                 HomeActivity.this,
                 BrowseActivity.class
         ));
+        overridePendingTransition(0, 0);
     }
 
     // REPORT BUTTON

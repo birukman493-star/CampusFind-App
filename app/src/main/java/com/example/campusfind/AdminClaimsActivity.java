@@ -1,6 +1,7 @@
 package com.example.campusfind;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -288,7 +289,7 @@ public class AdminClaimsActivity extends AppCompatActivity {
             }
         }
 
-        // Item information
+        // Item information (Essential - always visible)
 
         addSectionTitle(content, "Item Information");
 
@@ -297,36 +298,60 @@ public class AdminClaimsActivity extends AppCompatActivity {
         addInfoRow(content, "Location", location);
         addInfoRow(content, "Date", itemDate);
 
-        addDivider(content);
+        // TOGGLE BUTTON
+
+        MaterialButton btnToggle = new MaterialButton(this);
+        btnToggle.setText("Show Details ▼");
+        btnToggle.setTransformationMethod(null);
+        btnToggle.setTextSize(13);
+        btnToggle.setTextColor(navy);
+        btnToggle.setBackgroundTintList(ColorStateList.valueOf(Color.rgb(235, 243, 255)));
+        btnToggle.setCornerRadius(dp(8));
+
+        LinearLayout.LayoutParams toggleParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(40)
+        );
+        toggleParams.topMargin = dp(12);
+        btnToggle.setLayoutParams(toggleParams);
+        content.addView(btnToggle);
+
+        // DETAILS CONTAINER (Hidden by default)
+
+        LinearLayout detailsContainer = new LinearLayout(this);
+        detailsContainer.setOrientation(LinearLayout.VERTICAL);
+        detailsContainer.setVisibility(View.GONE);
+
+        addDivider(detailsContainer);
 
         // Finder information
 
-        addSectionTitle(content, "Finder Information");
+        addSectionTitle(detailsContainer, "Finder Information");
 
-        addInfoRow(content, "Finder name", finderName);
-        addInfoRow(content, "Email", finderEmail);
-        addInfoRow(content, "Phone number", finderPhone);
+        addInfoRow(detailsContainer, "Finder name", finderName);
+        addInfoRow(detailsContainer, "Email", finderEmail);
+        addInfoRow(detailsContainer, "Phone number", finderPhone);
 
-        addDivider(content);
+        addDivider(detailsContainer);
 
         // Claimant information
 
-        addSectionTitle(content, "Claimant Information");
+        addSectionTitle(detailsContainer, "Claimant Information");
 
-        addInfoRow(content, "Claimant name", claimantName);
-        addInfoRow(content, "Email", claimantEmail);
-        addInfoRow(content, "Phone number", claimantPhone);
+        addInfoRow(detailsContainer, "Claimant name", claimantName);
+        addInfoRow(detailsContainer, "Email", claimantEmail);
+        addInfoRow(detailsContainer, "Phone number", claimantPhone);
 
-        addDivider(content);
+        addDivider(detailsContainer);
 
         // Claim evidence
 
-        addSectionTitle(content, "Claim Details");
+        addSectionTitle(detailsContainer, "Claim Details");
 
-        addInfoRow(content, "Description", description);
-        addInfoRow(content, "Unique details", uniqueDetails);
+        addInfoRow(detailsContainer, "Description", description);
+        addInfoRow(detailsContainer, "Unique details", uniqueDetails);
 
-        addDivider(content);
+        addDivider(detailsContainer);
 
         TextView confirmationInfo = new TextView(this);
         confirmationInfo.setText(
@@ -338,7 +363,7 @@ public class AdminClaimsActivity extends AppCompatActivity {
         confirmationInfo.setTypeface(null, Typeface.BOLD);
         confirmationInfo.setLineSpacing(dp(4), 1f);
 
-        content.addView(confirmationInfo);
+        detailsContainer.addView(confirmationInfo);
 
         // Decision buttons
 
@@ -375,7 +400,7 @@ public class AdminClaimsActivity extends AppCompatActivity {
         buttons.addView(rejectButton, buttonParams);
         buttons.addView(approveButton, buttonParams);
 
-        content.addView(buttons);
+        detailsContainer.addView(buttons);
 
         rejectButton.setOnClickListener(v ->
                 showDecisionConfirmation(
@@ -390,6 +415,14 @@ public class AdminClaimsActivity extends AppCompatActivity {
                         "Approved"
                 )
         );
+
+        content.addView(detailsContainer);
+
+        btnToggle.setOnClickListener(v -> {
+            boolean isVisible = detailsContainer.getVisibility() == View.VISIBLE;
+            detailsContainer.setVisibility(isVisible ? View.GONE : View.VISIBLE);
+            btnToggle.setText(isVisible ? "Show Details ▼" : "Hide Details ▲");
+        });
 
         layoutAdminClaimsContainer.addView(card);
     }

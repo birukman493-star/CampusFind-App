@@ -227,6 +227,7 @@ public class MyReportsActivity extends AppCompatActivity {
                         MyReportsActivity.this,
                         HomeActivity.class
                 ));
+                overridePendingTransition(0, 0);
 
                 finish();
                 return true;
@@ -237,6 +238,7 @@ public class MyReportsActivity extends AppCompatActivity {
                         MyReportsActivity.this,
                         BrowseActivity.class
                 ));
+                overridePendingTransition(0, 0);
 
                 finish();
                 return true;
@@ -251,6 +253,7 @@ public class MyReportsActivity extends AppCompatActivity {
                         MyReportsActivity.this,
                         ProfileActivity.class
                 ));
+                overridePendingTransition(0, 0);
 
                 finish();
                 return true;

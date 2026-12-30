@@ -828,6 +828,7 @@ public class BrowseActivity extends AppCompatActivity {
                         BrowseActivity.this,
                         HomeActivity.class
                 ));
+                overridePendingTransition(0, 0);
 
                 finish();
                 return true;
@@ -842,6 +843,7 @@ public class BrowseActivity extends AppCompatActivity {
                         BrowseActivity.this,
                         MyReportsActivity.class
                 ));
+                overridePendingTransition(0, 0);
 
                 finish();
                 return true;
@@ -852,6 +854,7 @@ public class BrowseActivity extends AppCompatActivity {
                         BrowseActivity.this,
                         ProfileActivity.class
                 ));
+                overridePendingTransition(0, 0);
 
                 finish();
                 return true;

@@ -1,87 +1,116 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
-    android:fillViewport="true">
+    android:background="#0B4CA8">
 
-    <LinearLayout
+    <!-- Bright Natural Campus Background Image -->
+    <ImageView
+        android:id="@+id/iv_welcome_bg"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:gravity="center"
+        android:scaleType="centerCrop"
+        android:src="@drawable/img"
+        android:contentDescription="Campus building"/>
+
+    <!-- Subtle Sky Gradient ONLY at Top for Text Legibility -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="320dp"
+        android:background="@drawable/bg_welcome_sky_fade"/>
+
+    <!-- Organic Wave Curve Decoration near Bottom -->
+    <ImageView
+        android:id="@+id/iv_welcome_wave"
+        android:layout_width="match_parent"
+        android:layout_height="80dp"
+        android:layout_above="@id/layout_welcome_footer"
+        android:scaleType="fitXY"
+        android:src="@drawable/bg_welcome_wave_accent"
+        android:contentDescription="Wave curve"/>
+
+    <!-- Bottom Footer White Area -->
+    <LinearLayout
+        android:id="@+id/layout_welcome_footer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:background="#FFFFFF"
         android:orientation="vertical"
-        android:padding="28dp">
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="32dp">
 
-        <!-- Application logo -->
-        <TextView
-            android:layout_width="88dp"
-            android:layout_height="88dp"
-            android:background="@drawable/logo_background"
-            android:gravity="center"
-            android:text="CF"
-            android:textColor="@color/white"
-            android:textSize="30sp"
-            android:textStyle="bold" />
-
-        <!-- Application name -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/app_name"
-            android:textColor="@color/primary"
-            android:textSize="32sp"
-            android:textStyle="bold" />
-
-        <!-- Tagline -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:gravity="center"
-            android:text="@string/app_tagline"
-            android:textColor="@color/text_secondary"
-            android:textSize="16sp" />
-
-        <!-- Description -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
-            android:gravity="center"
-            android:lineSpacingExtra="6dp"
-            android:text="Lost something on campus? Found something that belongs to someone else? CampusFind helps connect people with their missing belongings."
-            android:textColor="@color/text_primary"
-            android:textSize="15sp" />
-
-        <!-- Get started -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_get_started"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:layout_marginTop="40dp"
-            android:text="Get Started"
+            android:text="Get Started  ➔"
             android:textAllCaps="false"
-            android:textSize="16sp"
-            app:backgroundTint="@color/primary"
-            app:cornerRadius="14dp" />
-
-        <!-- Sign in -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_sign_in"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="14dp"
-            android:text="@string/sign_in"
-            android:textAllCaps="false"
-            android:textColor="@color/primary"
-            android:textSize="16sp"
-            app:cornerRadius="14dp"
-            app:strokeColor="@color/primary" />
+            android:textColor="#FFFFFF"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            app:backgroundTint="#072448"
+            app:cornerRadius="28dp"
+            app:elevation="4dp"/>
 
     </LinearLayout>
 
-</ScrollView>
+    <!-- Floating Top Branding & Text over Sky -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingTop="44dp">
+
+        <!-- White Emblem Logo (Graduation Cap + Location Pin + Orbits) -->
+        <ImageView
+            android:layout_width="104dp"
+            android:layout_height="104dp"
+            android:src="@drawable/ic_campusfind_logo"
+            android:contentDescription="CampusFind Logo"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="CampusFind"
+            android:textColor="#FFFFFF"
+            android:textSize="32sp"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Find • Report • Reconnect"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.06"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:gravity="center"
+            android:lineSpacingExtra="5dp"
+            android:text="Lost something? Found something?\nCampusFind helps our community\nstay connected."
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:shadowColor="#30000000"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="3"/>
+
+    </LinearLayout>
+
+</RelativeLayout>

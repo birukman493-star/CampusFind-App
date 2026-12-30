@@ -265,6 +265,32 @@ public class ReportStorage {
                 return true;
             }
 
+            // Clean up related claims and responses safely
+            ClaimStorage.deleteClaimsForReport(context, reportId);
+
+            try {
+                SharedPreferences respPrefs = context.getSharedPreferences(
+                        "CampusFindResponses",
+                        Context.MODE_PRIVATE
+                );
+                JSONArray responses = new JSONArray(
+                        respPrefs.getString("responses", "[]")
+                );
+                JSONArray remainingResponses = new JSONArray();
+                for (int i = 0; i < responses.length(); i++) {
+                    JSONObject resp = responses.optJSONObject(i);
+                    if (resp != null && !reportId.trim().equalsIgnoreCase(
+                            resp.optString("reportId", "").trim())) {
+                        remainingResponses.put(resp);
+                    }
+                }
+                respPrefs.edit()
+                        .putString("responses", remainingResponses.toString())
+                        .commit();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
             SharedPreferences preferences = context.getSharedPreferences(
                     PREF_NAME,
                     Context.MODE_PRIVATE
