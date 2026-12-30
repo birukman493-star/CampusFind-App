@@ -165,12 +165,12 @@
 
                 </LinearLayout>
 
-                <!-- Curved S-wave white vector drawable anchored at bottom edge -->
+                <!-- Curved S-wave white vector drawable with gold accent hairline anchored at bottom edge -->
                 <ImageView
                     android:layout_width="match_parent"
                     android:layout_height="36dp"
                     android:layout_gravity="bottom"
-                    android:src="@drawable/bg_welcome_wave"
+                    android:src="@drawable/bg_header_wave_gold"
                     android:scaleType="fitXY"
                     tools:ignore="ContentDescription" xmlns:tools="http://schemas.android.com/tools"/>
 
@@ -219,11 +219,11 @@
                         android:paddingStart="12dp"
                         android:paddingEnd="8dp"/>
 
-                    <!-- Filter Action Button (40dp x 40dp, #EBF3FF) -->
+                    <!-- Filter Action Button (38dp x 38dp, gradient, 12dp radius) -->
                     <FrameLayout
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/bg_filter_button_blue"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_filter_gradient"
                         android:clickable="true"
                         android:focusable="true">
 
@@ -231,8 +231,8 @@
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:layout_gravity="center"
-                            android:src="@drawable/ic_settings"
-                            app:tint="#0A3678"
+                            android:src="@drawable/ic_sliders"
+                            app:tint="@color/white"
                             android:contentDescription="Filter"/>
 
                     </FrameLayout>
@@ -248,7 +248,7 @@
                 android:layout_marginEnd="20dp"
                 android:layout_marginTop="16dp"
                 app:cardBackgroundColor="@color/surface"
-                app:cardCornerRadius="16dp"
+                app:cardCornerRadius="20dp"
                 app:cardElevation="2dp"
                 app:strokeColor="@color/border"
                 app:strokeWidth="1dp">
@@ -269,6 +269,22 @@
                         android:orientation="vertical"
                         android:gravity="center">
 
+                        <FrameLayout
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:background="@drawable/bg_badge_sapphire"
+                            android:layout_marginBottom="6dp">
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_reports"
+                                app:tint="#0A3678"
+                                tools:ignore="ContentDescription" xmlns:tools="http://schemas.android.com/tools"/>
+
+                        </FrameLayout>
+
                         <TextView
                             android:id="@+id/tv_home_total_reports"
                             android:layout_width="wrap_content"
@@ -276,7 +292,7 @@
                             android:text="0"
                             android:textSize="20sp"
                             android:textStyle="bold"
-                            android:textColor="@color/primary_dark"/>
+                            android:textColor="#0A3678"/>
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -296,6 +312,22 @@
                         android:orientation="vertical"
                         android:gravity="center">
 
+                        <FrameLayout
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:background="@drawable/bg_badge_amber"
+                            android:layout_marginBottom="6dp">
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_attention"
+                                app:tint="#D97706"
+                                tools:ignore="ContentDescription" xmlns:tools="http://schemas.android.com/tools"/>
+
+                        </FrameLayout>
+
                         <TextView
                             android:id="@+id/tv_home_active_lost"
                             android:layout_width="wrap_content"
@@ -303,7 +335,7 @@
                             android:text="0"
                             android:textSize="20sp"
                             android:textStyle="bold"
-                            android:textColor="@color/primary"/>
+                            android:textColor="#B45309"/>
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -323,6 +355,22 @@
                         android:orientation="vertical"
                         android:gravity="center">
 
+                        <FrameLayout
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:background="@drawable/bg_badge_emerald"
+                            android:layout_marginBottom="6dp">
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_check"
+                                app:tint="#059669"
+                                android:contentDescription="Found"/>
+
+                        </FrameLayout>
+
                         <TextView
                             android:id="@+id/tv_home_approved_found"
                             android:layout_width="wrap_content"
@@ -330,7 +378,7 @@
                             android:text="0"
                             android:textSize="20sp"
                             android:textStyle="bold"
-                            android:textColor="@color/success"/>
+                            android:textColor="#059669"/>
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -370,7 +418,7 @@
                         android:layout_weight="1"
                         android:layout_marginEnd="6dp"
                         app:cardBackgroundColor="@color/surface"
-                        app:cardCornerRadius="18dp"
+                        app:cardCornerRadius="20dp"
                         app:cardElevation="3dp"
                         app:strokeColor="@color/border"
                         app:strokeWidth="1.5dp"
@@ -422,7 +470,7 @@
                         android:layout_weight="1"
                         android:layout_marginStart="6dp"
                         app:cardBackgroundColor="@color/surface"
-                        app:cardCornerRadius="18dp"
+                        app:cardCornerRadius="20dp"
                         app:cardElevation="3dp"
                         app:strokeColor="@color/border"
                         app:strokeWidth="1.5dp"
@@ -482,7 +530,7 @@
                         android:layout_weight="1"
                         android:layout_marginEnd="6dp"
                         app:cardBackgroundColor="@color/surface"
-                        app:cardCornerRadius="18dp"
+                        app:cardCornerRadius="20dp"
                         app:cardElevation="3dp"
                         app:strokeColor="@color/border"
                         app:strokeWidth="1.5dp"
@@ -533,7 +581,7 @@
                         android:layout_weight="1"
                         android:layout_marginStart="6dp"
                         app:cardBackgroundColor="@color/surface"
-                        app:cardCornerRadius="18dp"
+                        app:cardCornerRadius="20dp"
                         app:cardElevation="3dp"
                         app:strokeColor="@color/border"
                         app:strokeWidth="1.5dp"
@@ -588,7 +636,7 @@
                 android:layout_marginEnd="20dp"
                 android:layout_marginTop="20dp"
                 app:cardBackgroundColor="@color/surface"
-                app:cardCornerRadius="16dp"
+                app:cardCornerRadius="20dp"
                 app:cardElevation="2dp"
                 app:strokeColor="@color/border"
                 app:strokeWidth="1dp"
@@ -715,7 +763,7 @@
                 android:layout_marginEnd="20dp"
                 android:layout_marginTop="8dp"
                 app:cardBackgroundColor="@color/surface"
-                app:cardCornerRadius="16dp"
+                app:cardCornerRadius="20dp"
                 app:cardElevation="2dp"
                 app:strokeColor="@color/border"
                 app:strokeWidth="1dp">
@@ -754,7 +802,7 @@
                 android:layout_marginEnd="20dp"
                 android:layout_marginTop="14dp"
                 app:cardBackgroundColor="@color/surface"
-                app:cardCornerRadius="16dp"
+                app:cardCornerRadius="20dp"
                 app:cardElevation="2dp"
                 app:strokeColor="@color/border"
                 app:strokeWidth="1dp"
