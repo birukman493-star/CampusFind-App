@@ -4,7 +4,7 @@
         android:type="linear"
         android:angle="0"
         android:startColor="#06224D"
-        android:centerColor="#CC0A3678"
-        android:endColor="#000A3678"
-        android:centerX="0.55"/>
+        android:centerColor="#B006224D"
+        android:endColor="#0006224D"
+        android:centerX="0.50"/>
 </shape>

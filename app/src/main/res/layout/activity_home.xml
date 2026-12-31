@@ -28,11 +28,10 @@
                 android:background="@drawable/bg_home_header_gradient"
                 android:fitsSystemWindows="true">
 
-                <!-- Right-aligned campus building ImageView (55% width, centerCrop) -->
+                <!-- Campus building ImageView spanning container width for smooth gradient blend -->
                 <ImageView
-                    android:layout_width="210dp"
+                    android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:layout_gravity="end"
                     android:src="@drawable/img"
                     android:scaleType="centerCrop"
                     android:contentDescription="Campus building"/>
@@ -61,8 +60,8 @@
                         android:paddingEnd="20dp">
 
                         <ImageView
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
                             android:src="@drawable/ic_campusfind_logo"
                             android:contentDescription="CampusFind logo"/>
 
@@ -70,7 +69,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:layout_marginStart="12dp"
+                            android:layout_marginStart="14dp"
                             android:orientation="vertical">
 
                             <TextView
@@ -78,7 +77,7 @@
                                 android:layout_height="wrap_content"
                                 android:text="CampusFind"
                                 android:textColor="@color/white"
-                                android:textSize="20sp"
+                                android:textSize="22sp"
                                 android:textStyle="bold"
                                 android:fontFamily="sans-serif"/>
 
@@ -87,42 +86,42 @@
                                 android:layout_height="wrap_content"
                                 android:text="Find • Report • Reconnect"
                                 android:textColor="#93C5FD"
-                                android:textSize="11sp"
+                                android:textSize="12sp"
                                 android:textStyle="bold"
                                 android:letterSpacing="0.04"/>
 
                         </LinearLayout>
 
-                        <!-- NOTIFICATION BELL CONTAINER (44dp x 44dp frosted circle with border) -->
+                        <!-- NOTIFICATION BELL CONTAINER (48dp x 48dp frosted circle with border) -->
                         <FrameLayout
                             android:id="@+id/layout_home_notifications"
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
                             android:background="@drawable/bg_frosted_bell"
                             android:clickable="true"
                             android:focusable="true"
                             android:foreground="?attr/selectableItemBackgroundBorderless">
 
                             <ImageView
-                                android:layout_width="22dp"
-                                android:layout_height="22dp"
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
                                 android:layout_gravity="center"
                                 android:src="@drawable/ic_admin_notification"
                                 app:tint="@color/white"
                                 android:contentDescription="Notifications"/>
 
-                            <!-- COUNTER BADGE (18dp x 18dp, #EF4444) -->
+                            <!-- COUNTER BADGE (20dp x 20dp, #EF4444) -->
                             <TextView
                                 android:id="@+id/tv_notification_badge"
-                                android:layout_width="18dp"
-                                android:layout_height="18dp"
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
                                 android:layout_gravity="top|end"
                                 android:layout_margin="1dp"
                                 android:background="@drawable/bg_attention_badge"
                                 android:gravity="center"
                                 android:text="3"
                                 android:textColor="@color/white"
-                                android:textSize="11sp"
+                                android:textSize="12sp"
                                 android:textStyle="bold"/>
 
                         </FrameLayout>
@@ -146,7 +145,7 @@
                             android:layout_height="wrap_content"
                             android:text="Welcome Back,\nBiruk Simon!"
                             android:textColor="@color/white"
-                            android:textSize="22sp"
+                            android:textSize="24sp"
                             android:textStyle="bold"
                             android:lineSpacingExtra="2dp"/>
 
@@ -156,7 +155,7 @@
                             android:layout_marginTop="6dp"
                             android:text="Together, we keep our campus safe and connected."
                             android:textColor="#E2E8F0"
-                            android:textSize="12sp"
+                            android:textSize="13sp"
                             android:maxLines="2"
                             android:ellipsize="end"
                             android:lineSpacingExtra="3dp"/>
@@ -258,7 +257,7 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:weightSum="3"
-                    android:padding="16dp"
+                    android:padding="18dp"
                     android:gravity="center_vertical">
 
                     <!-- Total Reports -->
@@ -270,14 +269,14 @@
                         android:gravity="center">
 
                         <FrameLayout
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
                             android:background="@drawable/bg_badge_sapphire"
-                            android:layout_marginBottom="6dp">
+                            android:layout_marginBottom="8dp">
 
                             <ImageView
-                                android:layout_width="18dp"
-                                android:layout_height="18dp"
+                                android:layout_width="22dp"
+                                android:layout_height="22dp"
                                 android:layout_gravity="center"
                                 android:src="@drawable/ic_reports"
                                 app:tint="#0A3678"
@@ -290,7 +289,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="0"
-                            android:textSize="20sp"
+                            android:textSize="22sp"
                             android:textStyle="bold"
                             android:textColor="#0A3678"/>
 
@@ -298,9 +297,9 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Total"
-                            android:textSize="11sp"
+                            android:textSize="12sp"
                             android:textColor="@color/text_secondary"
-                            android:layout_marginTop="2dp"/>
+                            android:layout_marginTop="3dp"/>
 
                     </LinearLayout>
 
@@ -313,16 +312,16 @@
                         android:gravity="center">
 
                         <FrameLayout
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
                             android:background="@drawable/bg_badge_amber"
-                            android:layout_marginBottom="6dp">
+                            android:layout_marginBottom="8dp">
 
                             <ImageView
-                                android:layout_width="18dp"
-                                android:layout_height="18dp"
+                                android:layout_width="22dp"
+                                android:layout_height="22dp"
                                 android:layout_gravity="center"
-                                android:src="@drawable/ic_attention"
+                                android:src="@drawable/ic_admin_notification"
                                 app:tint="#D97706"
                                 tools:ignore="ContentDescription" xmlns:tools="http://schemas.android.com/tools"/>
 
@@ -333,7 +332,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="0"
-                            android:textSize="20sp"
+                            android:textSize="22sp"
                             android:textStyle="bold"
                             android:textColor="#B45309"/>
 
@@ -341,9 +340,9 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Active Lost"
-                            android:textSize="11sp"
+                            android:textSize="12sp"
                             android:textColor="@color/text_secondary"
-                            android:layout_marginTop="2dp"/>
+                            android:layout_marginTop="3dp"/>
 
                     </LinearLayout>
 
@@ -356,14 +355,14 @@
                         android:gravity="center">
 
                         <FrameLayout
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
                             android:background="@drawable/bg_badge_emerald"
-                            android:layout_marginBottom="6dp">
+                            android:layout_marginBottom="8dp">
 
                             <ImageView
-                                android:layout_width="18dp"
-                                android:layout_height="18dp"
+                                android:layout_width="22dp"
+                                android:layout_height="22dp"
                                 android:layout_gravity="center"
                                 android:src="@drawable/ic_check"
                                 app:tint="#059669"
